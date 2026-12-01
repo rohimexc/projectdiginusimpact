@@ -7,22 +7,9 @@
 <div class="space-y-6">
 
     <!-- Header Actions -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-aos="fade-down">
-        <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">Struktur Menu & Submenu Navigasi</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Atur nama, urutan, induk dropdown, dan tujuan halaman pada navbar website.</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="{% url 'cms:dashboard_page_list' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition border border-slate-200">
-                <i class="fa-solid fa-file-lines text-teal-600"></i>
-                <span>Kelola Halaman (Pages)</span>
-            </a>
-            <a href="{% url 'cms:dashboard_menu_create' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0f6b6b] hover:bg-[#0b5353] text-white text-xs font-semibold rounded-xl transition shadow-sm">
-                <i class="fa-solid fa-plus"></i>
-                <span>Tambah Menu Baru</span>
-            </a>
-        </div>
-    </div>
+    {% url 'cms:dashboard_page_list' as page_list_url %}
+    {% url 'cms:dashboard_menu_create' as menu_create_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-bars-staggered' page_title='Struktur Menu & Submenu Navigasi' page_subtitle='Atur nama, urutan, induk dropdown, dan tujuan halaman pada navbar website.' badge_text=total_menus|stringformat:'s'|add:' Menu' secondary_url=page_list_url secondary_label='Kelola Halaman (Pages)' secondary_icon='fa-solid fa-file-lines' primary_url=menu_create_url primary_label='Tambah Menu Baru' primary_icon='fa-solid fa-plus' %}
 
     <!-- Tree View & Table Menu Navigasi -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">

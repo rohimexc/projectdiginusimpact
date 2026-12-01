@@ -9,28 +9,6 @@
 <!-- DataTables CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<style>
-    /* Styling DataTables agar selaras dengan Tailwind */
-    .dataTables_wrapper .dataTables_length select {
-        padding: 4px 28px 4px 8px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        font-size: 12px;
-    }
-    .dataTables_wrapper .dataTables_filter input {
-        padding: 4px 10px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        font-size: 12px;
-        margin-left: 6px;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #0f6b6b !important;
-        color: white !important;
-        border-radius: 8px;
-        border: none;
-    }
-</style>
 {% endblock %}
 
 {% block content %}
@@ -205,24 +183,8 @@
     </div>
 
     <!-- HEADER ACTION & SUMMARY CARD -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4" data-aos="fade-down">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
-                    <i class="fa-solid fa-images mr-1"></i> Galeri Kegiatan
-                </span>
-                <span class="text-slate-300">/</span>
-                <span class="text-xs text-slate-500">Landing Page</span>
-            </div>
-            <h1 class="text-xl font-extrabold text-slate-800 mt-2">Manajemen Galeri</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Atur koleksi foto dokumentasi kegiatan prodi dengan posisi kolom: <strong>Foto, Urutan, dan Aksi</strong>.</p>
-        </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="openModalTambah()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl transition shadow-sm">
-                <i class="fa-solid fa-plus"></i> Tambah Foto Galeri
-            </button>
-        </div>
-    </div>
+    {% url 'landing:galeri_list' as galeri_public_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-images' page_title='Manajemen Galeri' page_subtitle='Atur koleksi foto dokumentasi kegiatan program studi yang tampil di beranda dan halaman galeri.' badge_text=galeri_list|length|stringformat:'s'|add:' Foto' secondary_url=galeri_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True primary_onclick='openModalTambah()' primary_label='Tambah Foto Galeri' primary_icon='fa-solid fa-plus' %}
 
     <!-- TABEL MANAJEMEN GALERI -->
     <!-- Kolom: Foto, Urutan, Aksi (Preview, Edit, Hapus) -->
@@ -316,20 +278,9 @@
 <script>
     $(document).ready(function() {
         $('#myTable').DataTable({
-            language: {
-                search: "Cari foto:",
-                lengthMenu: "Tampilkan _MENU_ data",
-                info: "Menampilkan _START_ s/d _END_ dari _TOTAL_ data",
-                infoEmpty: "Data kosong",
-                emptyTable: "Belum ada foto kegiatan di galeri. Klik tombol \"+ Tambah Foto Galeri\" untuk mengunggah.",
-                zeroRecords: "Tidak ada data foto yang cocok",
-                paginate: {
-                    first: "Awal",
-                    last: "Akhir",
-                    next: "&rarr;",
-                    previous: "&larr;"
-                }
-            },
+            language: Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+                emptyTable: "Belum ada foto kegiatan di galeri. Klik tombol \"+ Tambah Foto Galeri\" untuk mengunggah."
+            }),
             columnDefs: [
                 { orderable: false, targets: [0, 2] }
             ],

@@ -7,16 +7,8 @@
 <div class="space-y-6">
 
     <!-- Header Deskripsi -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-aos="fade-down">
-        <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">Identitas, Kontak & Media Website</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Atur logo header, favicon, footer, kontak, sosial media, dan tautan cepat secara langsung dari dashboard.</p>
-        </div>
-        <a href="{% url 'landing:landing_home' %}" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold rounded-xl transition border border-teal-200 shadow-2xs">
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            <span>Lihat Website</span>
-        </a>
-    </div>
+    {% url 'landing:landing_home' as home_public_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-sliders' page_title='Identitas, Kontak & Media Website' page_subtitle='Atur logo header, favicon, footer, kontak, sosial media, dan tautan cepat secara langsung dari dashboard.' secondary_url=home_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True %}
 
     <!-- Navigasi 4 Tab -->
     <div class="flex border-b border-slate-200 overflow-x-auto space-x-2 text-xs font-semibold" data-aos="fade-up">

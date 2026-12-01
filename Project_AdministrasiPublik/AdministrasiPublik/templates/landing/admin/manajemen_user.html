@@ -1,21 +1,20 @@
 {% extends 'landing/admin/template/base.html' %}
 
 {% block title %}Manajemen User - Admin Portal{% endblock %}
+{% block header_title %}Manajemen User{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
-    
+    {% url 'landing:user_create' as user_create_url %}
+    {% url 'landing:audit_log' as audit_log_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-user-shield' page_title='Manajemen Akun Administrator' page_subtitle='Kelola hak akses, role, status, dan informasi akun yang dapat masuk ke portal admin.' badge_text=users|length|stringformat:'s'|add:' Akun' secondary_url=audit_log_url secondary_label='Audit Log' secondary_icon='fa-solid fa-clock-rotate-left' primary_url=user_create_url primary_label='Tambah User Baru' primary_icon='fa-solid fa-plus' %}
+
     <!-- TABEL UTAMA MANAJEMEN USER & AKUN ADMINISTRATOR -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-slate-100">
-            <div>
-                <h2 class="text-base font-bold text-slate-800">Manajemen Akun Administrator</h2>
-                <p class="text-xs text-slate-400">Kelola hak akses, status, dan informasi akun yang dapat masuk ke portal admin.</p>
-            </div>
-            <a href="{% url 'landing:user_create' %}" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl transition shadow-sm flex items-center gap-2">
-                <span>+ Tambah User Baru</span>
-            </a>
-        </div>
+    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
 
         <!-- BARIS FILTER TAMBAHAN (ROLE & STATUS) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
@@ -123,78 +122,13 @@
 <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
-<!-- CSS Pengunci Layout Datatables -->
-<style>
-    .dataTables_wrapper .dataTables_length,
-    .dataTables_wrapper .dataTables_filter {
-        display: inline-block;
-        margin-bottom: 1rem;
-    }
-    .dataTables_wrapper .dataTables_filter {
-        float: right;
-    }
-    .dataTables_wrapper .dataTables_length select,
-    .dataTables_wrapper .dataTables_filter input {
-        background-color: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 0.5rem;
-        padding: 0.35rem 0.75rem;
-        font-size: 0.75rem;
-        outline: none;
-        margin-left: 0.5rem;
-    }
-    .dataTables_wrapper .dataTables_info {
-        display: inline-block;
-        padding-top: 1rem;
-        font-size: 0.75rem;
-        color: #64748b;
-    }
-    .dataTables_wrapper .dataTables_paginate {
-        float: right;
-        padding-top: 0.75rem;
-        display: flex;
-        gap: 0.25rem;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button {
-        padding: 0.3rem 0.75rem;
-        font-size: 0.75rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 0.375rem;
-        background: #ffffff;
-        color: #334155 !important;
-        cursor: pointer;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #0d9488 !important;
-        border-color: #0d9488 !important;
-        color: white !important;
-        font-weight: 600;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-    }
-</style>
-
 <!-- Script Inisialisasi & Custom Filter Role & Status (Tanpa regex strict) -->
 <script>
     $(document).ready(function() {
         var table = $('#userTable').DataTable({
-            "language": {
-                "search": "Cari:",
-                "lengthMenu": "Tampilkan _MENU_ data per halaman",
-                "info": "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
-                "paginate": {
-                    "first": "Pertama",
-                    "last": "Terakhir",
-                    "next": "Berikutnya",
-                    "previous": "Sebelumnya"
-                },
-                "zeroRecords": "Data tidak ditemukan",
-                "emptyTable": "Belum ada akun administrator terdaftar.",
-                "infoEmpty": "Menampilkan 0 sampai 0 dari 0 data",
-                "infoFiltered": "(difilter dari _MAX_ total data)"
-            },
+            "language": Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+                "emptyTable": "Belum ada akun administrator terdaftar."
+            }),
             "order": [[1, "asc"]],
             "columnDefs": [
                 { "orderable": false, "targets": [7] }

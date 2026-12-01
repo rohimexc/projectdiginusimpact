@@ -9,27 +9,6 @@
 <!-- DataTables CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<style>
-    .dataTables_wrapper .dataTables_length select {
-        padding: 4px 28px 4px 8px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        font-size: 12px;
-    }
-    .dataTables_wrapper .dataTables_filter input {
-        padding: 4px 10px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        font-size: 12px;
-        margin-left: 6px;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #0f6b6b !important;
-        color: white !important;
-        border-radius: 8px;
-        border: none;
-    }
-</style>
 {% endblock %}
 
 {% block content %}
@@ -165,6 +144,9 @@
         </div>
     </div>
     {% endif %}
+
+    {% url 'landing:landing_home' as home_public_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-calendar-days' page_title='Manajemen Event Terdekat' page_subtitle='Kelola jadwal seminar, ujian komprehensif, kuliah umum, dan agenda kegiatan yang tampil di beranda.' badge_text=total_event|stringformat:'s'|add:' Event' secondary_url=home_public_url|add:'#event' secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True %}
 
     <!-- STATS & HEADER -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-aos="fade-down" data-aos-duration="500">
@@ -385,16 +367,9 @@
                 "pageLength": 10,
                 "ordering": true,
                 "order": [[0, "asc"]],
-                "language": {
-                    "search": "Cari Event:",
-                    "lengthMenu": "Tampilkan _MENU_ entri",
-                    "info": "Menampilkan _START_ sampai _END_ dari _TOTAL_ event",
-                    "paginate": {
-                        "previous": "&larr;",
-                        "next": "&rarr;"
-                    },
-                    "zeroRecords": "Tidak ada data event yang cocok."
-                }
+                "language": Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+                    "emptyTable": "Belum ada event terdaftar. Tambahkan event pertama melalui form di atas."
+                })
             });
         }
     });

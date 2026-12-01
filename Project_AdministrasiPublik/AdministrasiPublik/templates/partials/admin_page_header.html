@@ -1,0 +1,54 @@
+<div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-aos="fade-down">
+    <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-teal-50 text-[#0f6b6b] border border-teal-200/80 flex items-center justify-center text-base shrink-0 shadow-2xs">
+            <i class="{{ icon_class|default:'fa-solid fa-layer-group' }}"></i>
+        </div>
+        <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">{{ page_title }}</h1>
+                {% if badge_text %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-[#0f6b6b] border border-teal-200">
+                    {{ badge_text }}
+                </span>
+                {% endif %}
+            </div>
+            {% if page_subtitle %}
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">{{ page_subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if secondary_url or primary_url or primary_onclick or tertiary_url %}
+    <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+        {% if tertiary_url %}
+        <a href="{{ tertiary_url }}" {% if tertiary_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition border border-slate-200 shadow-2xs">
+            {% if tertiary_icon %}<i class="{{ tertiary_icon }} text-[11px] text-[#0f6b6b]"></i>{% endif %}
+            <span>{{ tertiary_label }}</span>
+        </a>
+        {% endif %}
+
+        {% if secondary_url %}
+        <a href="{{ secondary_url }}" {% if secondary_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0f6b6b] text-xs font-semibold rounded-xl transition border border-teal-200 shadow-2xs">
+            {% if secondary_icon %}<i class="{{ secondary_icon }} text-[11px]"></i>{% endif %}
+            <span>{{ secondary_label }}</span>
+        </a>
+        {% endif %}
+
+        {% if primary_url %}
+        <a href="{{ primary_url }}" {% if primary_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0f6b6b] hover:bg-[#0b5353] text-white text-xs font-semibold rounded-xl transition shadow-sm">
+            {% if primary_icon %}<i class="{{ primary_icon }} text-[11px]"></i>{% endif %}
+            <span>{{ primary_label }}</span>
+        </a>
+        {% elif primary_onclick %}
+        <button type="button" onclick="{{ primary_onclick }}"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0f6b6b] hover:bg-[#0b5353] text-white text-xs font-semibold rounded-xl transition shadow-sm cursor-pointer">
+            {% if primary_icon %}<i class="{{ primary_icon }} text-[11px]"></i>{% endif %}
+            <span>{{ primary_label }}</span>
+        </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

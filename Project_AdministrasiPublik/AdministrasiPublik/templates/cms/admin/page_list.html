@@ -7,22 +7,9 @@
 <div class="space-y-6">
 
     <!-- Header Actions -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" data-aos="fade-down">
-        <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Halaman Dinamis (CMS)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola isi artikel HTML, pratinjau dokumen PDF, tautan eksternal, dan berkas unduhan.</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="{% url 'cms:dashboard_menu_list' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition border border-slate-200">
-                <i class="fa-solid fa-bars text-teal-600"></i>
-                <span>Kelola Menu Navigasi</span>
-            </a>
-            <a href="{% url 'cms:dashboard_page_create' %}" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0f6b6b] hover:bg-[#0b5353] text-white text-xs font-semibold rounded-xl transition shadow-sm">
-                <i class="fa-solid fa-plus"></i>
-                <span>Buat Halaman Baru</span>
-            </a>
-        </div>
-    </div>
+    {% url 'cms:dashboard_menu_list' as menu_list_url %}
+    {% url 'cms:dashboard_page_create' as page_create_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-file-lines' page_title='Daftar Halaman Dinamis (CMS)' page_subtitle='Kelola isi artikel HTML, pratinjau dokumen PDF, tautan eksternal, dan berkas unduhan.' secondary_url=menu_list_url secondary_label='Kelola Menu Navigasi' secondary_icon='fa-solid fa-bars' primary_url=page_create_url primary_label='Buat Halaman Baru' primary_icon='fa-solid fa-plus' %}
 
     <!-- Filter & Pencarian -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4" data-aos="fade-up">

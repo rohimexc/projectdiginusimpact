@@ -13,26 +13,8 @@
 <div class="space-y-6 max-w-6xl mx-auto pb-12">
 
     <!-- TOP HEADER & INFO -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4" data-aos="fade-down">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
-                    <i class="fa-solid fa-film mr-1"></i> Banner Utama Beranda
-                </span>
-                <span class="text-slate-300">/</span>
-                <span class="text-xs text-slate-500 font-medium">Pengaturan Tunggal</span>
-            </div>
-            <h1 class="text-xl font-extrabold text-slate-800 mt-2">Kelola Hero Banner</h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Konfigurasi tampilan banner utama website. Gambar hero akan tampil pertama kali sepersekian detik selama video masih dimuat.
-            </p>
-        </div>
-        <div class="flex items-center gap-3">
-            <a href="{% url 'landing:landing_home' %}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition shadow-2xs border border-slate-200">
-                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i> Lihat di Website
-            </a>
-        </div>
-    </div>
+    {% url 'landing:landing_home' as home_public_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-film' page_title='Kelola Hero Banner' page_subtitle='Konfigurasi tampilan banner utama website. Gambar hero akan tampil pertama kali sepersekian detik selama video masih dimuat.' secondary_url=home_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True %}
 
     <!-- GRID LAYOUT: FORM EDIT DI KIRI & LIVE PREVIEW DI KANAN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

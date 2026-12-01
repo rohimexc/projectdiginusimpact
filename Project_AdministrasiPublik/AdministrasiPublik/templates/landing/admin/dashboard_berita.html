@@ -38,19 +38,14 @@
     </div>
     {% endif %}
 
-    <!-- Tabel Data Berita -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
-        <div class="flex justify-between items-center">
-            <div>
-                <h3 class="font-bold text-slate-800 text-sm">Daftar Publikasi Berita</h3>
-                <p class="text-xs text-slate-400">Semua berita yang tampil di website departemen.</p>
-            </div>
-            <a href="{% url 'landing:berita_create' %}" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm">
-                + Tambah Berita Baru
-            </a>
-        </div>
+    <div class="space-y-6">
+        {% url 'landing:berita_create' as berita_create_url %}
+        {% url 'landing:berita_list' as berita_public_url %}
+        {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-newspaper' page_title='Manajemen Data Berita' page_subtitle='Kelola publikasi berita, artikel kegiatan, dan informasi terbaru program studi.' badge_text=berita_list|length|stringformat:'s'|add:' Berita' secondary_url=berita_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True primary_url=berita_create_url primary_label='Tambah Berita Baru' primary_icon='fa-solid fa-plus' %}
 
-        <div class="overflow-x-auto">
+        <!-- Tabel Data Berita -->
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
+            <div class="overflow-x-auto">
             <table id="myTable" class="w-full text-left border-collapse text-xs display">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
@@ -101,6 +96,7 @@
                 </tbody>
             </table>
         </div>
+        </div>
     </div>
 </div>
 
@@ -139,21 +135,9 @@ $(document).ready(function() {
                 "className": "text-center"
             }
         ],
-        "language": {
-            "emptyTable": "Belum ada data berita yang diunggah.",
-            "search": "Cari:",
-            "lengthMenu": "Tampilkan _MENU_ data per halaman",
-            "zeroRecords": "Data tidak ditemukan",
-            "info": "Menampilkan halaman _PAGE_ dari _PAGES_",
-            "infoEmpty": "Tidak ada data tersedia",
-            "infoFiltered": "(disaring dari _MAX_ total data)",
-            "paginate": {
-                "first": "Pertama",
-                "last": "Terakhir",
-                "next": "Selanjutnya",
-                "previous": "Sebelumnya"
-            }
-        }
+        "language": Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+            "emptyTable": "Belum ada data berita yang diunggah."
+        })
     });
 });
 </script>

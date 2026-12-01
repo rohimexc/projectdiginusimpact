@@ -22,21 +22,13 @@
 {% endblock %}
 
 {% block content %}
-<div class="space-y-8">
+<div class="space-y-6">
+
+    {% url 'landing:dashboard_visi_misi_tujuan' as visi_misi_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-circle-info' page_title='Daftar Sub-Menu Dropdown Tentang' page_subtitle='Kelola isi teks profil, sejarah, profil lulusan, dan akreditasi yang tampil pada dropdown Tentang di website.' badge_text=tentang_list|length|stringformat:'s'|add:' Sub-Menu' secondary_url=visi_misi_url secondary_label='Kelola Visi, Misi & Tujuan' secondary_icon='fa-solid fa-bullseye' %}
 
     <!-- BAGIAN 1: TABEL RINGKASAN SUB-MENU TENTANG -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">
-        <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <h2 class="text-lg font-bold text-slate-800">Daftar Sub-Menu Dropdown Tentang</h2>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">
-                        {{ tentang_list|length }} Sub-Menu
-                    </span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">Kelola isi teks profil, sejarah, profil lulusan, dan akreditasi yang tampil pada dropdown Tentang di website.</p>
-            </div>
-        </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
