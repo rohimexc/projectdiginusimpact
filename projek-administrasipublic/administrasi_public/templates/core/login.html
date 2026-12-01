@@ -49,12 +49,16 @@
       <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl z-0"></div>
       
       <div class="relative z-20 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-brand-gold text-xl shadow-lg">
-          <i class="fas fa-graduation-cap"></i>
+        <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-brand-gold text-xl shadow-lg overflow-hidden shrink-0">
+          {% if site_settings.header_logo %}
+            <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="w-full h-full object-contain p-1.5">
+          {% else %}
+            <i class="fas fa-graduation-cap"></i>
+          {% endif %}
         </div>
         <div>
-          <h2 class="text-sm font-bold tracking-wide">Administrasi Publik</h2>
-          <p class="text-[11px] text-slate-300">FISIP Universitas Tadulako</p>
+          <h2 class="text-sm font-bold tracking-wide">{{ site_settings.header_title|default:"Administrasi Publik" }}</h2>
+          <p class="text-[11px] text-slate-300">{{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
         </div>
       </div>
 

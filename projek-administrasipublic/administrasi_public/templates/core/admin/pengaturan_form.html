@@ -87,12 +87,22 @@
             <div id="preview-box-favicon" class="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-inner transition-colors">
               <div class="w-16 h-16 rounded-xl border-2 border-dashed border-teal-300 bg-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs relative">
                 <img id="preview-favicon" 
-                     src="{% if setting.favicon %}{{ setting.favicon.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='bold' fill='%230b7285'%3EICO%3C/text%3E%3C/svg%3E{% endif %}" 
+                     src="{% if setting.favicon %}{{ setting.favicon.url }}{% endif %}" 
+                     data-original-src="{% if setting.favicon %}{{ setting.favicon.url }}{% endif %}"
                      alt="Favicon Preview" 
-                     class="w-8 h-8 object-contain">
+                     class="w-8 h-8 object-contain {% if not setting.favicon %}hidden{% endif %}">
+                <div id="default-preview-favicon" class="flex flex-col items-center justify-center text-slate-400 {% if setting.favicon %}hidden{% endif %}">
+                  <i class="bi bi-bank text-xl text-brand-teal"></i>
+                  <span class="text-[9px] font-bold text-slate-500 mt-0.5">Bawaan</span>
+                </div>
               </div>
-              <div class="text-[11px] text-slate-500 leading-relaxed">
-                <p class="font-bold text-slate-800">Live Preview Favicon</p>
+              <div class="text-[11px] text-slate-500 leading-relaxed min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="font-bold text-slate-800">Live Preview Favicon</p>
+                  <span id="badge-status-favicon" class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase {% if setting.favicon %}bg-teal-50 text-brand-teal border border-teal-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
+                    {% if setting.favicon %}Kustom{% else %}Bawaan{% endif %}
+                  </span>
+                </div>
                 <p>Format: <strong>.png, .ico, .svg</strong></p>
                 <p>Rasio 1:1 (Ideal 64x64 atau 128x128 px)</p>
               </div>
@@ -127,13 +137,18 @@
 
             <!-- Live Preview Navbar Simulator -->
             <div id="preview-box-header-logo" class="bg-[#0b7285] p-3.5 rounded-xl border border-teal-800 shadow-md flex items-center gap-3 transition-colors">
-              <div class="h-10 w-24 rounded-lg bg-black/15 flex items-center justify-center p-1 border border-white/20 overflow-hidden flex-shrink-0">
-                <img id="preview-header-logo" 
-                     src="{% if setting.header_logo %}{{ setting.header_logo.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Crect width='120' height='40' rx='8' fill='%23084c5a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='bold' fill='%23ffd43b'%3ELOGO%3C/text%3E%3C/svg%3E{% endif %}" 
-                     alt="Header Logo Preview" 
-                     class="h-full w-auto object-contain">
+              <img id="preview-header-logo" 
+                   src="{% if setting.header_logo %}{{ setting.header_logo.url }}{% endif %}" 
+                   data-original-src="{% if setting.header_logo %}{{ setting.header_logo.url }}{% endif %}"
+                   alt="Header Logo Preview" 
+                   class="h-10 w-auto max-w-[140px] object-contain shrink-0 {% if not setting.header_logo %}hidden{% endif %}">
+              <div id="default-preview-header-logo" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#084c5a] border border-white/15 shrink-0 {% if setting.header_logo %}hidden{% endif %}">
+                <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#084c5a] shadow-2xs shrink-0">
+                  <i class="bi bi-bank text-xs"></i>
+                </span>
+                <span class="text-[11px] font-semibold text-white">Bawaan</span>
               </div>
-              <div class="text-white min-w-0">
+              <div class="text-white min-w-0 flex-1">
                 <h4 class="text-xs font-bold leading-tight truncate" id="sim-header-title">{{ setting.header_title|default:"Administrasi Publik" }}</h4>
                 <p class="text-[10px] opacity-80 truncate" id="sim-header-subtitle">{{ setting.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
               </div>
@@ -213,11 +228,18 @@
             </div>
 
             <!-- Preview Footer Dark Simulator -->
-            <div id="preview-box-footer-logo" class="bg-[#05313a] p-4 rounded-xl border border-teal-950 shadow-md flex items-center justify-center transition-colors">
+            <div id="preview-box-footer-logo" class="bg-[#05313a] p-4 rounded-xl border border-teal-950 shadow-md flex items-center justify-center transition-colors min-h-[76px]">
               <img id="preview-footer-logo" 
-                   src="{% if setting.footer_logo %}{{ setting.footer_logo.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Crect width='120' height='48' rx='8' fill='%23084c5a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='bold' fill='%23ffd43b'%3EFOOTER LOGO%3C/text%3E%3C/svg%3E{% endif %}" 
+                   src="{% if setting.footer_logo %}{{ setting.footer_logo.url }}{% endif %}" 
+                   data-original-src="{% if setting.footer_logo %}{{ setting.footer_logo.url }}{% endif %}"
                    alt="Footer Logo Preview" 
-                   class="h-12 w-auto object-contain">
+                   class="h-12 w-auto max-w-[160px] object-contain {% if not setting.footer_logo %}hidden{% endif %}">
+              <div id="default-preview-footer-logo" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 {% if setting.footer_logo %}hidden{% endif %}">
+                <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#05313a] shadow-2xs shrink-0">
+                  <i class="bi bi-bank text-xs"></i>
+                </span>
+                <span class="text-xs font-semibold text-white">Bawaan</span>
+              </div>
             </div>
 
             <!-- Input File Footer Logo -->
@@ -573,18 +595,56 @@
 
   // 2. Live Preview Gambar & Validasi Ketat Ukuran/Format File (Favicon, Logo & Dokumen)
   const SITE_IMAGE_PREVIEW_MAP = {
-    'preview-favicon': { boxId: 'preview-box-favicon', errorId: 'error-id_favicon', clearCheckId: 'hapus_favicon' },
-    'preview-header-logo': { boxId: 'preview-box-header-logo', errorId: 'error-id_header_logo', clearCheckId: 'hapus_header_logo' },
-    'preview-footer-logo': { boxId: 'preview-box-footer-logo', errorId: 'error-id_footer_logo', clearCheckId: 'hapus_footer_logo' }
+    'preview-favicon': {
+      boxId: 'preview-box-favicon',
+      defaultId: 'default-preview-favicon',
+      badgeId: 'badge-status-favicon',
+      errorId: 'error-id_favicon',
+      clearCheckId: 'hapus_favicon'
+    },
+    'preview-header-logo': {
+      boxId: 'preview-box-header-logo',
+      defaultId: 'default-preview-header-logo',
+      errorId: 'error-id_header_logo',
+      clearCheckId: 'hapus_header_logo'
+    },
+    'preview-footer-logo': {
+      boxId: 'preview-box-footer-logo',
+      defaultId: 'default-preview-footer-logo',
+      errorId: 'error-id_footer_logo',
+      clearCheckId: 'hapus_footer_logo'
+    }
   };
 
-  // Simpan src awal (gambar tersimpan di DB atau placeholder SVG) agar dapat dipulihkan saat file ditolak
-  Object.keys(SITE_IMAGE_PREVIEW_MAP).forEach(previewId => {
+  function toggleDefaultFallback(previewId, useCustomUrl) {
+    const meta = SITE_IMAGE_PREVIEW_MAP[previewId] || {};
     const imgEl = document.getElementById(previewId);
-    if (imgEl && !imgEl.dataset.originalSrc) {
-      imgEl.dataset.originalSrc = imgEl.getAttribute('src') || '';
+    const defaultEl = meta.defaultId ? document.getElementById(meta.defaultId) : null;
+    const badgeEl = meta.badgeId ? document.getElementById(meta.badgeId) : null;
+
+    const hasImage = Boolean(useCustomUrl && useCustomUrl.trim() !== '');
+    if (imgEl) {
+      if (hasImage) {
+        imgEl.src = useCustomUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+      }
     }
-  });
+    if (defaultEl) {
+      defaultEl.classList.toggle('hidden', hasImage);
+    }
+    if (badgeEl) {
+      badgeEl.textContent = hasImage ? 'Kustom' : 'Bawaan';
+      badgeEl.classList.toggle('bg-teal-50', hasImage);
+      badgeEl.classList.toggle('text-brand-teal', hasImage);
+      badgeEl.classList.toggle('border-teal-200', hasImage);
+      badgeEl.classList.toggle('bg-slate-100', !hasImage);
+      badgeEl.classList.toggle('text-slate-600', !hasImage);
+      badgeEl.classList.toggle('border-slate-200', !hasImage);
+    }
+  }
 
   function clearFileInputValue(input) {
     input.value = '';
@@ -634,9 +694,8 @@
       try { URL.revokeObjectURL(previewEl.dataset.blobUrl); } catch (err) {}
       delete previewEl.dataset.blobUrl;
     }
-    if (previewEl.dataset.originalSrc !== undefined) {
-      previewEl.src = previewEl.dataset.originalSrc;
-    }
+    const originalSrc = previewEl.dataset.originalSrc || '';
+    toggleDefaultFallback(previewEl.id, originalSrc);
   }
 
   function validateSiteImageInput(input, showModal = true) {
@@ -694,7 +753,7 @@
       return false;
     }
 
-    // Valid: bersihkan error dan tampilkan Live Preview
+    // Valid: bersihkan error, sembunyikan badge Bawaan, dan tampilkan Live Preview logo baru
     setSiteInputError(input, '');
     if (previewEl) {
       if (previewEl.dataset.blobUrl) {
@@ -702,7 +761,7 @@
       }
       const previewUrl = URL.createObjectURL(file);
       previewEl.dataset.blobUrl = previewUrl;
-      previewEl.src = previewUrl;
+      toggleDefaultFallback(previewEl.id, previewUrl);
     }
 
     const meta = SITE_IMAGE_PREVIEW_MAP[targetId];
@@ -717,6 +776,23 @@
     input.addEventListener('change', function() {
       validateSiteImageInput(this, true);
     });
+    const targetId = input.getAttribute('data-target-preview');
+    const meta = SITE_IMAGE_PREVIEW_MAP[targetId];
+    if (meta && meta.clearCheckId) {
+      const delCheck = document.getElementById(meta.clearCheckId);
+      if (delCheck) {
+        delCheck.addEventListener('change', function() {
+          const previewEl = document.getElementById(targetId);
+          if (this.checked) {
+            clearFileInputValue(input);
+            setSiteInputError(input, '');
+            toggleDefaultFallback(targetId, '');
+          } else if (!(input.files && input.files.length)) {
+            toggleDefaultFallback(targetId, previewEl ? (previewEl.dataset.originalSrc || '') : '');
+          }
+        });
+      }
+    }
   });
 
   function validateQuickFileInput(input, showModal = true) {

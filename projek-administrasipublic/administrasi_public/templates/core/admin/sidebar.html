@@ -7,13 +7,17 @@
   <div>
     <!-- Logo & Nama Portal -->
     <div class="p-5 sm:p-6 flex items-center justify-between border-b border-white/10 bg-[#05313a]/50">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-brand-gold shadow-inner border border-white/15">
-          <i class="bi bi-bank text-lg text-brand-gold"></i>
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-brand-gold shadow-inner border border-white/15 overflow-hidden shrink-0">
+          {% if site_settings.header_logo %}
+            <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Admin Portal' }}" class="w-full h-full object-contain p-1">
+          {% else %}
+            <i class="bi bi-bank text-lg text-brand-gold"></i>
+          {% endif %}
         </div>
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-white">Admin Portal</h2>
-          <p class="text-[10px] text-teal-200/80 font-medium">FISIP UNTAD</p>
+        <div class="min-w-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-white truncate">Admin Portal</h2>
+          <p class="text-[10px] text-teal-200/80 font-medium truncate">{{ site_settings.header_title|default:"FISIP UNTAD" }}</p>
         </div>
       </div>
       <!-- Tombol Tutup X Khusus Layar HP & Tablet -->
