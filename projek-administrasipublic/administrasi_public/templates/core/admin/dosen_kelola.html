@@ -29,6 +29,46 @@
       }
     }
   </script>
+  <style>
+    .dataTables_wrapper .dataTables_length select {
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.25rem 1.75rem 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      background-color: #ffffff;
+      outline: none;
+    }
+    .dataTables_wrapper .dataTables_filter input {
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      background-color: #ffffff;
+      outline: none;
+      margin-left: 0.5rem;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus,
+    .dataTables_wrapper .dataTables_length select:focus {
+      border-color: #0b7285;
+      box-shadow: 0 0 0 2px rgba(11, 114, 133, 0.15);
+    }
+    table.dataTable.no-footer {
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+      background: #0b7285 !important;
+      color: #ffffff !important;
+      border: 1px solid #0b7285 !important;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+    }
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+      background: #084c5a !important;
+      color: #ffffff !important;
+      border: 1px solid #084c5a !important;
+      border-radius: 0.5rem;
+    }
+  </style>
 </head>
 <body class="font-poppins bg-slate-100 text-slate-800 antialiased flex min-h-screen">
 
@@ -60,85 +100,155 @@
       </div>
     </header>
 
-    <main class="flex-1 p-6 md:p-8">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 w-full">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <main class="flex-1 p-4 sm:p-6 md:p-8 min-w-0">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-4 sm:p-6 w-full">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 sm:mb-6">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">Daftar Tenaga Pengajar (Dosen)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Tenaga Pengajar (Dosen)</h2>
             <p class="text-xs text-slate-400 mt-0.5">Kelola data dosen prodi lengkap dengan NIDN, NIP, dan jabatan fungsional</p>
           </div>
-          <a href="{% url 'dosen_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-800 hover:bg-teal-900 text-white rounded-xl text-xs font-semibold transition shadow-sm">
+          <a href="{% url 'dosen_create' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-800 hover:bg-teal-900 text-white rounded-xl text-xs font-semibold transition shadow-sm w-full sm:w-auto">
             <i class="bi bi-plus-lg"></i> Tambah Dosen Baru
           </a>
         </div>
 
-        <table id="tabelDosen" class="display w-full text-xs text-slate-600">
-          <thead>
-            <tr>
-              <th>Foto</th>
-              <th>Nama Lengkap</th>
-              <th>Bidang Keilmuan</th>
-              <th>Status</th>
-              <th>NIDN / NIP</th>
-              <th class="text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+        <!-- TAMPILAN MOBILE (< 768px): Kartu Responsif Bebas Terpotong -->
+        <div class="block md:hidden space-y-3">
+          <div class="relative">
+            <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="mobileDosenSearch" placeholder="Cari nama dosen, bidang, atau NIDN..."
+                   class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white pl-9 pr-4 py-2.5 text-xs text-slate-700 focus:border-[#0b7285] focus:ring-2 focus:ring-[#0b7285]/20 outline-none transition">
+          </div>
+
+          <div id="mobileDosenList" class="space-y-3">
             {% for d in daftar_dosen %}
-              <tr>
-                <td class="w-12">
-                  <div class="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200">
+              <div class="mobile-dosen-card bg-slate-50/70 rounded-xl border border-slate-200/90 p-3.5 space-y-3"
+                   data-search="{{ d.nama|lower }} {{ d.bidang_ilmu|default:''|lower }} {{ d.status|default:''|lower }} {{ d.nidn|default:''|lower }} {{ d.nip|default:''|lower }}">
+                <div class="flex items-start gap-3">
+                  <div class="w-12 h-14 rounded-xl overflow-hidden bg-white flex items-center justify-center border border-slate-200 shrink-0 shadow-2xs">
                     {% if d.foto %}
                       <img src="{{ d.foto.url }}" alt="{{ d.nama }}" class="w-full h-full object-cover">
                     {% else %}
-                      <i class="bi bi-person-fill text-slate-300 text-lg"></i>
+                      <i class="bi bi-person-fill text-slate-300 text-xl"></i>
                     {% endif %}
                   </div>
-                </td>
-                <td class="font-semibold text-slate-800">{{ d.nama }}</td>
-                <td>{{ d.bidang_ilmu }}</td>
-                <td>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-brand-teal border border-teal-200">
-                    {{ d.status }}
-                  </span>
-                </td>
-                <td>{{ d.nidn|default:d.nip|default:"-" }}</td>
-                <td class="text-center">
-                  <div class="inline-flex items-center gap-1.5">
-                    <!-- Tombol View Detail (Membuka Modal) -->
-                    <button type="button" 
-                            onclick="bukaModalDetail(
-                              '{{ d.nama|escapejs }}',
-                              '{% if d.foto %}{{ d.foto.url }}{% endif %}',
-                              '{{ d.get_jenis_kelamin_display|default:d.jenis_kelamin|escapejs }}',
-                              '{{ d.bidang_ilmu|default:"-"|escapejs }}',
-                              '{{ d.status|default:"-"|escapejs }}',
-                              '{{ d.pangkat_golongan|default:"-"|escapejs }}',
-                              '{{ d.nip|default:"-"|escapejs }}',
-                              '{{ d.nidn|default:"-"|escapejs }}',
-                              '{{ d.nuptk|default:"-"|escapejs }}',
-                              '{{ d.email|default:"-"|escapejs }}',
-                              '{{ d.no_hp|default:"-"|escapejs }}',
-                              'Dosen Pengajar'
-                            )"
-                            title="Lihat Detail Dosen" 
-                            class="p-2 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition border border-teal-200">
-                      <i class="bi bi-eye"></i>
-                    </button>
-                    <!-- Edit Dosen -->
-                    <a href="{% url 'dosen_update' d.pk %}" title="Edit Data Dosen" class="p-2 bg-amber-50 text-amber-600 rounded-lg hover:bg-amber-100 transition border border-amber-200">
-                      <i class="bi bi-pencil-square"></i>
-                    </a>
-                    <!-- Hapus Dosen -->
-                    <a href="{% url 'dosen_delete' d.pk %}" onclick="return confirm('Apakah Anda yakin ingin menghapus data dosen ini?')" title="Hapus Data Dosen" class="p-2 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition border border-rose-200">
-                      <i class="bi bi-trash"></i>
-                    </a>
+                  <div class="min-w-0 flex-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-brand-teal border border-teal-200 whitespace-nowrap mb-1">
+                      {{ d.status|default:"Dosen Tetap" }}
+                    </span>
+                    <h3 class="text-xs font-bold text-slate-800 leading-snug break-words">{{ d.nama }}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">{{ d.bidang_ilmu|default:"-" }}</p>
+                    <p class="text-[10px] text-slate-400 font-mono mt-1">NIDN/NIP: {{ d.nidn|default:d.nip|default:"-" }}</p>
                   </div>
-                </td>
-              </tr>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-200/70 grid grid-cols-3 gap-2">
+                  <button type="button"
+                          onclick="bukaModalDetail(
+                            '{{ d.nama|escapejs }}',
+                            '{% if d.foto %}{{ d.foto.url }}{% endif %}',
+                            '{{ d.get_jenis_kelamin_display|default:d.jenis_kelamin|escapejs }}',
+                            '{{ d.bidang_ilmu|default:"-"|escapejs }}',
+                            '{{ d.status|default:"-"|escapejs }}',
+                            '{{ d.pangkat_golongan|default:"-"|escapejs }}',
+                            '{{ d.nip|default:"-"|escapejs }}',
+                            '{{ d.nidn|default:"-"|escapejs }}',
+                            '{{ d.nuptk|default:"-"|escapejs }}',
+                            '{{ d.email|default:"-"|escapejs }}',
+                            '{{ d.no_hp|default:"-"|escapejs }}',
+                            'Dosen Pengajar'
+                          )"
+                          class="py-1.5 px-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                    <i class="bi bi-eye"></i> Detail
+                  </button>
+                  <a href="{% url 'dosen_update' d.pk %}"
+                     class="py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                    <i class="bi bi-pencil-square"></i> Edit
+                  </a>
+                  <a href="{% url 'dosen_delete' d.pk %}"
+                     onclick="return confirm('Apakah Anda yakin ingin menghapus data dosen ini?')"
+                     class="py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                    <i class="bi bi-trash"></i> Hapus
+                  </a>
+                </div>
+              </div>
+            {% empty %}
+              <div class="text-center py-8 text-xs text-slate-400">Belum ada data dosen.</div>
             {% endfor %}
-          </tbody>
-        </table>
+          </div>
+          <p id="mobileDosenEmpty" class="hidden text-center py-6 text-xs text-slate-400">Tidak ada dosen yang sesuai pencarian.</p>
+        </div>
+
+        <!-- TAMPILAN TABLET & DESKTOP (>= 768px): DataTable dengan Overflow Aman -->
+        <div class="hidden md:block w-full overflow-x-auto">
+          <table id="tabelDosen" class="display w-full text-xs text-slate-600">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nama Lengkap</th>
+                <th>Bidang Keilmuan</th>
+                <th>Status</th>
+                <th>NIDN / NIP</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in daftar_dosen %}
+                <tr>
+                  <td class="w-12">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200">
+                      {% if d.foto %}
+                        <img src="{{ d.foto.url }}" alt="{{ d.nama }}" class="w-full h-full object-cover">
+                      {% else %}
+                        <i class="bi bi-person-fill text-slate-300 text-lg"></i>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="font-semibold text-slate-800">{{ d.nama }}</td>
+                  <td>{{ d.bidang_ilmu }}</td>
+                  <td class="whitespace-nowrap">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-brand-teal border border-teal-200 whitespace-nowrap">
+                      {{ d.status }}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap font-mono">{{ d.nidn|default:d.nip|default:"-" }}</td>
+                  <td class="text-center whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <!-- Tombol View Detail (Membuka Modal) -->
+                      <button type="button" 
+                              onclick="bukaModalDetail(
+                                '{{ d.nama|escapejs }}',
+                                '{% if d.foto %}{{ d.foto.url }}{% endif %}',
+                                '{{ d.get_jenis_kelamin_display|default:d.jenis_kelamin|escapejs }}',
+                                '{{ d.bidang_ilmu|default:"-"|escapejs }}',
+                                '{{ d.status|default:"-"|escapejs }}',
+                                '{{ d.pangkat_golongan|default:"-"|escapejs }}',
+                                '{{ d.nip|default:"-"|escapejs }}',
+                                '{{ d.nidn|default:"-"|escapejs }}',
+                                '{{ d.nuptk|default:"-"|escapejs }}',
+                                '{{ d.email|default:"-"|escapejs }}',
+                                '{{ d.no_hp|default:"-"|escapejs }}',
+                                'Dosen Pengajar'
+                              )"
+                              title="Lihat Detail Dosen" 
+                              class="p-2 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition border border-teal-200">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <!-- Edit Dosen -->
+                      <a href="{% url 'dosen_update' d.pk %}" title="Edit Data Dosen" class="p-2 bg-amber-50 text-amber-600 rounded-lg hover:bg-amber-100 transition border border-amber-200">
+                        <i class="bi bi-pencil-square"></i>
+                      </a>
+                      <!-- Hapus Dosen -->
+                      <a href="{% url 'dosen_delete' d.pk %}" onclick="return confirm('Apakah Anda yakin ingin menghapus data dosen ini?')" title="Hapus Data Dosen" class="p-2 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition border border-rose-200">
+                        <i class="bi bi-trash"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
@@ -236,6 +346,24 @@
           emptyTable: "Belum ada data dosen"
         }
       });
+
+      // Live search untuk Mobile Card View
+      const mobileSearch = document.getElementById('mobileDosenSearch');
+      const mobileCards = document.querySelectorAll('.mobile-dosen-card');
+      const mobileEmpty = document.getElementById('mobileDosenEmpty');
+      if (mobileSearch && mobileCards.length > 0) {
+        mobileSearch.addEventListener('input', function() {
+          const q = this.value.trim().toLowerCase();
+          let shown = 0;
+          mobileCards.forEach(card => {
+            const haystack = card.getAttribute('data-search') || '';
+            const match = !q || haystack.includes(q);
+            card.classList.toggle('hidden', !match);
+            if (match) shown++;
+          });
+          if (mobileEmpty) mobileEmpty.classList.toggle('hidden', shown > 0);
+        });
+      }
     });
 
     // Fungsi Pop-up Modal View Detail
