@@ -1778,7 +1778,10 @@ def admin_kelola_pengaturan(request):
         social_formset = SocialMediaFormSet(instance=setting, prefix='social')
         quick_formset = QuickLinkFormSet(instance=setting, prefix='quick')
 
-    active_tab = request.GET.get('tab', 'identitas')
+    if request.method == 'POST':
+        active_tab = request.POST.get('active_tab', request.GET.get('tab', 'identitas'))
+    else:
+        active_tab = request.GET.get('tab', 'identitas')
 
     context = {
         'setting': setting,

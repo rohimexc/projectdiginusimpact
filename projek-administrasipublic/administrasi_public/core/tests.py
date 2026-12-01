@@ -220,6 +220,43 @@ class SiteSettingAdminViewTest(TestCase):
         self.assertEqual(setting.header_title, 'Administrasi Publik Unggul')
         self.assertEqual(setting.clean_whatsapp, '6281234567890')
 
+    def test_site_settings_rejects_oversized_images_and_renders_preview_guard(self):
+        """Favicon > 500 KB & Logo > 2 MB ditolak form dan template memiliki revert preview"""
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from core.forms import SiteSettingForm
+
+        self.client.login(username='admin_site', password='password123')
+        resp = self.client.get(reverse('admin_kelola_pengaturan'))
+        html = resp.content.decode('utf-8')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('data-max-bytes="512000"', html)
+        self.assertIn('data-max-bytes="2097152"', html)
+        self.assertIn('revertSitePreview', html)
+
+        oversized_favicon = SimpleUploadedFile('big_fav.png', b'x' * (501 * 1024), content_type='image/png')
+        oversized_logo = SimpleUploadedFile('big_logo.png', b'x' * (2 * 1024 * 1024 + 1024), content_type='image/png')
+        form = SiteSettingForm(
+            data={
+                'header_title': 'Administrasi Publik',
+                'header_subtitle': 'FISIP UNTAD',
+                'footer_title': 'Administrasi Publik',
+                'footer_subtitle': 'FISIP UNTAD',
+                'footer_description': 'Desc',
+                'footer_short_address': 'Palu',
+                'contact_title': 'Kontak',
+                'contact_subtitle': 'Prodi',
+                'contact_address': 'Kampus',
+                'contact_phone': '0451',
+                'contact_whatsapp': '628123',
+                'contact_email': 'info@untad.ac.id',
+            },
+            files={'favicon': oversized_favicon, 'header_logo': oversized_logo, 'footer_logo': oversized_logo},
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('favicon', form.errors)
+        self.assertIn('header_logo', form.errors)
+        self.assertIn('footer_logo', form.errors)
+
 
 class BeritaUrlRoutingTest(TestCase):
     def setUp(self):

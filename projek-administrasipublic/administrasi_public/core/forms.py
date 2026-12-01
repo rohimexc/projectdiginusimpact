@@ -647,7 +647,9 @@ class QuickLinkForm(forms.ModelForm):
                 'placeholder': 'https://... atau /akademik/...'
             }),
             'file': forms.FileInput(attrs={
-                'class': 'w-full p-1.5 border rounded-lg border-slate-300 text-xs bg-white file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:bg-teal-50 file:text-brand-teal'
+                'class': 'quick-file-input w-full p-1.5 border rounded-lg border-slate-300 text-xs bg-white file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:bg-teal-50 file:text-brand-teal cursor-pointer',
+                'accept': '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx',
+                'data-max-bytes': '26214400',
             }),
             'open_in_new_tab': forms.CheckboxInput(attrs={
                 'class': 'w-4 h-4 text-brand-teal rounded border-slate-300 focus:ring-teal-500 cursor-pointer'
@@ -660,6 +662,12 @@ class QuickLinkForm(forms.ModelForm):
                 'class': 'w-4 h-4 text-brand-teal rounded border-slate-300 focus:ring-teal-500 cursor-pointer'
             }),
         }
+
+    def clean_file(self):
+        file = self.cleaned_data.get('file')
+        if file and hasattr(file, 'content_type'):
+            validate_document_file(file)
+        return file
 
 
 SocialMediaFormSet = inlineformset_factory(

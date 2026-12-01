@@ -84,10 +84,10 @@
             </div>
 
             <!-- Live Preview Favicon Container -->
-            <div class="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-inner">
+            <div id="preview-box-favicon" class="flex items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-inner transition-colors">
               <div class="w-16 h-16 rounded-xl border-2 border-dashed border-teal-300 bg-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs relative">
                 <img id="preview-favicon" 
-                     src="{% if setting.favicon %}{{ setting.favicon.url }}{% else %}https://via.placeholder.com/64?text=ICO{% endif %}" 
+                     src="{% if setting.favicon %}{{ setting.favicon.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='bold' fill='%230b7285'%3EICO%3C/text%3E%3C/svg%3E{% endif %}" 
                      alt="Favicon Preview" 
                      class="w-8 h-8 object-contain">
               </div>
@@ -101,6 +101,7 @@
             <!-- Input File Favicon -->
             <div>
               {{ form.favicon }}
+              <p id="error-id_favicon" class="hidden text-[11px] text-rose-600 font-semibold mt-1.5 flex items-center gap-1"></p>
               {% if form.favicon.errors %}
                 <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ form.favicon.errors.0 }}</p>
               {% endif %}
@@ -125,22 +126,23 @@
             </div>
 
             <!-- Live Preview Navbar Simulator -->
-            <div class="bg-[#0b7285] p-3.5 rounded-xl border border-teal-800 shadow-md flex items-center gap-3">
+            <div id="preview-box-header-logo" class="bg-[#0b7285] p-3.5 rounded-xl border border-teal-800 shadow-md flex items-center gap-3 transition-colors">
               <div class="h-10 w-24 rounded-lg bg-black/15 flex items-center justify-center p-1 border border-white/20 overflow-hidden flex-shrink-0">
                 <img id="preview-header-logo" 
-                     src="{% if setting.header_logo %}{{ setting.header_logo.url }}{% else %}https://via.placeholder.com/120x40/0b7285/ffffff?text=LOGO{% endif %}" 
+                     src="{% if setting.header_logo %}{{ setting.header_logo.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Crect width='120' height='40' rx='8' fill='%23084c5a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='bold' fill='%23ffd43b'%3ELOGO%3C/text%3E%3C/svg%3E{% endif %}" 
                      alt="Header Logo Preview" 
                      class="h-full w-auto object-contain">
               </div>
-              <div class="text-white">
-                <h4 class="text-xs font-bold leading-tight" id="sim-header-title">{{ setting.header_title|default:"Administrasi Publik" }}</h4>
-                <p class="text-[10px] opacity-80" id="sim-header-subtitle">{{ setting.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
+              <div class="text-white min-w-0">
+                <h4 class="text-xs font-bold leading-tight truncate" id="sim-header-title">{{ setting.header_title|default:"Administrasi Publik" }}</h4>
+                <p class="text-[10px] opacity-80 truncate" id="sim-header-subtitle">{{ setting.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
               </div>
             </div>
 
             <!-- Input File Header Logo -->
             <div>
               {{ form.header_logo }}
+              <p id="error-id_header_logo" class="hidden text-[11px] text-rose-600 font-semibold mt-1.5 flex items-center gap-1"></p>
               {% if form.header_logo.errors %}
                 <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ form.header_logo.errors.0 }}</p>
               {% endif %}
@@ -211,9 +213,9 @@
             </div>
 
             <!-- Preview Footer Dark Simulator -->
-            <div class="bg-[#05313a] p-4 rounded-xl border border-teal-950 shadow-md flex items-center justify-center">
+            <div id="preview-box-footer-logo" class="bg-[#05313a] p-4 rounded-xl border border-teal-950 shadow-md flex items-center justify-center transition-colors">
               <img id="preview-footer-logo" 
-                   src="{% if setting.footer_logo %}{{ setting.footer_logo.url }}{% else %}https://via.placeholder.com/120x48/05313a/ffd43b?text=FOOTER+LOGO{% endif %}" 
+                   src="{% if setting.footer_logo %}{{ setting.footer_logo.url }}{% else %}data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Crect width='120' height='48' rx='8' fill='%23084c5a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='11' font-weight='bold' fill='%23ffd43b'%3EFOOTER LOGO%3C/text%3E%3C/svg%3E{% endif %}" 
                    alt="Footer Logo Preview" 
                    class="h-12 w-auto object-contain">
             </div>
@@ -221,6 +223,7 @@
             <!-- Input File Footer Logo -->
             <div>
               {{ form.footer_logo }}
+              <p id="error-id_footer_logo" class="hidden text-[11px] text-rose-600 font-semibold mt-1.5 flex items-center gap-1"></p>
               {% if form.footer_logo.errors %}
                 <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ form.footer_logo.errors.0 }}</p>
               {% endif %}
@@ -568,41 +571,201 @@
     window.history.replaceState({}, '', url);
   }
 
-  // 2. Live Preview Gambar & Validasi Ukuran File (Favicon & Logo)
+  // 2. Live Preview Gambar & Validasi Ketat Ukuran/Format File (Favicon, Logo & Dokumen)
+  const SITE_IMAGE_PREVIEW_MAP = {
+    'preview-favicon': { boxId: 'preview-box-favicon', errorId: 'error-id_favicon', clearCheckId: 'hapus_favicon' },
+    'preview-header-logo': { boxId: 'preview-box-header-logo', errorId: 'error-id_header_logo', clearCheckId: 'hapus_header_logo' },
+    'preview-footer-logo': { boxId: 'preview-box-footer-logo', errorId: 'error-id_footer_logo', clearCheckId: 'hapus_footer_logo' }
+  };
+
+  // Simpan src awal (gambar tersimpan di DB atau placeholder SVG) agar dapat dipulihkan saat file ditolak
+  Object.keys(SITE_IMAGE_PREVIEW_MAP).forEach(previewId => {
+    const imgEl = document.getElementById(previewId);
+    if (imgEl && !imgEl.dataset.originalSrc) {
+      imgEl.dataset.originalSrc = imgEl.getAttribute('src') || '';
+    }
+  });
+
+  function clearFileInputValue(input) {
+    input.value = '';
+    if (typeof DataTransfer !== 'undefined') {
+      try {
+        input.files = new DataTransfer().files;
+      } catch (err) {}
+    }
+  }
+
+  function showSiteUploadAlert(title, message) {
+    if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+      Swal.fire({
+        icon: 'warning',
+        title: title,
+        text: message,
+        confirmButtonColor: '#0b7285'
+      });
+    } else {
+      window.alert(title + '\n' + message);
+    }
+  }
+
+  function setSiteInputError(input, message) {
+    const targetId = input.getAttribute('data-target-preview');
+    const meta = SITE_IMAGE_PREVIEW_MAP[targetId] || {};
+    const errorEl = document.getElementById(meta.errorId || ('error-' + input.id));
+    if (errorEl) {
+      if (message) {
+        errorEl.innerHTML = `<i class="bi bi-exclamation-circle-fill shrink-0"></i> <span>${message}</span>`;
+        errorEl.classList.remove('hidden');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+    }
+    const boxEl = meta.boxId ? document.getElementById(meta.boxId) : null;
+    if (boxEl) {
+      boxEl.classList.toggle('ring-2', Boolean(message));
+      boxEl.classList.toggle('ring-rose-400', Boolean(message));
+    }
+  }
+
+  function revertSitePreview(previewEl) {
+    if (!previewEl) return;
+    if (previewEl.dataset.blobUrl) {
+      try { URL.revokeObjectURL(previewEl.dataset.blobUrl); } catch (err) {}
+      delete previewEl.dataset.blobUrl;
+    }
+    if (previewEl.dataset.originalSrc !== undefined) {
+      previewEl.src = previewEl.dataset.originalSrc;
+    }
+  }
+
+  function validateSiteImageInput(input, showModal = true) {
+    const file = input.files && input.files[0];
+    const targetId = input.getAttribute('data-target-preview');
+    const previewEl = targetId ? document.getElementById(targetId) : null;
+    const maxBytes = parseInt(input.getAttribute('data-max-bytes') || '2097152', 10);
+    const acceptAttr = (input.getAttribute('accept') || '').toLowerCase();
+
+    if (!file) {
+      setSiteInputError(input, '');
+      revertSitePreview(previewEl);
+      return true;
+    }
+
+    // Validasi ekstensi
+    if (acceptAttr) {
+      const allowedExts = acceptAttr.split(',').map(s => s.trim()).filter(s => s.startsWith('.'));
+      const fileName = (file.name || '').toLowerCase();
+      const dotIdx = fileName.lastIndexOf('.');
+      const ext = dotIdx >= 0 ? fileName.slice(dotIdx) : '';
+      if (allowedExts.length > 0 && !allowedExts.includes(ext)) {
+        const extMsg = `Format berkas "${file.name}" (${ext || 'tanpa ekstensi'}) tidak didukung. Gunakan: ${allowedExts.join(', ')}.`;
+        clearFileInputValue(input);
+        revertSitePreview(previewEl);
+        setSiteInputError(input, extMsg);
+        if (showModal) showSiteUploadAlert('Format File Tidak Diizinkan!', extMsg);
+        return false;
+      }
+    }
+
+    // Validasi ukuran file (0 byte atau melebihi batas)
+    if (file.size === 0) {
+      const emptyMsg = `Berkas "${file.name}" kosong (0 byte).`;
+      clearFileInputValue(input);
+      revertSitePreview(previewEl);
+      setSiteInputError(input, emptyMsg);
+      if (showModal) showSiteUploadAlert('File Tidak Valid!', emptyMsg);
+      return false;
+    }
+
+    if (file.size > maxBytes) {
+      const maxKb = Math.round(maxBytes / 1024);
+      const maxMb = (maxBytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '');
+      const limitStr = maxBytes < 1048576 ? `${maxKb} KB` : `${maxMb} MB`;
+      const actualStr = file.size >= 1048576
+        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${(file.size / 1024).toFixed(1)} KB`;
+      const sizeMsg = `Berkas "${file.name}" berukuran ${actualStr}, melebihi batas maksimal ${limitStr}.`;
+
+      clearFileInputValue(input);
+      revertSitePreview(previewEl);
+      setSiteInputError(input, sizeMsg);
+      if (showModal) showSiteUploadAlert('Ukuran File Terlalu Besar!', sizeMsg);
+      return false;
+    }
+
+    // Valid: bersihkan error dan tampilkan Live Preview
+    setSiteInputError(input, '');
+    if (previewEl) {
+      if (previewEl.dataset.blobUrl) {
+        try { URL.revokeObjectURL(previewEl.dataset.blobUrl); } catch (err) {}
+      }
+      const previewUrl = URL.createObjectURL(file);
+      previewEl.dataset.blobUrl = previewUrl;
+      previewEl.src = previewUrl;
+    }
+
+    const meta = SITE_IMAGE_PREVIEW_MAP[targetId];
+    if (meta && meta.clearCheckId) {
+      const delCheck = document.getElementById(meta.clearCheckId);
+      if (delCheck) delCheck.checked = false;
+    }
+    return true;
+  }
+
   document.querySelectorAll('.site-image-input').forEach(input => {
-    input.addEventListener('change', function(e) {
-      const file = this.files && this.files[0];
-      const targetId = this.getAttribute('data-target-preview');
-      const maxBytes = parseInt(this.getAttribute('data-max-bytes') || '2097152');
-
-      if (!file) return;
-
-      // Validasi Ukuran File
-      if (file.size > maxBytes) {
-        const maxKb = Math.round(maxBytes / 1024);
-        const maxMb = (maxBytes / (1024 * 1024)).toFixed(1);
-        const limitStr = maxBytes < 1048576 ? `${maxKb} KB` : `${maxMb} MB`;
-        
-        Swal.fire({
-          icon: 'warning',
-          title: 'Ukuran File Terlalu Besar!',
-          text: `Berkas "${file.name}" berukuran ${(file.size / 1024).toFixed(1)} KB. Batas maksimal yang diizinkan adalah ${limitStr}.`,
-          confirmButtonColor: '#0b7285'
-        });
-        this.value = '';
-        return;
-      }
-
-      // Live Preview Instan via URL.createObjectURL
-      if (targetId) {
-        const previewEl = document.getElementById(targetId);
-        if (previewEl) {
-          const previewUrl = URL.createObjectURL(file);
-          previewEl.src = previewUrl;
-          previewEl.onload = () => URL.revokeObjectURL(previewUrl);
-        }
-      }
+    input.addEventListener('change', function() {
+      validateSiteImageInput(this, true);
     });
+  });
+
+  function validateQuickFileInput(input, showModal = true) {
+    const file = input.files && input.files[0];
+    if (!file) return true;
+    const maxBytes = parseInt(input.getAttribute('data-max-bytes') || '26214400', 10);
+    const allowedExts = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx'];
+    const fileName = (file.name || '').toLowerCase();
+    const dotIdx = fileName.lastIndexOf('.');
+    const ext = dotIdx >= 0 ? fileName.slice(dotIdx) : '';
+
+    if (!allowedExts.includes(ext)) {
+      clearFileInputValue(input);
+      if (showModal) showSiteUploadAlert('Format Dokumen Tidak Diizinkan!', `Gunakan berkas berformat: ${allowedExts.join(', ')}.`);
+      return false;
+    }
+    if (file.size > maxBytes) {
+      clearFileInputValue(input);
+      if (showModal) showSiteUploadAlert('Ukuran Dokumen Terlalu Besar!', `Ukuran berkas "${file.name}" melebihi batas maksimal 25 MB.`);
+      return false;
+    }
+    return true;
+  }
+
+  document.getElementById('quick-formset-container')?.addEventListener('change', function(e) {
+    if (e.target && e.target.classList.contains('quick-file-input')) {
+      validateQuickFileInput(e.target, true);
+    }
+  });
+
+  document.getElementById('form-site-settings')?.addEventListener('submit', function(e) {
+    const siteInputs = Array.from(this.querySelectorAll('.site-image-input'));
+    for (const input of siteInputs) {
+      if (!validateSiteImageInput(input, true)) {
+        e.preventDefault();
+        const panel = input.closest('.settings-tab-panel');
+        if (panel && panel.id) switchSettingsTab(panel.id);
+        return false;
+      }
+    }
+    const quickInputs = Array.from(this.querySelectorAll('.quick-file-input'));
+    for (const qInput of quickInputs) {
+      if (!validateQuickFileInput(qInput, true)) {
+        e.preventDefault();
+        switchSettingsTab('tab-tautan');
+        return false;
+      }
+    }
+    return true;
   });
 
   // 3. Update Text Simulator Header Live saat Mengetik
