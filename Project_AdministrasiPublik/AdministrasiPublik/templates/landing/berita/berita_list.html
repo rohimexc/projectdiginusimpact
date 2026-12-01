@@ -185,7 +185,7 @@
                  class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
                  style="scrollbar-width: none; -ms-overflow-style: none;">
                 {% for b in berita_list %}
-                <div class="berita-list-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl transition-all duration-300">
+                <a href="{% url 'landing:berita_detail' b.slug %}" class="berita-list-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl hover:border-teal-400 transition-all duration-300 cursor-pointer">
                     <div>
                         {% if b.gambar %}
                         <!-- Menggunakan aspect-[4/5] agar rasionya selalu konsisten portrait 4:5 -->
@@ -208,15 +208,15 @@
                                 </span>
                             </div>
                         </div>
-                        <h3 class="font-bold text-slate-800 text-sm mt-2 line-clamp-2">{{ b.judul }}</h3>
-                        <div class="text-slate-600 text-xs mt-1 line-clamp-2">{{ b.konten|safe }}</div>
+                        <h3 class="font-bold text-slate-800 group-hover/card:text-teal-700 transition text-sm mt-2 line-clamp-2">{{ b.judul }}</h3>
+                        <div class="text-slate-600 text-xs mt-1 line-clamp-2">{{ b.konten|striptags }}</div>
                     </div>
                     <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
-                        <a href="{% url 'landing:berita_detail' b.slug %}" class="text-teal-600 font-semibold text-xs hover:underline flex items-center gap-1">
+                        <span class="text-teal-600 font-semibold text-xs group-hover/card:underline flex items-center gap-1">
                             Baca selengkapnya &rarr;
-                        </a>
+                        </span>
                     </div>
-                </div>
+                </a>
                 {% endfor %}
             </div>
 

@@ -57,20 +57,16 @@
 <!-- Sambutan Koorprodi -->
 <section id="sambutan" class="max-w-6xl mx-auto py-12 sm:py-20 px-4 sm:px-6">
     <div
-        class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-12 grid md:grid-cols-12 gap-8 sm:gap-10 items-center" data-aos="fade-up" data-aos-duration="800">
-        <div class="md:col-span-4 flex justify-center" data-aos="fade-right" data-aos-delay="150">
+        class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 grid md:grid-cols-12 gap-6 sm:gap-8 items-center" data-aos="fade-up" data-aos-duration="800">
+        <div class="md:col-span-4 flex justify-center md:justify-start" data-aos="fade-right" data-aos-delay="150">
             <div
-                class="w-56 h-64 sm:w-64 sm:h-72 bg-slate-200 rounded-2xl overflow-hidden shadow-inner border border-slate-300">
+                class="w-full max-w-[280px] md:max-w-none aspect-[4/5] bg-slate-200 rounded-2xl overflow-hidden shadow-inner border border-slate-300">
                 <img src="{% static 'images/Dosen/dosen1.jpg' %}" alt="Koordinator Prodi"
                     class="w-full h-full object-cover">
             </div>
         </div>
         <div class="md:col-span-8 space-y-4 text-center md:text-left" data-aos="fade-left" data-aos-delay="150">
             <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] sm:text-xs font-semibold mb-2">
-                    <i class="fa-solid fa-quote-left text-amber-500"></i>
-                    <span>Sambutan Pimpinan</span>
-                </div>
                 <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
                     {{ sambutan.judul|default:"Sambutan Koordinator Program Studi" }}
                 </h2>
@@ -94,10 +90,6 @@
 <section id="event-terdekat" class="relative max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6">
     <!-- Header Section Terpusat di Tengah -->
     <div class="text-center mb-8 sm:mb-10" data-aos="fade-up">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] sm:text-xs font-semibold mb-2 mx-auto">
-            <i class="fa-solid fa-bullhorn text-amber-500"></i>
-            <span>Agenda & Jadwal Akademik</span>
-        </div>
         <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Event Terdekat</h2>
         <div class="h-1 w-20 sm:w-28 bg-amber-400 rounded-full mx-auto mt-2"></div>
         <p class="text-slate-500 text-xs sm:text-sm mt-1.5 max-w-xl mx-auto leading-relaxed">
@@ -231,10 +223,6 @@
 <!-- Berita Terbaru -->
 <section id="berita" class="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6 border-t border-slate-200">
     <div class="text-center mb-8 sm:mb-10" data-aos="fade-up">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[10px] sm:text-xs font-semibold mb-2 mx-auto">
-            <i class="fa-solid fa-newspaper text-amber-500"></i>
-            <span>Berita Terbaru</span>
-        </div>
         <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Berita Terbaru</h2>
         <div class="h-1 w-20 sm:w-28 bg-amber-400 rounded-full mx-auto mt-2"></div>
         <p class="text-slate-500 text-xs sm:text-sm mt-1.5 max-w-xl mx-auto leading-relaxed">Informasi dan kegiatan terkini seputar Program Studi Administrasi Publik.</p>
@@ -266,7 +254,7 @@
              class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
              style="scrollbar-width: none; -ms-overflow-style: none;">
             {% for b in berita_list %}
-            <div class="berita-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl transition-all duration-300">
+            <a href="{% url 'landing:berita_detail' b.slug %}" class="berita-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl hover:border-teal-400 transition-all duration-300 cursor-pointer">
                 <div>
                     {% if b.gambar %}
                     <!-- Menggunakan aspect-[4/5] agar rasionya selalu konsisten portrait 4:5 -->
@@ -289,16 +277,15 @@
                             </span>
                         </div>
                     </div>
-                    <h3 class="font-bold text-slate-800 text-sm mt-2 line-clamp-2">{{ b.judul }}</h3>
-                    <div class="text-slate-600 text-xs mt-1 line-clamp-2">{{ b.konten|safe }}</div>
+                    <h3 class="font-bold text-slate-800 group-hover/card:text-teal-700 transition text-sm mt-2 line-clamp-2">{{ b.judul }}</h3>
+                    <div class="text-slate-600 text-xs mt-1 line-clamp-2">{{ b.konten|striptags }}</div>
                 </div>
                 <div class="pt-3 border-t border-slate-100">
-                    <a href="{% url 'landing:berita_detail' b.slug %}"
-                        class="text-teal-600 font-semibold text-xs hover:underline flex items-center gap-1">
+                    <span class="text-teal-600 font-semibold text-xs group-hover/card:underline flex items-center gap-1">
                         Baca selengkapnya &rarr;
-                    </a>
+                    </span>
                 </div>
-            </div>
+            </a>
             {% endfor %}
         </div>
 

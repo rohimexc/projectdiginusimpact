@@ -71,4 +71,25 @@
 {% block extra_js %}
 <!-- Menyertakan media assets bawaan django-ckeditor-5 -->
 {{ form.media }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const judulInput = document.getElementById("id_judul");
+    const slugInput = document.getElementById("id_slug");
+    if (judulInput && slugInput) {
+        let slugManuallyEdited = false;
+        slugInput.addEventListener("input", function () {
+            slugManuallyEdited = this.value.trim().length > 0;
+        });
+        judulInput.addEventListener("input", function () {
+            if (slugManuallyEdited) return;
+            slugInput.value = this.value
+                .toLowerCase()
+                .trim()
+                .replace(/[^\w\s-]/g, '')
+                .replace(/[\s_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -182,11 +182,16 @@ document.addEventListener("DOMContentLoaded", function () {
         applyDynamicFields();
     }
 
-    // Auto slug dari Judul jika slug masih kosong
+    // Auto slug live dari Judul Halaman setiap admin mengetik (kecuali admin mengetik manual di kolom slug)
     const titleInput = document.getElementById("id_title");
     const slugInput = document.getElementById("id_slug");
-    if (titleInput && slugInput && !slugInput.value) {
+    if (titleInput && slugInput) {
+        let slugManuallyEdited = false;
+        slugInput.addEventListener("input", function() {
+            slugManuallyEdited = this.value.trim().length > 0;
+        });
         titleInput.addEventListener("input", function() {
+            if (slugManuallyEdited) return;
             slugInput.value = this.value
                 .toLowerCase()
                 .trim()

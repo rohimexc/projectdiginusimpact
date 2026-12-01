@@ -64,7 +64,7 @@
                     {% for b in berita_list %}
                     <tr class="hover:bg-slate-50">
                         <td class="p-3 font-semibold text-slate-800">{{ b.judul }}</td>
-                        <td class="p-3 text-slate-600">{{ b.post_date|date:"d M Y, H:i" }}</td>
+                        <td class="p-3 text-slate-600" data-order="{{ b.post_date|date:'U' }}">{{ b.post_date|date:"d M Y, H:i" }}</td>
                         <td class="p-3 text-center">
                             <div class="inline-flex items-center gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
                                 <span title="Dilihat {{ b.views_count }} kali" class="flex items-center gap-1 text-teal-600">
@@ -131,6 +131,7 @@
 <script>
 $(document).ready(function() {
     $('#myTable').DataTable({
+        "order": [[1, "desc"]],
         "columnDefs": [
             { 
                 "orderable": false, 
