@@ -563,10 +563,12 @@ def akreditasi_page(request):
 def login_view(request):
     next_url = request.POST.get('next') or request.GET.get('next', '')
     if request.user.is_authenticated:
+        if request.user.is_superuser or request.user.is_staff:
+            if next_url and next_url not in ('/', ''):
+                return redirect(next_url)
+            return redirect('landing:dashboard_admin')
         if next_url:
             return redirect(next_url)
-        if request.user.is_superuser or request.user.is_staff:
-            return redirect('landing:dashboard_admin')
         return redirect('landing:landing_home')
 
     if request.method == 'POST':
@@ -594,7 +596,7 @@ def login_view(request):
             messages.success(request, f"Selamat datang, {user.get_full_name() or user.username}!")
             
             if user.is_superuser or user.is_staff:
-                if next_url:
+                if next_url and next_url not in ('/', ''):
                     return redirect(next_url)
                 return redirect('landing:dashboard_admin') 
             else:

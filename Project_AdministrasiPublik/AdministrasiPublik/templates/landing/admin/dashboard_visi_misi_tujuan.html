@@ -14,7 +14,7 @@
 
     <!-- Top Navigation Bar & Action -->
     {% url 'landing:detail_tentang' jenis='visi' as visi_public_url %}
-    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-bullseye' page_title='Kelola Visi, Misi, dan Tujuan' page_subtitle='Kelola teks visi, kalimat pengantar, serta butir-butir misi dan tujuan secara terstruktur.' tertiary_url='#misi' tertiary_label='Atur Poin Misi' tertiary_icon='fa-solid fa-list-ol' secondary_url='#tujuan' secondary_label='Atur Poin Tujuan' secondary_icon='fa-solid fa-bullseye' primary_url=visi_public_url primary_label='Lihat di Website' primary_icon='fa-solid fa-arrow-up-right-from-square' primary_new_tab=True %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-bullseye' page_title='Kelola Visi, Misi, dan Tujuan' page_subtitle='Kelola teks visi, kalimat pengantar, serta butir-butir misi dan tujuan secara terstruktur.' secondary_url=visi_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True %}
 
     <!-- BAGIAN 1: PENGATURAN TEKS VISI & PENGANTAR UMUM -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden" data-aos="fade-up">

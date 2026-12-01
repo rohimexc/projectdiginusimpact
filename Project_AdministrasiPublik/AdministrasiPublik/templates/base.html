@@ -83,13 +83,6 @@
                             <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
                             <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
                         </div>
-                        {% if request.user.is_superuser or request.user.is_staff %}
-                        <a href="{% url 'landing:dashboard_admin' %}"
-                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">
-                            <i class="fa-solid fa-gauge-high text-[11px] text-amber-500"></i>
-                            <span>Portal Admin</span>
-                        </a>
-                        {% endif %}
                         <a href="{% url 'landing:logout' %}"
                             class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
                             <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
@@ -225,7 +218,7 @@
                     <a href="{% url 'landing:galeri_list' %}" class="hover:text-amber-300 transition py-2">Galeri Kegiatan</a>
                 {% endif %}
 
-                <!-- Menu Auth Desktop (Login / Dropdown User + Portal Admin + Logout) -->
+                <!-- Menu Auth Desktop (Login / Dropdown User + Logout) -->
                 <div class="pl-3 border-l border-white/20 flex items-center">
                     {% if request.user.is_authenticated %}
                     <div class="relative group py-1" id="desktopUserDropdownContainer">
@@ -238,24 +231,12 @@
                             <i class="fa-solid fa-chevron-down text-[10px] text-teal-200"></i>
                         </button>
                         <div id="desktopUserDropdown"
-                            class="absolute right-0 top-full pt-1.5 w-52 hidden group-hover:block z-50">
+                            class="absolute right-0 top-full pt-1.5 w-48 hidden group-hover:block z-50">
                             <div class="bg-white text-slate-800 shadow-xl rounded-xl py-2 border border-slate-100">
                                 <div class="px-4 py-2 border-b border-slate-100">
                                     <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
                                     <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
-                                    {% if request.user.is_superuser or request.user.is_staff %}
-                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
-                                        {% if request.user.is_superuser %}Super Admin{% else %}Admin Portal{% endif %}
-                                    </span>
-                                    {% endif %}
                                 </div>
-                                {% if request.user.is_superuser or request.user.is_staff %}
-                                <a href="{% url 'landing:dashboard_admin' %}"
-                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">
-                                    <i class="fa-solid fa-gauge-high text-[11px] text-amber-500"></i>
-                                    <span>Portal Admin</span>
-                                </a>
-                                {% endif %}
                                 <a href="{% url 'landing:logout' %}"
                                     class="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
                                     <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
@@ -444,13 +425,6 @@
                     <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
                 </button>
                 <div class="mobile-accordion-content hidden px-3 pb-2.5 pt-1 space-y-1 border-t border-white/10 bg-[#063535]">
-                    {% if request.user.is_superuser or request.user.is_staff %}
-                    <a href="{% url 'landing:dashboard_admin' %}"
-                        class="mobile-nav-link flex items-center gap-2 px-3 py-2 rounded-lg text-amber-300 hover:bg-white/10 font-semibold transition">
-                        <i class="fa-solid fa-gauge-high text-[11px]"></i>
-                        <span>Portal Admin</span>
-                    </a>
-                    {% endif %}
                     <a href="{% url 'landing:logout' %}"
                         class="mobile-nav-link flex items-center gap-2 px-3 py-2 rounded-lg text-rose-300 hover:bg-white/10 font-semibold transition">
                         <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
