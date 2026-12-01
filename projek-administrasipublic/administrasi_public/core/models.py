@@ -200,11 +200,10 @@ class TenagaPendidik(models.Model):
     ]
 
     JABATAN_FUNGSIONAL_CHOICES = [
-        ('Guru Besar', 'Guru Besar'),
-        ('Lektor Kepala', 'Lektor Kepala'),
-        ('Lektor', 'Lektor'),
         ('Asisten Ahli', 'Asisten Ahli'),
-        ('Tenaga Pengajar', 'Tenaga Pengajar'),
+        ('Lektor', 'Lektor'),
+        ('Lektor Kepala', 'Lektor Kepala'),
+        ('Profesor', 'Profesor'),
     ]
 
     jenis = models.CharField(max_length=20, choices=JENIS_CHOICES, default='DOSEN')
@@ -215,8 +214,8 @@ class TenagaPendidik(models.Model):
         choices=JABATAN_FUNGSIONAL_CHOICES,
         blank=True,
         null=True,
-        verbose_name="Jabatan Fungsional",
-        help_text="Pilihan jabatan fungsional dosen (cth: Guru Besar, Lektor Kepala, Lektor, Asisten Ahli)"
+        verbose_name="Jabatan Akademik",
+        help_text="Pilihan jabatan akademik dosen (Asisten Ahli, Lektor, Lektor Kepala, Profesor)"
     )
     bidang_ilmu = models.CharField(max_length=200, verbose_name="Bidang Ilmu / Jabatan")
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='DOSEN TETAP')

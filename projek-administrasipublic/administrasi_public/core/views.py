@@ -525,25 +525,33 @@ def tenaga_pendidik_list(request):
 
     dosen_qs = TenagaPendidik.objects.filter(jenis='DOSEN')
 
-    # Hitung jumlah per jabatan fungsional secara dinamis dari database
+    # Hitung jumlah per jabatan akademik secara dinamis dari database
     total_dosen = dosen_qs.count()
-    count_guru_besar = dosen_qs.filter(Q(jabatan_fungsional__iexact='Guru Besar') | Q(status__iexact='PROFESOR')).count()
-    count_lektor_kepala = dosen_qs.filter(jabatan_fungsional__iexact='Lektor Kepala').count()
-    count_lektor = dosen_qs.filter(jabatan_fungsional__iexact='Lektor').count()
     count_asisten_ahli = dosen_qs.filter(jabatan_fungsional__iexact='Asisten Ahli').count()
+    count_lektor = dosen_qs.filter(jabatan_fungsional__iexact='Lektor').count()
+    count_lektor_kepala = dosen_qs.filter(jabatan_fungsional__iexact='Lektor Kepala').count()
+    count_profesor = dosen_qs.filter(
+        Q(jabatan_fungsional__iexact='Profesor') |
+        Q(jabatan_fungsional__iexact='Guru Besar') |
+        Q(status__iexact='PROFESOR')
+    ).count()
 
     jabatan_counts = {
         'all': total_dosen,
-        'guru_besar': count_guru_besar,
-        'lektor_kepala': count_lektor_kepala,
-        'lektor': count_lektor,
         'asisten_ahli': count_asisten_ahli,
+        'lektor': count_lektor,
+        'lektor_kepala': count_lektor_kepala,
+        'profesor': count_profesor,
     }
 
-    # Filter Jabatan Fungsional
+    # Filter Jabatan Akademik
     if selected_jabatan:
-        if selected_jabatan.lower() == 'guru besar':
-            dosen_qs = dosen_qs.filter(Q(jabatan_fungsional__iexact='Guru Besar') | Q(status__iexact='PROFESOR'))
+        if selected_jabatan.lower() in ('profesor', 'guru besar'):
+            dosen_qs = dosen_qs.filter(
+                Q(jabatan_fungsional__iexact='Profesor') |
+                Q(jabatan_fungsional__iexact='Guru Besar') |
+                Q(status__iexact='PROFESOR')
+            )
         else:
             dosen_qs = dosen_qs.filter(jabatan_fungsional__iexact=selected_jabatan)
 

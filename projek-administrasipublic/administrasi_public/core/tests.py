@@ -242,3 +242,32 @@ class BeritaUrlRoutingTest(TestCase):
         self.assertIn('sorotan-berita-prev', response.content.decode('utf-8'))
         self.assertIn('sorotan-berita-next', response.content.decode('utf-8'))
 
+
+class DosenJabatanAkademikTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        from core.models import TenagaPendidik
+        TenagaPendidik.objects.create(jenis='DOSEN', nama='Dosen A', bidang_ilmu='Kebijakan Publik', jabatan_fungsional='Asisten Ahli')
+        TenagaPendidik.objects.create(jenis='DOSEN', nama='Dosen B', bidang_ilmu='Manajemen Publik', jabatan_fungsional='Lektor')
+        TenagaPendidik.objects.create(jenis='DOSEN', nama='Dosen C', bidang_ilmu='Tata Kelola', jabatan_fungsional='Lektor Kepala')
+        TenagaPendidik.objects.create(jenis='DOSEN', nama='Prof. D', bidang_ilmu='Administrasi Negara', jabatan_fungsional='Profesor', status='PROFESOR')
+
+    def test_jabatan_akademik_choices_and_filter(self):
+        from core.models import TenagaPendidik
+        choices = [c[0] for c in TenagaPendidik.JABATAN_FUNGSIONAL_CHOICES]
+        self.assertEqual(choices, ['Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Profesor'])
+
+        resp = self.client.get('/dosen/')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('Asisten Ahli (1)', html)
+        self.assertIn('Lektor (1)', html)
+        self.assertIn('Lektor Kepala (1)', html)
+        self.assertIn('Profesor (1)', html)
+        self.assertNotIn('Guru Besar', html)
+
+        resp_prof = self.client.get('/dosen/?jabatan=Profesor')
+        self.assertEqual(resp_prof.status_code, 200)
+        self.assertContains(resp_prof, 'Prof. D')
+        self.assertNotContains(resp_prof, 'Dosen A')
+
