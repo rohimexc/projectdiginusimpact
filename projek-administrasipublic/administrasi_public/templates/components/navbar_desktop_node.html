@@ -1,0 +1,50 @@
+{% comment %}Recursive Desktop Dropdown Submenu Item{% endcomment %}
+{% if not node.children_list %}
+  <a href="{{ node.get_url }}{% if node.page and node.page.status == 'draft' and '/page/' in node.get_url %}?preview=1{% endif %}"
+     target="{{ node.get_target }}"
+     {% if node.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
+     class="flex items-center justify-between px-4 py-2.5 text-xs font-medium transition {% if node.is_active_link %}bg-teal-50 text-[#0b7285] font-semibold{% else %}hover:bg-teal-50 hover:text-[#0b7285]{% endif %}">
+    <span class="flex items-center gap-2.5">
+      <i class="{% if node.icon_class %}{{ node.icon_class }}{% else %}fas fa-circle-notch text-[8px]{% endif %} text-[#fab005] w-4 text-center"></i>
+      <span>{{ node.title }}</span>
+      {% if node.page and node.page.status == 'draft' %}
+        <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-100 text-amber-800 rounded">Draft</span>
+      {% endif %}
+    </span>
+    {% if node.get_target == '_blank' %}
+      <i class="fas fa-external-link-alt text-[9px] text-slate-400"></i>
+    {% endif %}
+  </a>
+{% else %}
+  <div class="relative group/nested" data-cms-nested>
+    <button type="button"
+            onclick="toggleDesktopSubmenu(this, event)"
+            aria-expanded="false"
+            class="w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium transition hover:bg-teal-50 hover:text-[#0b7285] focus:outline-none cursor-pointer {% if node.is_active_link %}bg-teal-50 text-[#0b7285] font-semibold{% endif %}">
+      <span class="flex items-center gap-2.5">
+        <i class="{% if node.icon_class %}{{ node.icon_class }}{% else %}fas fa-folder text-[10px]{% endif %} text-[#fab005] w-4 text-center"></i>
+        <span>{{ node.title }}</span>
+        {% if node.page and node.page.status == 'draft' %}
+          <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-100 text-amber-800 rounded">Draft</span>
+        {% endif %}
+      </span>
+      <i class="fas fa-chevron-right text-[9px] text-slate-400"></i>
+    </button>
+    <div class="cms-nested-panel absolute {% if align_right %}right-full mr-1{% else %}left-full ml-1{% endif %} top-0 min-w-52 hidden group-hover/nested:block z-50">
+      <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2 text-slate-700">
+        {% if node.get_url and node.get_url != '#' %}
+          <a href="{{ node.get_url }}{% if node.page and node.page.status == 'draft' and '/page/' in node.get_url %}?preview=1{% endif %}"
+             target="{{ node.get_target }}"
+             {% if node.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
+             class="flex items-center justify-between px-4 py-2 text-xs font-semibold text-[#0b7285] border-b border-slate-100 hover:bg-teal-50 transition">
+            <span>Buka {{ node.title }}</span>
+            <i class="fas fa-arrow-right text-[9px]"></i>
+          </a>
+        {% endif %}
+        {% for child in node.children_list %}
+          {% include 'components/navbar_desktop_node.html' with node=child align_right=align_right %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}

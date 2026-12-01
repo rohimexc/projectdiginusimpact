@@ -1,35 +1,34 @@
-from .models import Menu
+from collections import defaultdict
+from .models import Menu, is_cms_admin
 
 
 def cms_navigation(request):
     """
     Context processor untuk menyediakan struktur menu navbar dinamis dari CMS ke seluruh template.
-    Mendukung menu hirarki bertingkat (parent, child, nested child).
+    Mendukung menu hirarki bertingkat (rekursif tanpa N+1 query).
     Menu nonaktif atau halaman berstatus Draft otomatis disembunyikan untuk pengunjung umum.
     Menghitung status `is_active_link` untuk menandai halaman yang sedang aktif di navbar.
     """
     user = getattr(request, 'user', None)
-    is_staff = bool(user and user.is_authenticated and (user.is_staff or user.is_superuser))
+    is_admin = is_cms_admin(user)
 
     try:
-        root_menus = Menu.objects.filter(is_active=True, parent__isnull=True).prefetch_related(
-            'children',
-            'children__children',
-            'page',
-            'children__page',
-            'children__children__page'
-        ).order_by('order', 'id')
+        all_active_menus = list(
+            Menu.objects.filter(is_active=True)
+            .select_related('page', 'parent')
+            .order_by('order', 'id')
+        )
 
         def is_visible(item):
-            # Jika item terhubung ke Halaman CMS dan statusnya Draft, hanya staf yang dapat melihatnya
-            if item.page and item.page.status == 'draft' and not is_staff:
+            # Menu terhubung ke Halaman CMS berstatus Draft hanya terlihat oleh admin/staf
+            if item.page and item.page.status == 'draft' and not is_admin:
                 return False
             return True
 
         current_path = getattr(request, 'path', '')
 
         def is_url_active(url):
-            if not url:
+            if not url or url == '#':
                 return False
             u = url.strip().rstrip('/')
             c = current_path.strip().rstrip('/')
@@ -39,45 +38,38 @@ def cms_navigation(request):
                 return False
             u_lower = u.lower()
             c_lower = c.lower()
-            if c_lower == u_lower:
-                return True
-            if c_lower.startswith(u_lower + '/'):
+            if c_lower == u_lower or c_lower.startswith(u_lower + '/'):
                 return True
             return False
 
-        visible_menus = []
-        for menu in root_menus:
-            if not is_visible(menu):
-                continue
+        # Kelompokkan berdasarkan parent_id agar hanya 1 query DB (bebas N+1)
+        children_by_parent = defaultdict(list)
+        visible_ids = set()
+        for item in all_active_menus:
+            if is_visible(item):
+                children_by_parent[item.parent_id].append(item)
+                visible_ids.add(item.id)
 
-            menu_is_active = is_url_active(menu.get_url())
-
-            active_children = []
-            for child in menu.children.filter(is_active=True).order_by('order', 'id'):
-                if not is_visible(child):
+        def build_subtree(node, ancestors):
+            node_active = is_url_active(node.get_url())
+            child_nodes = []
+            for child in children_by_parent.get(node.id, []):
+                if child.id in ancestors:
                     continue
+                built_child = build_subtree(child, ancestors | {child.id})
+                if built_child.is_active_link:
+                    node_active = True
+                child_nodes.append(built_child)
 
-                child_is_active = is_url_active(child.get_url())
+            node.is_active_link = node_active
+            node.children_list = child_nodes
+            node.nested_children_list = child_nodes
+            return node
 
-                # Cek submenu bertingkat (level 3)
-                nested_children = []
-                for sub in child.children.filter(is_active=True).order_by('order', 'id'):
-                    if is_visible(sub):
-                        sub_is_active = is_url_active(sub.get_url())
-                        sub.is_active_link = sub_is_active
-                        if sub_is_active:
-                            child_is_active = True
-                        nested_children.append(sub)
-
-                child.is_active_link = child_is_active
-                if child_is_active:
-                    menu_is_active = True
-                child.nested_children_list = nested_children
-                active_children.append(child)
-
-            menu.is_active_link = menu_is_active
-            menu.children_list = active_children
-            visible_menus.append(menu)
+        visible_menus = [
+            build_subtree(root, {root.id})
+            for root in children_by_parent.get(None, [])
+        ]
 
         return {
             'cms_menus': visible_menus

@@ -12,6 +12,30 @@
 #result_list tbody tr[draggable="true"]:hover {
     background-color: #f8fafc;
 }
+.cms-drag-banner {
+    margin: 0 0 12px 0;
+    padding: 10px 14px;
+    background-color: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    color: #115e59;
+    font-size: 12px;
+}
+.cms-type-hint {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background-color: #f8fafc;
+    border-left: 3px solid #0b7285;
+    border-radius: 4px;
+    color: #334155;
+    font-size: 12px;
+}
+.cms-preview-box {
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
 .cms-badge {
     display: inline-block;
     padding: 3px 8px;
@@ -35,7 +59,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     background-color: #0d9488;
     color: #ffffff !important;
     border-radius: 6px;

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.utils.html import mark_safe
+from django.utils.html import format_html, mark_safe
 from django.urls import reverse
 from .models import Page, Menu
 from .forms import PageAdminForm, MenuAdminForm
@@ -12,25 +12,42 @@ class PageAdmin(admin.ModelAdmin):
     list_filter = ('status', 'content_type', 'created_at')
     search_fields = ('title', 'slug', 'meta_description', 'html_content')
     prepopulated_fields = {'slug': ('title',)}
+    readonly_fields = ('preview_panel', 'created_at', 'updated_at')
     actions = ['make_published', 'make_draft']
+    save_on_top = True
 
-    fieldsets = (
+    base_fieldsets = (
         ("Informasi Umum & Identitas Halaman", {
-            'fields': ('title', 'slug', 'status', 'content_type', 'meta_description', 'banner_image')
+            'fields': ('title', 'slug', 'status', 'content_type', 'meta_description', 'banner_image'),
+            'classes': ('cms-section-general',),
         }),
         ("Konten HTML (CKEditor 5)", {
             'fields': ('html_content',),
+            'classes': ('cms-section-html',),
         }),
         ("Dokumen PDF (PDF Preview)", {
             'fields': ('pdf_file',),
+            'classes': ('cms-section-pdf',),
         }),
         ("Berkas Unduhan (File Download)", {
             'fields': ('file_download',),
+            'classes': ('cms-section-download',),
         }),
         ("Tautan Redirect (External / Internal Link)", {
             'fields': ('external_url', 'internal_url'),
+            'classes': ('cms-section-redirect',),
         }),
     )
+
+    def get_fieldsets(self, request, obj=None):
+        if obj and obj.pk:
+            return (
+                ("Pratinjau & Status Halaman", {
+                    'fields': ('preview_panel', 'created_at', 'updated_at'),
+                    'classes': ('cms-section-preview',),
+                }),
+            ) + self.base_fieldsets
+        return self.base_fieldsets
 
     class Media:
         js = ('cms/js/admin_page_form.js',)
@@ -38,9 +55,32 @@ class PageAdmin(admin.ModelAdmin):
             'all': ('cms/css/admin_cms.css',)
         }
 
+    @admin.display(description="Pratinjau & URL Halaman")
+    def preview_panel(self, obj):
+        if not obj or not obj.pk:
+            return "Simpan halaman terlebih dahulu untuk melihat tombol pratinjau."
+        public_url = reverse('cms_page_detail', kwargs={'slug': obj.slug})
+        preview_url = f"{public_url}?preview=1"
+        status_note = (
+            '<span class="cms-badge cms-badge-published">Published (Publik Dapat Mengakses)</span>'
+            if obj.status == 'published'
+            else '<span class="cms-badge cms-badge-draft">Draft (Hanya Admin/Staf via Preview)</span>'
+        )
+        return format_html(
+            '<div class="cms-preview-box">'
+            '  <div>{status_note} &nbsp; Rute URL: <code>{public_url}</code></div>'
+            '  <div style="margin-top:8px;">'
+            '    <a href="{preview_url}" target="_blank" class="cms-preview-btn">👁️ Buka Pratinjau Sebelum Publish</a>'
+            '  </div>'
+            '</div>',
+            status_note=mark_safe(status_note),
+            public_url=public_url,
+            preview_url=preview_url,
+        )
+
     @admin.display(description="Jenis Konten")
     def content_type_badge(self, obj):
-        return mark_safe(f'<span class="cms-badge cms-badge-type">{obj.get_content_type_display()}</span>')
+        return format_html('<span class="cms-badge cms-badge-type">{}</span>', obj.get_content_type_display())
 
     @admin.display(description="Status Publikasi")
     def status_badge(self, obj):
@@ -51,7 +91,7 @@ class PageAdmin(admin.ModelAdmin):
     @admin.display(description="Pratinjau")
     def preview_action(self, obj):
         preview_url = reverse('cms_page_detail', kwargs={'slug': obj.slug}) + '?preview=1'
-        return mark_safe(f'<a href="{preview_url}" target="_blank" class="cms-preview-btn">👁️ Preview</a>')
+        return format_html('<a href="{}" target="_blank" class="cms-preview-btn">👁️ Preview</a>', preview_url)
 
     @admin.action(description="Ubah status menjadi Published (Terbitkan)")
     def make_published(self, request, queryset):
@@ -71,7 +111,8 @@ class MenuAdmin(admin.ModelAdmin):
     list_display_links = ('title_hierarchy',)
     list_editable = ('order', 'is_active', 'target')
     list_filter = ('is_active', 'target', 'parent')
-    search_fields = ('title', 'url_override', 'page__title')
+    search_fields = ('title', 'url_override', 'page__title', 'page__slug')
+    list_per_page = 100
     actions = ['activate_menus', 'deactivate_menus']
 
     fieldsets = (
@@ -96,20 +137,38 @@ class MenuAdmin(admin.ModelAdmin):
 
     @admin.display(description="Nama Menu Navigasi")
     def title_hierarchy(self, obj):
-        icon = f'<i class="{obj.icon_class}" style="margin-right:6px; color:#0d9488;"></i>' if obj.icon_class else ''
-        if obj.parent:
-            if obj.parent.parent:
-                return mark_safe(f'<span style="padding-left:36px; color:#64748b;">└─── {icon}<strong>{obj.title}</strong></span>')
-            return mark_safe(f'<span style="padding-left:18px; color:#475569;">└── {icon}<strong>{obj.title}</strong></span>')
-        return mark_safe(f'<span>{icon}<strong>{obj.title}</strong></span>')
+        depth = 0
+        curr = obj.parent
+        visited = {obj.pk}
+        while curr and curr.pk not in visited and depth < 6:
+            visited.add(curr.pk)
+            depth += 1
+            curr = curr.parent
+        icon_html = format_html('<i class="{}" style="margin-right:6px; color:#0d9488;"></i>', obj.icon_class) if obj.icon_class else ''
+        if depth > 0:
+            padding = depth * 18
+            branch = '└' + ('──' * depth) + ' '
+            return format_html(
+                '<span style="padding-left:{}px; color:#475569;">{}{}{}</span>',
+                padding,
+                branch,
+                icon_html,
+                format_html('<strong>{}</strong>', obj.title),
+            )
+        return format_html('<span>{}<strong>{}</strong></span>', icon_html, obj.title)
 
     @admin.display(description="Tujuan Halaman / Link")
     def page_target_display(self, obj):
         if obj.url_override:
-            return mark_safe(f'<code style="font-size:11px;">{obj.url_override}</code> (Custom)')
+            return format_html('<code style="font-size:11px;">{}</code> (Custom)', obj.url_override)
         if obj.page:
-            type_label = obj.page.get_content_type_display()
-            return mark_safe(f'<span>{obj.page.title}</span> <span class="cms-badge cms-badge-type">{type_label}</span>')
+            type_badge = format_html('<span class="cms-badge cms-badge-type">{}</span>', obj.page.get_content_type_display())
+            draft_badge = (
+                mark_safe(' <span class="cms-badge cms-badge-draft">Draft</span>')
+                if obj.page.status == 'draft'
+                else ''
+            )
+            return format_html('<span>{}</span> {}{}', obj.page.title, type_badge, draft_badge)
         return mark_safe('<em style="color:#94a3b8;"># (Dropdown Parent)</em>')
 
     @admin.action(description="Aktifkan menu terpilih")

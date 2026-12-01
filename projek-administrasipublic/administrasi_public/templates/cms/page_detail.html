@@ -7,15 +7,33 @@
   {% endif %}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ page.title }} - Administrasi Publik UNTAD</title>
+  <title>{{ page.title }} - {{ site_settings.header_title|default:"Administrasi Publik UNTAD" }}</title>
 
   <!-- Google Fonts: Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS & Font Awesome -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- Tailwind CSS CDN & Brand Config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+          colors: {
+            brand: {
+              teal: '#0b7285',
+              darkteal: '#084c5a',
+              gold: '#fab005',
+              hovergold: '#e59900',
+              accent: '#ffd43b',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -129,7 +147,12 @@
       <!-- Konten Artikel CKEditor -->
       <article data-aos="fade-up" data-aos-duration="700" class="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200/80 min-h-[350px]">
         <div class="ck-content">
-          {% if page.html_content %}
+          {% if page.content_type == 'dropdown_only' %}
+            <div class="rounded-xl bg-teal-50 border border-teal-200 p-5 text-sm text-[#0D636D]">
+              <strong><i class="fas fa-sitemap mr-1.5"></i> Halaman Induk Dropdown (Dropdown Only):</strong>
+              Halaman ini bertindak sebagai penampung submenu navigasi pada navbar dan tidak memiliki konten mandiri bagi pengunjung.
+            </div>
+          {% elif page.html_content %}
             {{ page.html_content|safe }}
           {% else %}
             <p class="text-slate-400 italic">Konten halaman ini belum diisi.</p>

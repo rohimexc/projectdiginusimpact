@@ -1,0 +1,46 @@
+{% comment %}Recursive Mobile Drawer Accordion Submenu Item{% endcomment %}
+{% if not node.children_list %}
+  <a href="{{ node.get_url }}{% if node.page and node.page.status == 'draft' and '/page/' in node.get_url %}?preview=1{% endif %}"
+     target="{{ node.get_target }}"
+     {% if node.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
+     class="flex items-center justify-between py-1.5 px-2 rounded transition {% if node.is_active_link %}text-[#ffd43b] font-semibold{% else %}hover:text-[#ffd43b]{% endif %}">
+    <span class="flex items-center gap-2">
+      <span>{{ node.title }}</span>
+      {% if node.page and node.page.status == 'draft' %}
+        <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
+      {% endif %}
+    </span>
+    {% if node.get_target == '_blank' %}
+      <i class="fas fa-external-link-alt text-[8px] opacity-60"></i>
+    {% endif %}
+  </a>
+{% else %}
+  <div class="py-0.5">
+    <button type="button"
+            onclick="toggleCmsAccordion('mobile-sub-{{ prefix }}', 'mobile-sub-icon-{{ prefix }}')"
+            class="w-full flex items-center justify-between py-1.5 px-2 rounded hover:bg-white/10 font-semibold text-left focus:outline-none cursor-pointer {% if node.is_active_link %}text-[#ffd43b]{% else %}text-teal-100{% endif %}">
+      <span class="flex items-center gap-2">
+        <span>{{ node.title }}</span>
+        {% if node.page and node.page.status == 'draft' %}
+          <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
+        {% endif %}
+      </span>
+      <i class="fas fa-chevron-down text-[9px] transition-transform duration-200 {% if node.is_active_link %}rotate-180{% endif %}" id="mobile-sub-icon-{{ prefix }}"></i>
+    </button>
+    <div id="mobile-sub-{{ prefix }}" class="{% if not node.is_active_link %}hidden{% endif %} pl-3 border-l border-white/15 ml-2 mt-1 space-y-1">
+      {% if node.get_url and node.get_url != '#' %}
+        <a href="{{ node.get_url }}{% if node.page and node.page.status == 'draft' and '/page/' in node.get_url %}?preview=1{% endif %}"
+           target="{{ node.get_target }}"
+           {% if node.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
+           class="block py-1 px-2 text-[10px] font-semibold text-[#ffd43b] hover:underline">
+          Lihat {{ node.title }} &rarr;
+        </a>
+      {% endif %}
+      {% for child in node.children_list %}
+        {% with next_prefix=prefix|add:"-"|add:forloop.counter|stringformat:"s" %}
+          {% include 'components/navbar_mobile_node.html' with node=child prefix=next_prefix %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

@@ -6,8 +6,19 @@ document.addEventListener('DOMContentLoaded', function() {
     const tbody = table.querySelector('tbody');
     if (!tbody) return;
 
+    // Tambahkan banner panduan Drag & Drop di atas tabel
+    const resultsWrap = table.closest('.results') || table.parentElement;
+    if (resultsWrap && !document.getElementById('cms-drag-banner')) {
+        const banner = document.createElement('div');
+        banner.id = 'cms-drag-banner';
+        banner.className = 'cms-drag-banner';
+        banner.innerHTML = '<strong>💡 Pengaturan Urutan Menu (Drag &amp; Drop):</strong> Seret ikon <code>☰</code> atau baris tabel ke atas/bawah untuk mengubah urutan menu navbar secara langsung (otomatis tersimpan ke database).';
+        resultsWrap.parentNode.insertBefore(banner, resultsWrap);
+    }
+
     const rows = tbody.querySelectorAll('tr');
     let draggedRow = null;
+    let isHandleActive = false;
 
     // Toast notification function
     function showToast(message, isError = false) {
@@ -54,12 +65,30 @@ document.addEventListener('DOMContentLoaded', function() {
         return cookieValue;
     }
 
-    // Make rows draggable
+    // Make rows draggable without blocking input/select controls
     rows.forEach(row => {
         row.setAttribute('draggable', 'true');
-        row.style.cursor = 'grab';
+
+        row.addEventListener('mousedown', function(e) {
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (['input', 'select', 'option', 'textarea', 'a', 'button', 'label'].includes(tag)) {
+                isHandleActive = false;
+                row.setAttribute('draggable', 'false');
+            } else {
+                isHandleActive = true;
+                row.setAttribute('draggable', 'true');
+            }
+        });
+
+        row.addEventListener('mouseup', function() {
+            row.setAttribute('draggable', 'true');
+        });
 
         row.addEventListener('dragstart', function(e) {
+            if (!isHandleActive) {
+                e.preventDefault();
+                return;
+            }
             draggedRow = this;
             this.style.opacity = '0.5';
             this.style.backgroundColor = '#e0f2fe';
@@ -70,6 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.style.opacity = '';
             this.style.backgroundColor = '';
             draggedRow = null;
+            isHandleActive = false;
             document.querySelectorAll('#result_list tbody tr').forEach(r => r.style.borderTop = '');
         });
 
@@ -99,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const currentRows = tbody.querySelectorAll('tr');
         const items = [];
         currentRows.forEach((r, idx) => {
-            // Find ID from checkbox input or link
+            const newOrder = idx + 1;
             const checkbox = r.querySelector('input.action-select');
             let id = null;
             if (checkbox) {
@@ -113,10 +143,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (id) {
-                items.push({ id: parseInt(id), order: idx });
-                // Also update order input field if present in changelist
+                items.push({ id: parseInt(id, 10), order: newOrder });
                 const orderInput = r.querySelector('input[name$="-order"]');
-                if (orderInput) orderInput.value = idx;
+                if (orderInput) orderInput.value = newOrder;
             }
         });
 
