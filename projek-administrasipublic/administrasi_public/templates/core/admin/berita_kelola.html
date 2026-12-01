@@ -12,10 +12,12 @@
   <!-- Bootstrap Icons & SweetAlert2 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <!-- DataTables CSS & jQuery -->
+  <!-- DataTables CSS & jQuery + Style Modular -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
   <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/admin-datatables.css' %}">
+  <script src="{% static 'js/admin-datatables.js' %}"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -35,46 +37,6 @@
       }
     }
   </script>
-  <style>
-    .dataTables_wrapper .dataTables_length select {
-      border: 1px solid #cbd5e1;
-      border-radius: 0.5rem;
-      padding: 0.25rem 1.75rem 0.25rem 0.5rem;
-      font-size: 0.75rem;
-      background-color: #ffffff;
-      outline: none;
-    }
-    .dataTables_wrapper .dataTables_filter input {
-      border: 1px solid #cbd5e1;
-      border-radius: 0.5rem;
-      padding: 0.35rem 0.75rem;
-      font-size: 0.75rem;
-      background-color: #ffffff;
-      outline: none;
-      margin-left: 0.5rem;
-    }
-    .dataTables_wrapper .dataTables_filter input:focus,
-    .dataTables_wrapper .dataTables_length select:focus {
-      border-color: #0b7285;
-      box-shadow: 0 0 0 2px rgba(11, 114, 133, 0.15);
-    }
-    table.dataTable.no-footer {
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-      background: #0b7285 !important;
-      color: #ffffff !important;
-      border: 1px solid #0b7285 !important;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
-    }
-    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-      background: #084c5a !important;
-      color: #ffffff !important;
-      border: 1px solid #084c5a !important;
-      border-radius: 0.5rem;
-    }
-  </style>
 </head>
 <body class="font-poppins bg-slate-100 text-slate-800 antialiased flex min-h-screen">
 
@@ -240,38 +202,15 @@
   </div>
 
   <script>
-    $.fn.dataTable.ext.errMode = 'none';
-
     $(document).ready(function() {
-      $('#tabelBerita').DataTable({
-        lengthMenu: [
-          [5, 10, 25, -1],
-          [5, 10, 25, "All"]
-        ],
-        pageLength: 5,
-        language: {
-          search: "Cari Berita:",
-          lengthMenu: "Tampilkan _MENU_ data",
-          info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ berita",
-          paginate: { next: "Berikutnya", previous: "Sebelumnya" },
-          emptyTable: "Belum ada berita"
-        }
+      initAdminDataTable('#tabelBerita', {
+        searchLabel: 'Cari Berita:',
+        entityName: 'berita',
+        emptyTable: 'Belum ada berita',
+        pageLength: 5
       });
 
-      $('#mobileBeritaSearch').on('input', function() {
-        var keyword = $(this).val().toLowerCase().trim();
-        var visibleCount = 0;
-        $('#mobileBeritaList .mobile-berita-card').each(function() {
-          var haystack = ($(this).attr('data-search') || '');
-          if (haystack.indexOf(keyword) !== -1) {
-            $(this).show();
-            visibleCount++;
-          } else {
-            $(this).hide();
-          }
-        });
-        $('#mobileBeritaEmptySearch').toggleClass('hidden', !(keyword.length > 0 && visibleCount === 0));
-      });
+      bindMobileCardSearch('#mobileBeritaSearch', '#mobileBeritaList .mobile-berita-card', '#mobileBeritaEmptySearch');
     });
 
     // Dialog Konfirmasi Hapus Berita
