@@ -783,7 +783,7 @@ def admin_dashboard(request):
     total_user = User.objects.count()
     total_galeri = Galeri.objects.count()
     hero_obj = Hero.objects.filter(is_active=True).first() or Hero.objects.first()
-    logs = AuditLog.objects.all().order_by('-timestamp')
+    logs = AuditLog.objects.select_related('user').all().order_by('-timestamp')
 
     context = {
         'total_berita': total_berita,
