@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
+
   {{ form.media }}
 
   <script>
@@ -21,12 +21,26 @@
         extend: {
           fontFamily: { poppins: ['Poppins', 'sans-serif'] },
           colors: {
-            brand: { teal: '#0b7285', darkteal: '#084c5a', deepteal: '#05313a', gold: '#fab005', hovergold: '#e59900', accent: '#ffd43b' }
+            brand: {
+              teal: '#0b7285',
+              darkteal: '#084c5a',
+              deepteal: '#05313a',
+              gold: '#fab005',
+              hovergold: '#e59900',
+              accent: '#ffd43b'
+            }
           }
         }
       }
     }
   </script>
+
+  <style>
+    .ck-editor__editable_inline {
+      min-height: 260px;
+      font-size: 0.85rem;
+    }
+  </style>
 </head>
 <body class="font-poppins bg-slate-100 text-slate-800 antialiased flex min-h-screen">
 
@@ -46,39 +60,55 @@
         <span class="hidden sm:inline text-slate-300 shrink-0">/</span>
         <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">{{ title }}</h1>
       </div>
-      <a href="{% url 'tentang_detail' kategori_aktif %}" target="_blank" class="text-xs font-semibold text-brand-darkteal hover:text-slate-900 bg-teal-50 hover:bg-brand-gold px-3 sm:px-3.5 py-2 rounded-xl border border-teal-200 transition duration-200 flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
-        <i class="bi bi-box-arrow-up-right text-[10px]"></i>
-        <span class="hidden sm:inline">Lihat Halaman Publik</span>
-        <span class="sm:hidden">Lihat Web</span>
-      </a>
+      {% if kategori_aktif %}
+        <a href="{% url 'tentang_detail' kategori_aktif %}" target="_blank" class="text-xs font-semibold text-brand-darkteal hover:text-slate-900 bg-teal-50 hover:bg-brand-gold px-3 sm:px-3.5 py-2 rounded-xl border border-teal-200 transition duration-200 flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
+          <i class="bi bi-box-arrow-up-right text-[10px]"></i>
+          <span class="hidden sm:inline">Lihat Halaman Publik</span>
+          <span class="sm:hidden">Lihat Web</span>
+        </a>
+      {% endif %}
     </header>
 
     <main class="flex-1 p-4 sm:p-6 md:p-8 min-w-0">
       <!-- Tab Navigasi Kategori Halaman Tentang -->
-      <div class="flex items-center gap-2 mb-5 sm:mb-6 border-b border-slate-200 pb-3 overflow-x-auto">
-        {% for kat_kode, kat_nama in daftar_kategori %}
-          <a href="{% url 'admin_kelola_tentang' kat_kode %}" 
-             class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold transition duration-200 whitespace-nowrap shrink-0 {% if kategori_aktif == kat_kode %}bg-brand-teal text-white shadow-sm border border-brand-teal{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-teal-50 hover:text-brand-teal hover:border-teal-300{% endif %}">
-            {{ kat_nama }}
-          </a>
-        {% endfor %}
-      </div>
+      {% if daftar_kategori %}
+        <div class="flex items-center gap-2 mb-5 sm:mb-6 border-b border-slate-200 pb-3 overflow-x-auto">
+          {% for kat_kode, kat_nama in daftar_kategori %}
+            <a href="{% url 'admin_kelola_tentang' kat_kode %}"
+               class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold transition duration-200 whitespace-nowrap shrink-0 {% if kategori_aktif == kat_kode %}bg-brand-teal text-white shadow-sm border border-brand-teal{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-teal-50 hover:text-brand-teal hover:border-teal-300{% endif %}">
+              {{ kat_nama }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
 
       <!-- Form Pengelolaan -->
       <div class="max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-4 sm:p-6 md:p-8">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
           <div class="min-w-0">
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">{{ halaman.get_kategori_display }}</h2>
-            <p class="text-xs text-slate-400">Terakhir diperbarui: {{ halaman.updated_at|date:"d M Y, H:i" }} WITA</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+              {% if halaman %}{{ halaman.get_kategori_display }}{% else %}{{ title }}{% endif %}
+            </h2>
+            {% if halaman.updated_at %}
+              <p class="text-xs text-slate-400">Terakhir diperbarui: {{ halaman.updated_at|date:"d M Y, H:i" }} WITA</p>
+            {% endif %}
           </div>
         </div>
 
         <form method="POST" enctype="multipart/form-data" class="space-y-6">
           {% csrf_token %}
-          
+
+          {% if form.non_field_errors %}
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
+              {% for err in form.non_field_errors %}
+                <p>{{ err }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+
           <!-- 1. Judul Halaman -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Halaman</label>
+            <label for="{{ form.judul.id_for_label }}" class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Halaman</label>
             {{ form.judul }}
             {% for err in form.judul.errors %}
               <p class="text-xs text-rose-600 mt-1">{{ err }}</p>
@@ -87,7 +117,7 @@
 
           <!-- 2. CKEditor (Isi Konten) -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Isi Konten</label>
+            <label for="{{ form.isi.id_for_label }}" class="block text-xs font-semibold text-slate-700 mb-1.5">Isi Konten</label>
             {{ form.isi }}
             {% for err in form.isi.errors %}
               <p class="text-xs text-rose-600 mt-1">{{ err }}</p>
@@ -105,25 +135,34 @@
     </main>
   </div>
 
-  <style>
-    .ck-editor__editable_inline {
-      min-height: 260px;
-      font-size: 0.85rem;
-    }
-  </style>
-
   {% if messages %}
+    <script id="django-messages-data" type="application/json">
+      [
+        {% for message in messages %}
+          {
+            "icon": "{% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}success{% endif %}",
+            "title": "{{ message|escapejs }}"
+          }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ]
+    </script>
     <script>
-      {% for message in messages %}
-        Swal.fire({
-          icon: "{% if message.tags == 'error' %}error{% else %}success{% endif %}",
-          title: "{{ message }}",
-          timer: 2500,
-          showConfirmButton: false
+      document.addEventListener('DOMContentLoaded', function () {
+        const el = document.getElementById('django-messages-data');
+        if (!el) return;
+        const items = JSON.parse(el.textContent || '[]');
+        items.forEach(function (item) {
+          Swal.fire({
+            icon: item.icon,
+            title: item.title,
+            timer: 2500,
+            showConfirmButton: false
+          });
         });
-      {% endfor %}
+      });
     </script>
   {% endif %}
+
   <script src="{% static 'js/upload-validator.js' %}"></script>
 </body>
 </html>

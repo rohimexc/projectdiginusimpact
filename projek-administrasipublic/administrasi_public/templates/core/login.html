@@ -1,221 +1,552 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
   {% if site_settings.favicon %}
-  <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+    <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
   {% endif %}
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Masuk - Administrasi Publik UNTAD</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Masuk — {{ site_settings.header_title|default:"Administrasi Publik" }} FISIP UNTAD</title>
 
-  <!-- Google Fonts & Font Awesome -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-          colors: {
-            brand: {
-              teal: '#0b7285',
-              darkteal: '#084c5a',
-              deepteal: '#05313a',
-              gold: '#fab005',
-              hovergold: '#e59900',
-              accent: '#ffd43b',
-            }
-          }
-        }
+
+  <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Brand Palette */
+      --bg-canvas: #eef2f6;
+      --surface-card: #ffffff;
+      --brand-primary: #0d5c63;
+      --brand-primary-hover: #09464c;
+      --brand-deep: #07383d;
+      --brand-accent: #f5b82e;
+
+      /* Neutral & Form Tokens */
+      --input-bg: #f1f5f9;
+      --input-bg-focus: #ffffff;
+      --input-border: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+
+      /* Radii & Shadows */
+      --radius-card: 1.5rem;
+      --radius-input: 0.75rem;
+      --shadow-card: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      width: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-canvas);
+    }
+
+    /* Brand Gradient Surface */
+    .auth-brand-panel {
+      background: linear-gradient(155deg, var(--brand-primary) 0%, var(--brand-deep) 100%);
+    }
+
+    /* Floating Card Shadow (Mobile/Tablet) & Split-Card Shell (Desktop) */
+    .auth-floating-card {
+      background-color: var(--surface-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 1024px) {
+      .auth-shell {
+        background-color: var(--surface-card);
+        box-shadow: var(--shadow-card);
+      }
+
+      .auth-floating-card {
+        box-shadow: none;
       }
     }
-  </script>
+
+    /* Typography Helpers */
+    .auth-heading {
+      color: var(--brand-primary);
+      letter-spacing: -0.025em;
+    }
+
+    .auth-link {
+      color: var(--brand-primary);
+      font-weight: 600;
+      transition: color 0.18s ease;
+    }
+
+    .auth-link:hover {
+      color: var(--brand-primary-hover);
+      text-decoration: underline;
+    }
+
+    /* Top-Right Back to Website Icon Button + Tooltip */
+    .auth-home-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .auth-home-btn:active {
+      transform: scale(0.96);
+    }
+
+    .auth-home-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.45rem);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      color: #ffffff;
+      background-color: #0f172a;
+      border-radius: 0.5rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-3px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .auth-home-btn:hover::after,
+    .auth-home-btn:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Modular Form Controls */
+    .auth-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input-icon {
+      position: absolute;
+      left: 0.875rem;
+      width: 1rem;
+      height: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: color 0.18s ease;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 2.75rem;
+      padding: 0.5rem 0.875rem 0.5rem 2.5rem;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      background-color: var(--input-bg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-input);
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (min-width: 640px) {
+      .auth-input {
+        height: 2.875rem;
+      }
+    }
+
+    .auth-input--with-toggle {
+      padding-right: 2.625rem;
+    }
+
+    .auth-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .auth-input:hover {
+      border-color: var(--input-border);
+    }
+
+    .auth-input:focus {
+      outline: none;
+      background-color: var(--input-bg-focus);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(13, 92, 99, 0.14);
+    }
+
+    .auth-input-group:focus-within .auth-input-icon {
+      color: var(--brand-primary);
+    }
+
+    /* Password Visibility Toggle */
+    .auth-toggle-pw {
+      position: absolute;
+      right: 0.375rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      color: var(--text-muted);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .auth-toggle-pw:hover {
+      color: var(--text-primary);
+      background-color: rgba(15, 23, 42, 0.05);
+    }
+
+    /* Primary Action Button */
+    .auth-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      height: 2.875rem;
+      padding: 0 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--brand-primary);
+      border: 0;
+      border-radius: var(--radius-input);
+      box-shadow: 0 8px 20px -6px rgba(13, 92, 99, 0.45);
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .auth-btn-primary {
+        height: 3rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    .auth-btn-primary:hover {
+      background-color: var(--brand-primary-hover);
+      box-shadow: 0 10px 24px -6px rgba(13, 92, 99, 0.55);
+    }
+
+    .auth-btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .auth-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Custom Checkbox */
+    .auth-checkbox {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--brand-primary);
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+  </style>
 </head>
+<body class="flex flex-col lg:justify-center lg:p-6">
 
-<body
-  class="font-poppins bg-slate-100 min-h-screen flex items-center justify-center p-0 md:p-6 antialiased selection:bg-brand-gold selection:text-slate-900">
+  <main class="auth-shell w-full lg:max-w-[1000px] lg:mx-auto lg:rounded-[24px] lg:overflow-hidden flex flex-col lg:flex-row">
 
-  <!-- Main Container -->
-  <div
-    class="w-full max-w-5xl min-h-screen md:min-h-[620px] bg-white md:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-200/80">
+    <!-- ===================================================================
+         TOP / LEFT BRAND HEADER
+    ==================================================================== -->
+    <aside class="auth-brand-panel text-white pt-5 pb-20 sm:pt-7 sm:pb-24 lg:p-11 lg:w-[46%] flex flex-col justify-between shrink-0">
+      <div class="w-[calc(100%-2rem)] max-w-[460px] mx-auto lg:w-full lg:max-w-none flex flex-col justify-between h-full">
 
-    <!-- SISI KIRI: Branding Visual Kampus -->
-    <div
-      class="relative hidden md:flex md:w-1/2 bg-brand-deepteal flex-col justify-between p-12 text-white overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-br from-brand-teal/90 via-brand-darkteal/95 to-brand-deepteal z-10">
-      </div>
-      <div class="absolute -top-24 -left-24 w-80 h-80 bg-brand-gold/20 rounded-full blur-3xl z-0"></div>
-      <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl z-0"></div>
-
-      <div class="relative z-20 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-brand-gold text-xl shadow-lg overflow-hidden shrink-0">
-          {% if site_settings.header_logo %}
-            <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="w-full h-full object-contain p-1.5">
-          {% else %}
-            <i class="fas fa-graduation-cap"></i>
-          {% endif %}
-        </div>
-        <div>
-          <h2 class="text-sm font-bold tracking-wide">{{ site_settings.header_title|default:"Administrasi Publik" }}</h2>
-          <p class="text-[11px] text-slate-300">{{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
-        </div>
-      </div>
-
-      <div class="relative z-20 my-auto py-8">
-        <span
-          class="inline-block px-3 py-1 bg-brand-gold/20 border border-brand-gold/40 text-brand-accent text-[11px] font-semibold rounded-full uppercase tracking-wider mb-4">
-          Integrated Portal System
-        </span>
-        <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-white mb-4">
-          Kelola Tata Kelola Informasi Akademik Secara Terpadu.
-        </h1>
-        <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
-          Akses masuk khusus pengelola, staf pengajar, dan tenaga kependidikan untuk pembaruan data prodi, artikel
-          berita, dan kepegawaian.
-        </p>
-      </div>
-
-      <div
-        class="relative z-20 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
-        <span>&copy; 2026 FISIP UNTAD</span>
-        <span class="flex items-center gap-1.5"><i class="fas fa-shield-alt text-brand-gold"></i> Secure Area</span>
-      </div>
-    </div>
-
-    <!-- SISI KANAN: Form Login Gmail -->
-    <div class="w-full md:w-1/2 flex flex-col justify-between p-6 sm:p-10 md:p-14 bg-white">
-
-      <div class="flex items-center justify-between">
-        <a href="{% url 'home' %}"
-          class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-brand-teal transition">
-          <i class="fas fa-arrow-left text-[11px]"></i>
-          <span>Kembali ke Website</span>
-        </a>
-        <span class="md:hidden text-xs font-bold text-brand-teal">FISIP UNTAD</span>
-      </div>
-
-      <div class="my-auto py-6">
-        <div class="mb-8">
-          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Selamat Datang</h2>
-          <p class="text-xs text-slate-500 mt-1.5">Silakan masuk menggunakan email / username dan kata sandi Anda.</p>
-        </div>
-
-        <!-- Alert Message (Success / Info / Error) -->
-        {% if messages %}
-        {% for message in messages %}
-        <div
-          class="mb-5 flex items-center gap-2.5 p-3.5 {% if 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800{% elif 'info' in message.tags %}bg-teal-50 border-teal-200 text-teal-800{% else %}bg-rose-50 border-rose-200 text-rose-700 animate-shake{% endif %} border rounded-2xl text-xs">
-          <i
-            class="fas {% if 'success' in message.tags %}fa-circle-check text-emerald-600{% elif 'info' in message.tags %}fa-circle-info text-teal-600{% else %}fa-circle-exclamation text-rose-500{% endif %} text-sm shrink-0"></i>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        <form method="POST" action="{% url 'user_login' %}" class="space-y-4">
-          {% csrf_token %}
-          {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
-          {% elif request.GET.next %}
-          <input type="hidden" name="next" value="{{ request.GET.next }}">
-          {% endif %}
-
-          <!-- Field Email / Gmail / Username -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email atau Username</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-4 text-slate-400 text-xs">
-                <i class="fas fa-user"></i>
-              </span>
-              <input type="text" name="email" required autofocus placeholder="nama@gmail.com atau username"
-                class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
+        <!-- Header Row: Logo Prodi + Tombol Kembali ke Website (Mobile/Tablet) -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 flex items-center justify-center overflow-hidden shrink-0">
+              {% if site_settings.header_logo %}
+                <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="w-full h-full object-contain p-1.5">
+              {% else %}
+                <svg class="w-5 h-5 text-[#f5b82e]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 13.74L5.16 13 3 14.18 12 19l9-4.82L18.84 13 12 16.74z"/>
+                </svg>
+              {% endif %}
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-[15px] sm:text-base font-bold leading-tight tracking-tight text-white truncate">
+                {{ site_settings.header_title|default:"Administrasi Publik" }}
+              </h1>
+              <p class="text-xs text-white/75 mt-0.5 truncate">
+                {{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}
+              </p>
             </div>
           </div>
 
-          <!-- Field Password -->
+          <!-- Tombol Icon Kembali ke Website (Mobile & Tablet Portrait) -->
+          <a
+            href="{% url 'home' %}"
+            class="auth-home-btn lg:hidden bg-white/10 hover:bg-white/20 border border-white/10 text-white shrink-0"
+            data-tooltip="Kembali ke Website"
+            aria-label="Kembali ke Website"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+              <path d="M9.5 20v-6h5v6"/>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Desktop-Only Editorial Copy -->
+        <div class="hidden lg:block my-auto py-12">
+          <span class="inline-block px-3 py-1 bg-[#f5b82e]/20 border border-[#f5b82e]/40 text-[#ffd43b] text-[11px] font-semibold rounded-full uppercase tracking-wider mb-4">
+            Integrated Portal System
+          </span>
+          <h2 class="text-[32px] font-extrabold leading-[1.2] tracking-tight text-white">
+            Sistem Informasi Program Studi.
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-white/80">
+            Portal terpadu untuk mengelola data dosen, tendik, kegiatan akademik, berita, serta konfigurasi website Program Studi Administrasi Publik.
+          </p>
+        </div>
+
+        <!-- Desktop-Only Copyright Footer -->
+        <div class="hidden lg:block pt-6 border-t border-white/15">
+          <div class="flex items-center justify-between text-xs text-white/65">
+            <span>&copy; 2026 FISIP UNTAD</span>
+            <span>Secure Area</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         CENTERED FLOATING FORM CARD (Mobile/Tablet) / RIGHT PANEL (Desktop)
+    ==================================================================== -->
+    <section class="auth-floating-card w-[calc(100%-2rem)] max-w-[460px] mx-auto -mt-14 sm:-mt-16 mb-8 rounded-[24px] px-5 py-6 sm:px-8 sm:py-8 lg:flex-1 lg:w-auto lg:max-w-none lg:mx-0 lg:mt-0 lg:mb-0 lg:rounded-none lg:px-12 lg:py-10 flex flex-col justify-between">
+      <div class="w-full lg:max-w-[420px] lg:mx-auto">
+
+        <header class="flex items-start justify-between gap-3 mb-5">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-4 text-slate-400 text-xs">
-                <i class="fas fa-lock"></i>
-              </span>
-              <input type="password" id="loginPassword" name="password" required autocomplete="current-password"
+            <h2 class="auth-heading text-[22px] sm:text-[26px] font-bold leading-tight">
+              Login
+            </h2>
+            <p class="text-xs sm:text-[13px] text-slate-500 mt-1 leading-relaxed">
+              Silakan masuk menggunakan email / username dan kata sandi Anda.
+            </p>
+          </div>
+
+          <!-- Tombol Icon Kembali ke Website (Desktop) -->
+          <a
+            href="{% url 'home' %}"
+            class="auth-home-btn hidden lg:inline-flex bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-[#0d5c63] shrink-0"
+            data-tooltip="Kembali ke Website"
+            aria-label="Kembali ke Website"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+              <path d="M9.5 20v-6h5v6"/>
+            </svg>
+          </a>
+        </header>
+
+        <!-- Alert Message (Success / Info / Error) -->
+        {% if messages %}
+          <div class="space-y-2.5 mb-4">
+            {% for message in messages %}
+              <div
+                class="p-3 rounded-xl text-xs font-medium border {% if 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800{% elif 'info' in message.tags %}bg-teal-50 border-teal-200 text-teal-800{% else %}bg-red-50 border-red-200 text-red-700{% endif %}"
+                role="alert"
+              >
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form id="form-login" method="POST" action="{% url 'user_login' %}" class="space-y-3.5 sm:space-y-4">
+          {% csrf_token %}
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% elif request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+          {% endif %}
+
+          <!-- Email / Username -->
+          <div>
+            <label for="login-identity" class="auth-label">Alamat Email atau Username</label>
+            <div class="auth-input-group">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+              </svg>
+              <input
+                type="text"
+                id="login-identity"
+                name="email"
+                class="auth-input"
+                placeholder="nama@gmail.com atau username"
+                autocomplete="username"
+                autofocus
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Kata Sandi -->
+          <div>
+            <label for="login-password" class="auth-label">Kata Sandi</label>
+            <div class="auth-input-group">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                class="auth-input auth-input--with-toggle"
                 placeholder="Masukkan kata sandi"
-                class="w-full pl-11 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-              <button type="button" id="togglePassBtn" tabindex="-1"
-                class="absolute right-4 text-slate-400 hover:text-slate-600 focus:outline-none">
-                <i class="fas fa-eye text-xs" id="eyeIcon"></i>
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="togglePassBtn"
+                class="auth-toggle-pw"
+                aria-label="Tampilkan kata sandi"
+              >
+                <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
               </button>
             </div>
           </div>
 
-          <!-- Remember Me & Lupa Sandi -->
-          <div class="flex items-center justify-between text-xs pt-1">
-            <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-300 text-brand-teal focus:ring-brand-teal">
+          <!-- Ingat Sesi & Lupa Kata Sandi -->
+          <div class="flex items-center justify-between pt-0.5 text-xs">
+            <label class="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer select-none">
+              <input type="checkbox" name="remember" class="auth-checkbox" />
               <span>Ingat sesi saya</span>
             </label>
-            <a href="{% url 'password_reset' %}"
-              class="text-teal-700 hover:text-teal-900 hover:underline font-semibold transition">
+            <a href="{% url 'password_reset' %}" class="auth-link">
               Lupa kata sandi?
             </a>
           </div>
 
-          <!-- Submit Button -->
-          <div class="pt-2">
-            <button type="submit"
-              class="w-full py-3.5 px-4 bg-brand-teal hover:bg-brand-darkteal active:scale-[0.99] text-white text-xs font-semibold rounded-xl shadow-lg shadow-brand-teal/25 transition duration-200 flex items-center justify-center gap-2 cursor-pointer">
+          <!-- Tombol Submit -->
+          <div class="pt-1">
+            <button id="loginSubmitBtn" type="submit" class="auth-btn-primary">
               <span>Masuk Sekarang</span>
-              <i class="fas fa-arrow-right text-[11px]"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
             </button>
           </div>
-
-          <!-- Register Link -->
-          <div class="text-center pt-2">
-            <p class="text-xs text-slate-500">
-              Belum punya akun?
-              <a href="{% url 'user_register' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}"
-                class="font-bold text-brand-teal hover:text-brand-darkteal hover:underline ml-1">
-                Daftar Akun Baru
-              </a>
-            </p>
-          </div>
         </form>
+
+        <!-- Link Daftar Akun Baru -->
+        <p class="text-center text-xs text-slate-600 mt-5">
+          Belum punya akun?
+          <a
+            href="{% url 'user_register' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}"
+            class="auth-link ml-0.5"
+          >
+            Daftar Akun Baru
+          </a>
+        </p>
+
       </div>
 
-      <div class="text-center pt-4 border-t border-slate-100">
-        <p class="text-[11px] text-slate-400">
+      <!-- Footer -->
+      <footer class="w-full lg:max-w-[420px] lg:mx-auto mt-6 pt-4 border-t border-slate-100 text-center space-y-1">
+        <p class="text-[11px] sm:text-xs text-slate-500">
           Program Studi Administrasi Publik &bull; FISIP UNTAD
         </p>
-      </div>
+        <p class="lg:hidden text-[11px] text-slate-400">
+          &copy; 2026 FISIP UNTAD
+        </p>
+      </footer>
+    </section>
 
-    </div>
+  </main>
 
-  </div>
-
-  <!-- Toggle Show/Hide Password -->
   <script>
-    const togglePassBtn = document.getElementById('togglePassBtn');
-    const loginPassword = document.getElementById('loginPassword');
-    const eyeIcon = document.getElementById('eyeIcon');
+    (() => {
+      const togglePassBtn = document.getElementById('togglePassBtn');
+      const loginPassword = document.getElementById('login-password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const loginForm = document.getElementById('form-login');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 
-    if (togglePassBtn && loginPassword && eyeIcon) {
-      togglePassBtn.addEventListener('click', () => {
-        const isPassword = loginPassword.getAttribute('type') === 'password';
-        loginPassword.setAttribute('type', isPassword ? 'text' : 'password');
-        eyeIcon.classList.toggle('fa-eye', !isPassword);
-        eyeIcon.classList.toggle('fa-eye-slash', isPassword);
-      });
-    }
+      const EYE_OPEN_SVG = `
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      `;
+
+      const EYE_OFF_SVG = `
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+      `;
+
+      if (togglePassBtn && loginPassword && eyeIcon) {
+        togglePassBtn.addEventListener('click', () => {
+          const isHidden = loginPassword.type === 'password';
+          loginPassword.type = isHidden ? 'text' : 'password';
+          eyeIcon.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+          togglePassBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+      }
+
+      if (loginForm && loginSubmitBtn) {
+        loginForm.addEventListener('submit', () => {
+          const span = loginSubmitBtn.querySelector('span');
+          if (span) span.textContent = 'Memproses...';
+          loginSubmitBtn.disabled = true;
+        });
+      }
+    })();
   </script>
 
 </body>
-
 </html>
