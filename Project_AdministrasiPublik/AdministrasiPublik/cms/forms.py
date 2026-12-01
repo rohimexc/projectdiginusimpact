@@ -3,6 +3,16 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 from .models import Page, Menu, SiteSetting, SocialMedia, QuickLink
 
 
+UNIFIED_FILE_UPLOAD_CLASS = (
+    'w-full px-3 py-2 text-xs text-slate-600 border border-slate-300 rounded-xl '
+    'bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none '
+    'cursor-pointer transition '
+    'file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 '
+    'file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 '
+    'hover:file:bg-teal-100 file:cursor-pointer'
+)
+
+
 class PageForm(forms.ModelForm):
     class Meta:
         model = Page
@@ -33,7 +43,7 @@ class PageForm(forms.ModelForm):
             }),
             'html_content': CKEditor5Widget(config_name='extends'),
             'file': forms.FileInput(attrs={
-                'class': 'w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer border border-slate-300 rounded-xl'
+                'class': UNIFIED_FILE_UPLOAD_CLASS
             }),
             'external_url': forms.URLInput(attrs={
                 'class': 'w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 focus:outline-none text-xs sm:text-sm',
@@ -97,14 +107,14 @@ class SiteSettingForm(forms.ModelForm):
             # Header
             'header_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'header_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
-            'favicon': forms.FileInput(attrs={'class': 'w-full text-xs text-slate-500 border border-slate-300 rounded-xl p-2', 'id': 'settingFaviconInput'}),
-            'header_logo': forms.FileInput(attrs={'class': 'w-full text-xs text-slate-500 border border-slate-300 rounded-xl p-2', 'id': 'settingHeaderLogoInput'}),
+            'favicon': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFaviconInput'}),
+            'header_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingHeaderLogoInput'}),
             # Footer
             'footer_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_description': forms.Textarea(attrs={'rows': 3, 'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_short_address': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
-            'footer_logo': forms.FileInput(attrs={'class': 'w-full text-xs text-slate-500 border border-slate-300 rounded-xl p-2', 'id': 'settingFooterLogoInput'}),
+            'footer_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFooterLogoInput'}),
             # Kontak
             'contact_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'contact_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
@@ -135,7 +145,7 @@ class QuickLinkForm(forms.ModelForm):
         widgets = {
             'title': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'Judul Tautan'}),
             'url': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'URL (opsional jika file diisi)'}),
-            'file': forms.FileInput(attrs={'class': 'w-full text-xs text-slate-500 border border-slate-300 rounded-xl p-1.5'}),
+            'file': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS}),
             'open_in_new_tab': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-teal-600 rounded border-slate-300'}),
             'order': forms.NumberInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'min': '1'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-teal-600 rounded border-slate-300'}),

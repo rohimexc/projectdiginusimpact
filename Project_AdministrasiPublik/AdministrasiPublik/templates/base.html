@@ -65,11 +65,51 @@
                 </div>
             </a>
 
-            <!-- Tombol Hamburger (Mobile & Tablet: < lg) -->
-            <button id="mobileNavToggleBtn" type="button" aria-label="Buka Menu"
-                class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition focus:outline-none shadow-2xs">
-                <i class="fa-solid fa-bars text-lg"></i>
-            </button>
+            <!-- Menu Aksi & Tombol Hamburger (Mobile & Tablet: < lg) -->
+            <div class="lg:hidden flex items-center gap-2 shrink-0">
+                {% if request.user.is_authenticated %}
+                <div class="relative">
+                    <button id="mobileHeaderUserBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition focus:outline-none cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                            {{ request.user.username|slice:":1" }}
+                        </span>
+                        <span class="max-w-[78px] truncate">{{ request.user.username }}</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-teal-200"></i>
+                    </button>
+                    <div id="mobileHeaderUserDropdown"
+                        class="absolute right-0 top-full mt-2 w-48 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden border border-slate-100 z-50">
+                        <div class="px-3.5 py-2 border-b border-slate-100">
+                            <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
+                            <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
+                        </div>
+                        {% if request.user.is_superuser or request.user.is_staff %}
+                        <a href="{% url 'landing:dashboard_admin' %}"
+                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">
+                            <i class="fa-solid fa-gauge-high text-[11px] text-amber-500"></i>
+                            <span>Portal Admin</span>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'landing:logout' %}"
+                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'landing:login' %}"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-[11px] shadow-xs transition">
+                    <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
+                    <span>Login</span>
+                </a>
+                {% endif %}
+
+                <button id="mobileNavToggleBtn" type="button" aria-label="Buka Menu"
+                    class="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition focus:outline-none shadow-2xs">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
 
             <!-- Menu Navigation Desktop (lg:flex) -->
             <div class="hidden lg:flex items-center space-x-6 text-sm font-medium">
@@ -184,6 +224,54 @@
                     <a href="{% url 'landing:berita_list' %}" class="hover:text-amber-300 transition py-2">Berita</a>
                     <a href="{% url 'landing:galeri_list' %}" class="hover:text-amber-300 transition py-2">Galeri Kegiatan</a>
                 {% endif %}
+
+                <!-- Menu Auth Desktop (Login / Dropdown User + Portal Admin + Logout) -->
+                <div class="pl-3 border-l border-white/20 flex items-center">
+                    {% if request.user.is_authenticated %}
+                    <div class="relative group py-1" id="desktopUserDropdownContainer">
+                        <button type="button" id="desktopUserMenuBtn"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition cursor-pointer focus:outline-none">
+                            <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                                {{ request.user.username|slice:":1" }}
+                            </span>
+                            <span class="max-w-[120px] truncate">{{ request.user.username }}</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-teal-200"></i>
+                        </button>
+                        <div id="desktopUserDropdown"
+                            class="absolute right-0 top-full pt-1.5 w-52 hidden group-hover:block z-50">
+                            <div class="bg-white text-slate-800 shadow-xl rounded-xl py-2 border border-slate-100">
+                                <div class="px-4 py-2 border-b border-slate-100">
+                                    <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
+                                    <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
+                                    {% if request.user.is_superuser or request.user.is_staff %}
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                        {% if request.user.is_superuser %}Super Admin{% else %}Admin Portal{% endif %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% if request.user.is_superuser or request.user.is_staff %}
+                                <a href="{% url 'landing:dashboard_admin' %}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition">
+                                    <i class="fa-solid fa-gauge-high text-[11px] text-amber-500"></i>
+                                    <span>Portal Admin</span>
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'landing:logout' %}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                                    <span>Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'landing:login' %}"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs shadow-sm transition">
+                        <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
+                        <span>Login</span>
+                    </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
@@ -338,6 +426,44 @@
                     class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
                     <span>Galeri Kegiatan</span>
                 </a>
+            {% endif %}
+        </div>
+
+        <!-- Bagian Akun / Login di Bawah Mobile Drawer -->
+        <div class="p-4 border-t border-white/10 bg-[#084141] space-y-2 text-xs">
+            {% if request.user.is_authenticated %}
+            <div class="rounded-xl overflow-hidden bg-white/10">
+                <button type="button"
+                    class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                            {{ request.user.username|slice:":1" }}
+                        </span>
+                        <span class="font-bold truncate">{{ request.user.username }}</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                </button>
+                <div class="mobile-accordion-content hidden px-3 pb-2.5 pt-1 space-y-1 border-t border-white/10 bg-[#063535]">
+                    {% if request.user.is_superuser or request.user.is_staff %}
+                    <a href="{% url 'landing:dashboard_admin' %}"
+                        class="mobile-nav-link flex items-center gap-2 px-3 py-2 rounded-lg text-amber-300 hover:bg-white/10 font-semibold transition">
+                        <i class="fa-solid fa-gauge-high text-[11px]"></i>
+                        <span>Portal Admin</span>
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'landing:logout' %}"
+                        class="mobile-nav-link flex items-center gap-2 px-3 py-2 rounded-lg text-rose-300 hover:bg-white/10 font-semibold transition">
+                        <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{% url 'landing:login' %}"
+                class="mobile-nav-link w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold transition shadow-sm">
+                <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                <span>Login</span>
+            </a>
             {% endif %}
         </div>
     </div>
@@ -587,6 +713,7 @@
 
             function openDrawer() {
                 drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
                 backdrop.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
                 setTimeout(() => {
@@ -603,6 +730,7 @@
                 document.body.style.overflow = '';
                 setTimeout(() => {
                     drawer.classList.add('hidden');
+                    drawer.classList.remove('flex');
                     backdrop.classList.add('hidden');
                 }, 300);
             }
@@ -634,6 +762,37 @@
                         if (chevron) chevron.classList.add('rotate-180');
                     }
                 });
+            });
+        })();
+
+        // Controller Dropdown Akun User (Desktop Click Toggle & Mobile Header Dropdown)
+        (function () {
+            const desktopBtn = document.getElementById('desktopUserMenuBtn');
+            const desktopMenu = document.getElementById('desktopUserDropdown');
+            const mobileUserBtn = document.getElementById('mobileHeaderUserBtn');
+            const mobileUserMenu = document.getElementById('mobileHeaderUserDropdown');
+
+            if (desktopBtn && desktopMenu) {
+                desktopBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    desktopMenu.classList.toggle('hidden');
+                });
+            }
+
+            if (mobileUserBtn && mobileUserMenu) {
+                mobileUserBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    mobileUserMenu.classList.toggle('hidden');
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                if (desktopMenu && !desktopMenu.contains(e.target) && e.target !== desktopBtn) {
+                    desktopMenu.classList.add('hidden');
+                }
+                if (mobileUserMenu && !mobileUserMenu.contains(e.target) && e.target !== mobileUserBtn) {
+                    mobileUserMenu.classList.add('hidden');
+                }
             });
         })();
     </script>

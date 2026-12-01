@@ -16,6 +16,16 @@ from akun.models import UserProfile
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 
 
+UNIFIED_FILE_UPLOAD_CLASS = (
+    'w-full px-3 py-2 text-xs text-slate-600 border border-slate-300 rounded-xl '
+    'bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none '
+    'cursor-pointer transition '
+    'file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 '
+    'file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 '
+    'hover:file:bg-teal-100 file:cursor-pointer'
+)
+
+
 class TentangPageForm(forms.ModelForm):
     konten = forms.CharField(widget=CKEditor5Widget(config_name='extends'), required=False, label="Isi Konten")
 
@@ -32,7 +42,7 @@ class TentangPageForm(forms.ModelForm):
                 'placeholder': 'misal: profil, sejarah, visi, dll'
             }),
             'file_dokumen': forms.FileInput(attrs={
-                'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white'
+                'class': UNIFIED_FILE_UPLOAD_CLASS
             }),
         }
 
@@ -65,7 +75,7 @@ class AkademikPageForm(forms.ModelForm):
                 'placeholder': 'https://siga.untad.ac.id (opsional)'
             }),
             'file_utama': forms.FileInput(attrs={
-                'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white'
+                'class': UNIFIED_FILE_UPLOAD_CLASS
             }),
             'is_active': forms.CheckboxInput(attrs={
                 'class': 'w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500'
@@ -83,7 +93,7 @@ class DokumenAkademikForm(forms.ModelForm):
                 'placeholder': 'Nama dokumen / lampiran berkas'
             }),
             'file': forms.FileInput(attrs={
-                'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white'
+                'class': UNIFIED_FILE_UPLOAD_CLASS
             }),
             'keterangan': forms.TextInput(attrs={
                 'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none',
@@ -192,7 +202,7 @@ class BeritaForm(forms.ModelForm):
                 'placeholder': 'Masukkan judul berita...'
             }),
             'gambar': forms.ClearableFileInput(attrs={
-                'class': 'w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'
+                'class': UNIFIED_FILE_UPLOAD_CLASS
             }),
         }
 
@@ -225,7 +235,7 @@ class BeritaForm(forms.ModelForm):
 
 FORM_INPUT_CLASS = 'w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition'
 FORM_SELECT_CLASS = 'w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-slate-50/50 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition'
-FORM_FILE_CLASS = 'w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'
+FORM_FILE_CLASS = UNIFIED_FILE_UPLOAD_CLASS
 
 
 def validate_exact_digits(value, expected_len, label):
@@ -663,7 +673,7 @@ class GaleriForm(forms.ModelForm):
         fields = ['foto', 'urutan', 'judul']
         widgets = {
             'foto': forms.FileInput(attrs={
-                'class': 'w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100',
+                'class': UNIFIED_FILE_UPLOAD_CLASS,
                 'accept': '.jpg,.jpeg,.png,.webp',
             }),
             'urutan': forms.NumberInput(attrs={
@@ -694,7 +704,7 @@ class HeroForm(forms.ModelForm):
         fields = ['video_file', 'video_url', 'foto', 'subjudul', 'judul', 'deskripsi']
         widgets = {
             'video_file': forms.FileInput(attrs={
-                'class': 'w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100',
+                'class': UNIFIED_FILE_UPLOAD_CLASS,
                 'accept': '.mp4,.webm',
             }),
             'video_url': forms.TextInput(attrs={
@@ -702,7 +712,7 @@ class HeroForm(forms.ModelForm):
                 'placeholder': 'Atau link video (misal: /static/video/banner.mp4 atau https://...)'
             }),
             'foto': forms.FileInput(attrs={
-                'class': 'w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100',
+                'class': UNIFIED_FILE_UPLOAD_CLASS,
                 'accept': '.jpg,.jpeg,.png,.webp',
             }),
             'subjudul': forms.TextInput(attrs={
@@ -782,7 +792,7 @@ class EventTerdekatForm(forms.ModelForm):
                 'placeholder': 'Opsional (misal: Ruang Ujian Jurusan / Daring)'
             }),
             'poster': forms.FileInput(attrs={
-                'class': 'w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100',
+                'class': UNIFIED_FILE_UPLOAD_CLASS,
                 'accept': '.jpg,.jpeg,.png,.webp'
             }),
             'urutan': forms.NumberInput(attrs={
