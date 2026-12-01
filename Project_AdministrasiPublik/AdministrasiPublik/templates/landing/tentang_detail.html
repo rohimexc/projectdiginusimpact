@@ -288,55 +288,7 @@
 
         <!-- Viewer Dokumen Sertifikat dengan Toolbar Minimalis di Atas (Sesuai Contoh Gambar) -->
         {% if cert_url %}
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden" data-aos="fade-up">
-            <!-- Header Bar Minimalis Gelap: Judul di kiri, Zoom Controls & Download di kanan -->
-            <div class="bg-[#005f5f] text-white px-5 py-3.5 flex items-center justify-between flex-wrap gap-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-amber-300">
-                        <i class="fa-regular fa-file-lines text-sm"></i>
-                    </span>
-                    <span class="font-bold text-sm sm:text-base tracking-wide">Dokumen Sertifikat Akreditasi</span>
-                </div>
-
-                <!-- Kontrol Minimalis di Atas (Zoom + Download) -->
-                <div class="flex items-center gap-2">
-                    <button id="zoomOutBtn" type="button" onclick="zoomPdf(-0.2)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" title="Perkecil">
-                        <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
-                    </button>
-                    <span id="zoomLevelText" class="text-xs font-semibold text-teal-100 min-w-[42px] text-center">100%</span>
-                    <button id="zoomInBtn" type="button" onclick="zoomPdf(0.2)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" title="Perbesar">
-                        <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
-                    </button>
-                    <div class="h-4 w-px bg-white/20 mx-1"></div>
-                    <a href="{{ cert_url }}" download class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-[#005f5f] hover:bg-teal-50 font-bold text-xs shadow-xs transition">
-                        <i class="fa-solid fa-download text-xs"></i>
-                        <span>Download</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Sub-header Penunjuk Halaman -->
-            <div class="py-2 flex justify-center bg-slate-100 border-b border-slate-200">
-                <span id="pageIndicator" class="px-3 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-medium">
-                    Halaman 1 dari <span id="totalPagesText">1</span>
-                </span>
-            </div>
-
-            <!-- Scrollable Container untuk Render PDF -->
-            <div id="certPdfScrollContainer" class="w-full min-h-[480px] max-h-[850px] overflow-y-auto p-2 sm:p-6 flex flex-col items-center bg-slate-900/90 space-y-4">
-                <div id="certPdfLoadingSpinner" class="flex flex-col items-center justify-center py-20 text-teal-400 gap-2">
-                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                    <span class="text-xs text-slate-300">Merender pratinjau sertifikat PDF...</span>
-                </div>
-                
-                <div id="certPdfErrorFallback" class="hidden text-center py-12 px-4 text-slate-300 space-y-3">
-                    <p class="text-xs">Sertifikat tidak dapat dimuat otomatis di peramban ini.</p>
-                    <a href="{{ cert_url }}" target="_blank" class="inline-block px-4 py-2 bg-teal-700 hover:bg-teal-600 text-white rounded-lg text-xs font-semibold">
-                        Buka / Unduh Berkas Sertifikat
-                    </a>
-                </div>
-            </div>
-        </div>
+            {% include 'partials/pdf_viewer.html' with file_url=cert_url doc_title="Dokumen Sertifikat Akreditasi" viewer_id="sertifikat" %}
         {% endif %}
 
         {% endwith %}
@@ -425,20 +377,10 @@
             <p class="text-slate-400 italic">Konten untuk sub-menu ini belum diisi oleh admin.</p>
             {% endif %}
         </div>
-        {% if konten_obj and konten_obj.file_dokumen %}
-        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-                <i class="fa-solid fa-paperclip text-[#0f6b6b]"></i>
-                <span>Dokumen Lampiran Tersedia</span>
-            </div>
-            <a href="{{ konten_obj.file_dokumen.url }}" target="_blank"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 text-[#0f6b6b] hover:bg-[#0f6b6b] hover:text-white rounded-xl text-xs font-semibold transition border border-teal-200">
-                <i class="fa-solid fa-download"></i>
-                Unduh Berkas Lampiran
-            </a>
-        </div>
-        {% endif %}
     </div>
+    {% if konten_obj and konten_obj.file_dokumen %}
+        {% include 'partials/pdf_viewer.html' with file_url=konten_obj.file_dokumen.url doc_title=current_title viewer_id="tentang_dok" %}
+    {% endif %}
     {% endif %}
 
 </div>
@@ -485,99 +427,6 @@
         }
         document.body.removeChild(textArea);
     }
-</script>
-
-<!-- PDF.js Mozilla CDN untuk Render Halaman Dokumen PDF Asli di Layar HP & Desktop -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-    let currentPdfScale = 1.0;
-    let currentPdfDoc = null;
-
-    function zoomPdf(delta) {
-        if (!currentPdfDoc) return;
-        currentPdfScale = Math.min(Math.max(currentPdfScale + delta, 0.6), 2.2);
-        const zoomText = document.getElementById('zoomLevelText');
-        if (zoomText) zoomText.innerText = Math.round(currentPdfScale * 100) + '%';
-        renderPdfPages(currentPdfDoc, currentPdfScale);
-    }
-
-    async function renderPdfPages(pdf, scaleMultiplier) {
-        const container = document.getElementById('certPdfScrollContainer');
-        if (!container) return;
-
-        // Kosongkan container kecuali spinner & fallback
-        const spinner = document.getElementById('certPdfLoadingSpinner');
-        const fallback = document.getElementById('certPdfErrorFallback');
-        container.innerHTML = '';
-        if (spinner) container.appendChild(spinner);
-        if (fallback) container.appendChild(fallback);
-
-        const baseWidth = Math.min((container.clientWidth || 800) - 32, 850);
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-            const page = await pdf.getPage(pageNum);
-            const unscaledViewport = page.getViewport({ scale: 1 });
-            const fitScale = (baseWidth / unscaledViewport.width) * scaleMultiplier;
-            const viewport = page.getViewport({ scale: Math.max(fitScale, 0.6) });
-
-            const pageWrapper = document.createElement('div');
-            pageWrapper.className = 'w-full flex flex-col items-center my-3';
-
-            const canvas = document.createElement('canvas');
-            canvas.className = 'shadow-xl rounded-lg bg-white max-w-full border border-slate-700';
-            const context = canvas.getContext('2d');
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-
-            await page.render({ canvasContext: context, viewport: viewport }).promise;
-
-            const label = document.createElement('span');
-            label.className = 'text-[11px] text-slate-400 font-medium mt-1';
-            label.innerText = `Halaman ${pageNum} dari ${pdf.numPages}`;
-
-            pageWrapper.appendChild(canvas);
-            pageWrapper.appendChild(label);
-            container.appendChild(pageWrapper);
-        }
-    }
-
-    (function() {
-        const fileUrl = "{% if konten_obj and konten_obj.file_dokumen %}{{ konten_obj.file_dokumen.url }}{% elif akreditasi and akreditasi.sertifikat %}{{ akreditasi.sertifikat.url }}{% endif %}";
-        if (!fileUrl) return;
-
-        const isImage = /\.(jpg|jpeg|png|webp|gif)$/i.test(fileUrl);
-        const container = document.getElementById('certPdfScrollContainer');
-        const spinner = document.getElementById('certPdfLoadingSpinner');
-        const totalPagesText = document.getElementById('totalPagesText');
-
-        if (!container) return;
-
-        if (isImage) {
-            if (spinner) spinner.style.display = 'none';
-            if (totalPagesText) totalPagesText.innerText = '1';
-            const img = document.createElement('img');
-            img.src = fileUrl;
-            img.className = 'max-w-full max-h-[750px] rounded-lg shadow-xl object-contain mx-auto';
-            container.appendChild(img);
-            return;
-        }
-
-        // Setup PDF.js Worker
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-        pdfjsLib.getDocument(fileUrl).promise.then(async function(pdf) {
-            currentPdfDoc = pdf;
-            if (spinner) spinner.style.display = 'none';
-            if (totalPagesText) totalPagesText.innerText = pdf.numPages;
-
-            await renderPdfPages(pdf, currentPdfScale);
-        }).catch(function(err) {
-            console.error("PDF.js render error:", err);
-            if (spinner) spinner.style.display = 'none';
-            const fallback = document.getElementById('certPdfErrorFallback');
-            if (fallback) fallback.classList.remove('hidden');
-        });
-    })();
 </script>
 {% endif %}
 {% endblock %}

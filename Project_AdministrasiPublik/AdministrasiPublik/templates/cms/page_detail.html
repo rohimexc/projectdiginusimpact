@@ -148,42 +148,9 @@
     </div>
     {% endif %}
 
-    <!-- KONTEN PDF PREVIEW (JIKA MEMILIH TIPE PDF ATAU FILE BERKAS) -->
+    <!-- KONTEN PDF PREVIEW (KONSISTEN DENGAN PREVIEW PDF SERTIFIKAT) -->
     {% if page.file %}
-    <div class="space-y-4" data-aos="fade-up">
-        <div class="bg-gradient-to-r from-[#005f5f] via-[#0f6b6b] to-[#148383] rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="space-y-1">
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 text-[11px] font-semibold">
-                    <i class="fa-solid fa-file-pdf"></i>
-                    <span>Dokumen Digital</span>
-                </div>
-                <h3 class="text-base sm:text-lg font-bold">{{ page.title }}</h3>
-                <p class="text-xs text-teal-100">Pratinjau dokumen resmi secara langsung di peramban Anda.</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ page.file.url }}" download class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition shadow-md">
-                    <i class="fa-solid fa-download"></i>
-                    <span>Unduh Berkas</span>
-                </a>
-                <a href="{{ page.file.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition border border-white/20">
-                    <i class="fa-solid fa-expand"></i>
-                    <span>Tab Baru</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Frame Preview PDF Responsif -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="relative w-full h-[650px] sm:h-[800px] bg-slate-100">
-                <iframe 
-                    src="https://mozilla.github.io/pdf.js/web/viewer.html?file={{ page.file.url|urlencode }}" 
-                    class="w-full h-full border-0" 
-                    title="Pratinjau Dokumen PDF"
-                    loading="lazy">
-                </iframe>
-            </div>
-        </div>
-    </div>
+        {% include 'partials/pdf_viewer.html' with file_url=page.file.url doc_title=page.title viewer_id="cmspage" %}
     {% endif %}
 
 </div>
