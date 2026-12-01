@@ -101,9 +101,9 @@
               <textarea 
                 name="visi_teks" 
                 id="visi_teks" 
-                rows="4" 
+                rows="3" 
                 required 
-                class="w-full text-xs sm:text-sm p-3.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed"
+                class="auto-grow-textarea w-full text-xs sm:text-sm p-3.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed resize-y overflow-hidden"
                 placeholder="Tuliskan visi program studi di sini...">{{ visi_obj.visi_teks }}</textarea>
             </div>
 
@@ -291,7 +291,7 @@
                       name="tujuan_deskripsi[]" 
                       rows="3" 
                       required 
-                      class="w-full text-xs sm:text-sm p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed"
+                      class="auto-grow-textarea w-full text-xs sm:text-sm p-3 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed resize-y overflow-hidden"
                       placeholder="Tuliskan deskripsi lengkap tujuan di sini...">{{ item.deskripsi }}</textarea>
                   </div>
                 </div>
@@ -339,7 +339,7 @@
                       name="tujuan_deskripsi[]" 
                       rows="3" 
                       required 
-                      class="w-full text-xs sm:text-sm p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed"
+                      class="auto-grow-textarea w-full text-xs sm:text-sm p-3 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed resize-y overflow-hidden"
                       placeholder="Tuliskan deskripsi lengkap tujuan di sini..."></textarea>
                   </div>
                 </div>
@@ -383,7 +383,11 @@
     function autoGrowTextarea(el) {
       if (!el) return;
       el.style.height = 'auto';
-      el.style.height = Math.max(el.scrollHeight, 76) + 'px';
+      el.style.height = Math.max(el.scrollHeight + 4, 84) + 'px';
+    }
+
+    function refreshAllTextareas() {
+      document.querySelectorAll('.auto-grow-textarea').forEach(el => autoGrowTextarea(el));
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -391,6 +395,7 @@
         autoGrowTextarea(el);
         el.addEventListener('input', () => autoGrowTextarea(el));
       });
+      window.addEventListener('resize', refreshAllTextareas);
     });
 
     function updateMisiBadges() {
@@ -498,12 +503,17 @@
               name="tujuan_deskripsi[]" 
               rows="3" 
               required 
-              class="w-full text-xs sm:text-sm p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed"
+              class="auto-grow-textarea w-full text-xs sm:text-sm p-3 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-brand-teal outline-none transition leading-relaxed resize-y overflow-hidden"
               placeholder="Tuliskan deskripsi lengkap tujuan di sini..."></textarea>
           </div>
         </div>
       `;
       container.insertAdjacentHTML('beforeend', html);
+      const added = container.lastElementChild.querySelector('.auto-grow-textarea');
+      if (added) {
+        autoGrowTextarea(added);
+        added.addEventListener('input', () => autoGrowTextarea(added));
+      }
       updateTujuanBadges();
     }
 
