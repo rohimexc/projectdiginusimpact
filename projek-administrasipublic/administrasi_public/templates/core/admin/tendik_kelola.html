@@ -122,7 +122,7 @@
           <div id="mobileTendikList" class="space-y-3">
             {% for t in daftar_tendik %}
               <div class="mobile-tendik-card bg-slate-50/70 rounded-xl border border-slate-200/90 p-3.5 space-y-3"
-                   data-search="{{ t.nama|lower }} {{ t.bidang_ilmu|default:''|lower }} {{ t.status|default:''|lower }} {{ t.nip|default:''|lower }}">
+                   data-search="{{ t.nama|lower }} {{ t.bidang_ilmu|default:''|lower }} {{ t.unit_kerja|default:''|lower }} {{ t.status_kepegawaian|default:t.status|default:''|lower }} {{ t.nip|default:''|lower }}">
                 <div class="flex items-start gap-3">
                   <div class="w-12 h-14 rounded-xl overflow-hidden bg-white flex items-center justify-center border border-slate-200 shrink-0 shadow-2xs">
                     {% if t.foto %}
@@ -133,10 +133,10 @@
                   </div>
                   <div class="min-w-0 flex-1">
                     <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-brand-teal border border-teal-200 whitespace-nowrap mb-1 uppercase">
-                      {{ t.status }}
+                      {{ t.status_kepegawaian|default:t.status }}
                     </span>
                     <h3 class="text-xs font-bold text-slate-800 leading-snug break-words">{{ t.nama }}</h3>
-                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">{{ t.bidang_ilmu|default:"-" }}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">{{ t.bidang_ilmu|default:"-" }}{% if t.unit_kerja %} &bull; {{ t.unit_kerja }}{% endif %}</p>
                     <p class="text-[10px] text-slate-400 font-mono mt-1">NIP: {{ t.nip|default:"-" }}</p>
                   </div>
                 </div>
@@ -148,11 +148,10 @@
                             '{% if t.foto %}{{ t.foto.url }}{% endif %}',
                             '{{ t.get_jenis_kelamin_display|default:t.jenis_kelamin|escapejs }}',
                             '{{ t.bidang_ilmu|default:"-"|escapejs }}',
-                            '{{ t.status|default:"-"|escapejs }}',
+                            '{{ t.unit_kerja|default:"-"|escapejs }}',
+                            '{{ t.status_kepegawaian|default:t.status|default:"-"|escapejs }}',
                             '{{ t.pangkat_golongan|default:"-"|escapejs }}',
                             '{{ t.nip|default:"-"|escapejs }}',
-                            '{{ t.nidn|default:"-"|escapejs }}',
-                            '{{ t.nuptk|default:"-"|escapejs }}',
                             '{{ t.email|default:"-"|escapejs }}',
                             '{{ t.no_hp|default:"-"|escapejs }}',
                             'Tenaga Kependidikan'
@@ -208,13 +207,16 @@
                     </div>
                   </td>
                   <td class="py-4 px-6 font-semibold text-slate-800 align-middle">{{ t.nama }}</td>
-                  <td class="py-4 px-6 text-slate-600 align-middle">{{ t.bidang_ilmu }}</td>
+                  <td class="py-4 px-6 text-slate-600 align-middle">
+                    <p class="font-medium text-slate-700">{{ t.bidang_ilmu }}</p>
+                    {% if t.unit_kerja %}<span class="text-[10px] text-slate-400">{{ t.unit_kerja }}</span>{% endif %}
+                  </td>
                   <td class="py-4 px-6 align-middle whitespace-nowrap">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-brand-teal border border-teal-200 uppercase whitespace-nowrap">
-                      {{ t.status }}
+                      {{ t.status_kepegawaian|default:t.status }}
                     </span>
                   </td>
-                  <td class="py-4 px-6 text-slate-500 align-middle">{{ t.nip|default:"-" }}</td>
+                  <td class="py-4 px-6 text-slate-500 align-middle font-mono">{{ t.nip|default:"-" }}</td>
                   <td class="py-4 px-6 text-center align-middle">
                     <div class="inline-flex items-center justify-center gap-1.5">
                       <!-- Tombol View Detail -->
@@ -224,11 +226,10 @@
                                 '{% if t.foto %}{{ t.foto.url }}{% endif %}',
                                 '{{ t.get_jenis_kelamin_display|default:t.jenis_kelamin|escapejs }}',
                                 '{{ t.bidang_ilmu|default:"-"|escapejs }}',
-                                '{{ t.status|default:"-"|escapejs }}',
+                                '{{ t.unit_kerja|default:"-"|escapejs }}',
+                                '{{ t.status_kepegawaian|default:t.status|default:"-"|escapejs }}',
                                 '{{ t.pangkat_golongan|default:"-"|escapejs }}',
                                 '{{ t.nip|default:"-"|escapejs }}',
-                                '{{ t.nidn|default:"-"|escapejs }}',
-                                '{{ t.nuptk|default:"-"|escapejs }}',
                                 '{{ t.email|default:"-"|escapejs }}',
                                 '{{ t.no_hp|default:"-"|escapejs }}',
                                 'Tenaga Kependidikan'
@@ -302,11 +303,11 @@
             <p id="modalNip" class="font-semibold text-slate-700 mt-0.5 font-mono">-</p>
           </div>
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-            <span class="text-[10px] font-bold text-slate-400 uppercase">NIDN / NUPTK</span>
-            <p id="modalNidn" class="font-semibold text-slate-700 mt-0.5 font-mono">-</p>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Unit Kerja</span>
+            <p id="modalUnitKerja" class="font-semibold text-slate-700 mt-0.5">-</p>
           </div>
           <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 col-span-2">
-            <span class="text-[10px] font-bold text-slate-400 uppercase">No. WhatsApp / HP</span>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Nomor WhatsApp</span>
             <p id="modalHp" class="font-semibold text-slate-700 mt-0.5 font-mono">-</p>
           </div>
         </div>
@@ -383,14 +384,14 @@
       });
     });
 
-    function bukaModalDetail(nama, fotoUrl, gender, bidang, status, pangkat, nip, nidn, nuptk, email, hp, kategori) {
+    function bukaModalDetail(nama, fotoUrl, gender, bidang, unitKerja, status, pangkat, nip, email, hp, kategori) {
       document.getElementById('modalNama').innerText = nama;
       document.getElementById('modalStatus').innerText = status;
       document.getElementById('modalBidang').innerText = bidang;
+      document.getElementById('modalUnitKerja').innerText = unitKerja;
       document.getElementById('modalGender').innerText = gender;
       document.getElementById('modalPangkat').innerText = pangkat;
       document.getElementById('modalNip').innerText = nip;
-      document.getElementById('modalNidn').innerText = (nidn !== '-' ? nidn : (nuptk !== '-' ? nuptk : '-'));
       document.getElementById('modalEmail').innerText = email;
       document.getElementById('modalHp').innerText = hp;
       document.getElementById('modalJudul').innerText = "Detail " + kategori;

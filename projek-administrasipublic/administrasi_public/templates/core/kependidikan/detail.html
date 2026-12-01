@@ -98,41 +98,41 @@
         <div>
           <span
             class="inline-block text-[11px] font-semibold px-3 py-1 rounded-full border border-brand-teal text-brand-teal uppercase tracking-wider mb-2">
-            {{ tenaga_kependidikan.status }}
+            {{ tenaga_kependidikan.status_kepegawaian|default:tenaga_kependidikan.status }}
           </span>
           <h2 class="text-2xl font-bold text-slate-900 leading-snug">{{ tenaga_kependidikan.nama }}</h2>
           <p class="text-sm text-brand-teal font-medium mt-1">{{ tenaga_kependidikan.bidang_ilmu }}</p>
         </div>
 
         <div class="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          {% if tenaga_kependidikan.nidn %}
+          {% if tenaga_kependidikan.unit_kerja %}
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-            <span class="text-slate-400 block mb-0.5">NIDN / NIP</span>
-            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.nidn }}</span>
+            <span class="text-slate-400 block mb-0.5">Unit Kerja</span>
+            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.unit_kerja }}</span>
           </div>
           {% endif %}
           {% if tenaga_kependidikan.nip %}
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <span class="text-slate-400 block mb-0.5">NIP</span>
-            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.nip }}</span>
+            <span class="font-semibold text-slate-700 text-sm font-mono">{{ tenaga_kependidikan.nip }}</span>
           </div>
           {% endif %}
-          {% if tenaga_kependidikan.pangkat_gol %}
+          {% if tenaga_kependidikan.pangkat_golongan %}
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <span class="text-slate-400 block mb-0.5">Pangkat / Golongan</span>
-            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.pangkat_gol }}</span>
+            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.pangkat_golongan.nama }}</span>
           </div>
           {% endif %}
           {% if tenaga_kependidikan.email %}
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <span class="text-slate-400 block mb-0.5">Email</span>
-            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.email }}</span>
+            <span class="font-semibold text-slate-700 text-sm break-all">{{ tenaga_kependidikan.email }}</span>
           </div>
           {% endif %}
           {% if tenaga_kependidikan.no_hp %}
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <span class="text-slate-400 block mb-0.5">Kontak / WhatsApp</span>
-            <span class="font-semibold text-slate-700 text-sm">{{ tenaga_kependidikan.no_hp }}</span>
+            <span class="font-semibold text-slate-700 text-sm font-mono">{{ tenaga_kependidikan.no_hp }}</span>
           </div>
           {% endif %}
         </div>

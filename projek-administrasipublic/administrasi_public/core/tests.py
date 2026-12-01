@@ -292,7 +292,7 @@ class DosenJabatanAkademikTest(TestCase):
     def test_jabatan_akademik_choices_and_filter(self):
         from core.models import TenagaPendidik
         choices = [c[0] for c in TenagaPendidik.JABATAN_FUNGSIONAL_CHOICES]
-        self.assertEqual(choices, ['Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Profesor'])
+        self.assertEqual(choices, ['Asisten Ahli', 'Lektor', 'Lektor Kepala', 'Profesor', 'Tenaga Pengajar'])
 
         resp = self.client.get('/dosen/')
         self.assertEqual(resp.status_code, 200)
@@ -307,4 +307,124 @@ class DosenJabatanAkademikTest(TestCase):
         self.assertEqual(resp_prof.status_code, 200)
         self.assertContains(resp_prof, 'Prof. D')
         self.assertNotContains(resp_prof, 'Dosen A')
+
+
+class DosenTendikFormAndKepegawaianTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_user(
+            username='admin_kepegawaian',
+            email='admin_peg@untad.ac.id',
+            password='password123',
+            role='Admin Prodi',
+            is_staff=True,
+            is_superuser=True,
+        )
+        from core.models import PangkatGolongan
+        self.pangkat_pns = PangkatGolongan.objects.filter(kategori='PNS').first()
+        self.pangkat_pppk = PangkatGolongan.objects.filter(kategori='PPPK').first()
+
+    def test_dosen_form_preserves_leading_zero_and_validates_digits(self):
+        from core.forms import DosenForm
+        from core.models import TenagaPendidik
+
+        self.assertIn('Tenaga Pengajar', [c[0] for c in TenagaPendidik.JABATAN_FUNGSIONAL_CHOICES])
+
+        valid_form = DosenForm(data={
+            'nama': 'Dr. Andi, S.Sos., M.Si.',
+            'jenis_kelamin': 'L',
+            'bidang_ilmu': 'Kebijakan Publik',
+            'status_kepegawaian': 'PNS',
+            'nip': '001980010120050110',
+            'pangkat_golongan': self.pangkat_pns.pk,
+            'nuptk': '0012345678901234',
+            'nidn': '0001018001',
+            'nidk': '0987654321',
+            'jabatan_fungsional': 'Tenaga Pengajar',
+            'no_hp': '081234567890',
+        })
+        self.assertTrue(valid_form.is_valid(), valid_form.errors)
+        dosen = valid_form.save()
+        self.assertEqual(dosen.jenis, 'DOSEN')
+        self.assertEqual(dosen.nip, '001980010120050110')
+        self.assertEqual(dosen.nuptk, '0012345678901234')
+        self.assertEqual(dosen.nidn, '0001018001')
+        self.assertEqual(dosen.nidk, '0987654321')
+        self.assertEqual(dosen.no_hp, '081234567890')
+
+        # Validasi jumlah digit salah & kategori pangkat salah
+        invalid_form = DosenForm(data={
+            'nama': 'Dosen Salah',
+            'jenis_kelamin': 'P',
+            'bidang_ilmu': 'Tata Kelola',
+            'status_kepegawaian': 'PNS',
+            'nip': '12345',
+            'pangkat_golongan': self.pangkat_pppk.pk,
+            'nuptk': '123',
+            'nidn': '12345',
+            'nidk': 'abc1234567',
+        })
+        self.assertFalse(invalid_form.is_valid())
+        self.assertIn('nip', invalid_form.errors)
+        self.assertIn('pangkat_golongan', invalid_form.errors)
+        self.assertIn('nuptk', invalid_form.errors)
+        self.assertIn('nidn', invalid_form.errors)
+        self.assertIn('nidk', invalid_form.errors)
+
+    def test_non_asn_clears_nip_and_pangkat_for_dosen_and_tendik(self):
+        from core.forms import DosenForm, TendikForm
+
+        dosen_non_asn = DosenForm(data={
+            'nama': 'Dosen Non-ASN',
+            'jenis_kelamin': 'P',
+            'bidang_ilmu': 'Administrasi Negara',
+            'status_kepegawaian': 'Non-ASN',
+            'nip': '001980010120050110',
+            'pangkat_golongan': self.pangkat_pns.pk,
+            'jabatan_fungsional': 'Asisten Ahli',
+        })
+        self.assertTrue(dosen_non_asn.is_valid(), dosen_non_asn.errors)
+        saved_dosen = dosen_non_asn.save()
+        self.assertIsNone(saved_dosen.nip)
+        self.assertIsNone(saved_dosen.pangkat_golongan)
+
+        # TendikForm tidak memiliki NIDN, NIDK, NUPTK, atau jabatan fungsional
+        tendik_form = TendikForm()
+        for excluded in ('nidn', 'nidk', 'nuptk', 'jabatan_fungsional'):
+            self.assertNotIn(excluded, tendik_form.fields)
+
+        tendik_valid = TendikForm(data={
+            'nama': 'Staf PPPK',
+            'jenis_kelamin': 'L',
+            'bidang_ilmu': 'Pengadministrasi Umum',
+            'unit_kerja': 'Subbagian Tata Usaha FISIP',
+            'status_kepegawaian': 'PPPK',
+            'nip': '001995050520242110',
+            'pangkat_golongan': self.pangkat_pppk.pk,
+            'no_hp': '085200001234',
+        })
+        self.assertTrue(tendik_valid.is_valid(), tendik_valid.errors)
+        saved_tendik = tendik_valid.save()
+        self.assertEqual(saved_tendik.jenis, 'TENDIK')
+        self.assertEqual(saved_tendik.unit_kerja, 'Subbagian Tata Usaha FISIP')
+        self.assertEqual(saved_tendik.nip, '001995050520242110')
+        self.assertIsNone(saved_tendik.nidn)
+
+    def test_admin_dosen_and_tendik_views_render_dynamic_kepegawaian(self):
+        self.client.login(username='admin_kepegawaian', password='password123')
+        resp_dosen = self.client.get(reverse('dosen_create'))
+        self.assertEqual(resp_dosen.status_code, 200)
+        dosen_html = resp_dosen.content.decode('utf-8')
+        self.assertIn('data-kategori="PNS"', dosen_html)
+        self.assertIn('data-kategori="PPPK"', dosen_html)
+        self.assertIn('pegawai-form.js', dosen_html)
+
+        resp_tendik = self.client.get(reverse('tendik_create'))
+        self.assertEqual(resp_tendik.status_code, 200)
+        tendik_html = resp_tendik.content.decode('utf-8')
+        self.assertIn('Unit Kerja', tendik_html)
+        self.assertIn('data-kategori="PPPK"', tendik_html)
+        self.assertNotIn('id_nidn', tendik_html)
+        self.assertNotIn('id_nuptk', tendik_html)
+        self.assertNotIn('id_nidk', tendik_html)
 

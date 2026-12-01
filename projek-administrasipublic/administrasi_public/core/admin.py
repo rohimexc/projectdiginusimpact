@@ -45,9 +45,9 @@ class BeritaAdmin(admin.ModelAdmin):
 
 @admin.register(TenagaPendidik)
 class TenagaPendidikAdmin(admin.ModelAdmin):
-    list_display = ('nama', 'jenis', 'jabatan_fungsional', 'bidang_ilmu', 'status', 'nidn', 'email')
-    search_fields = ('nama', 'bidang_ilmu', 'nidn', 'nip')
-    list_filter = ('jenis', 'jabatan_fungsional', 'status', 'bidang_ilmu')
+    list_display = ('nama', 'jenis', 'status_kepegawaian', 'jabatan_fungsional', 'bidang_ilmu', 'unit_kerja', 'nip', 'nidn', 'email')
+    search_fields = ('nama', 'bidang_ilmu', 'unit_kerja', 'nidn', 'nidk', 'nuptk', 'nip')
+    list_filter = ('jenis', 'status_kepegawaian', 'jabatan_fungsional', 'status')
     ordering = ('nama',)
 
     

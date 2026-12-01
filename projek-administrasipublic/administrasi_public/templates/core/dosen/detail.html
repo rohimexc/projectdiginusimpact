@@ -105,13 +105,25 @@
           {% if dosen.nidn %}
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <span class="text-slate-400 block mb-0.5">NIDN</span>
-              <span class="font-semibold text-slate-700 text-sm">{{ dosen.nidn }}</span>
+              <span class="font-semibold text-slate-700 text-sm font-mono">{{ dosen.nidn }}</span>
+            </div>
+          {% endif %}
+          {% if dosen.nidk %}
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block mb-0.5">NIDK</span>
+              <span class="font-semibold text-slate-700 text-sm font-mono">{{ dosen.nidk }}</span>
+            </div>
+          {% endif %}
+          {% if dosen.nuptk %}
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block mb-0.5">NUPTK</span>
+              <span class="font-semibold text-slate-700 text-sm font-mono">{{ dosen.nuptk }}</span>
             </div>
           {% endif %}
           {% if dosen.nip %}
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <span class="text-slate-400 block mb-0.5">NIP</span>
-              <span class="font-semibold text-slate-700 text-sm">{{ dosen.nip }}</span>
+              <span class="font-semibold text-slate-700 text-sm font-mono">{{ dosen.nip }}</span>
             </div>
           {% endif %}
           {% if dosen.pangkat_golongan %}

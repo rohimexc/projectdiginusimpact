@@ -1,3 +1,5 @@
+import os
+import re
 from django import forms
 from django.forms import inlineformset_factory
 from django.contrib.auth import get_user_model
@@ -50,84 +52,217 @@ class BeritaForm(forms.ModelForm):
         return file
 
 
-class TenagaPendidikForm(forms.ModelForm):
+class PangkatGolonganSelect(forms.Select):
+    """Select widget yang menyisipkan atribut data-kategori (PNS/PPPK) pada setiap opsi."""
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        instance = getattr(value, 'instance', None)
+        if instance is not None:
+            option['attrs']['data-kategori'] = instance.kategori
+        return option
+
+
+def _common_input_attrs(placeholder='', **extra):
+    attrs = {
+        'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs bg-slate-50 focus:bg-white transition outline-none',
+    }
+    if placeholder:
+        attrs['placeholder'] = placeholder
+    attrs.update(extra)
+    return attrs
+
+
+class _BasePegawaiForm(forms.ModelForm):
+    """Basis formulir bersama untuk Dosen dan Tendik (validasi identitas, status ASN, dan foto)."""
+
     pangkat_golongan = forms.ModelChoiceField(
         queryset=PangkatGolongan.objects.all().order_by('kategori', 'id'),
         required=False,
-        empty_label="-- Pilih Pangkat / Golongan (PNS / PPPK) --",
-        widget=forms.Select(attrs={
-            'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs bg-slate-50 focus:bg-white'
-        })
+        empty_label="-- Pilih Pangkat / Golongan --",
+        label="Pangkat / Golongan",
+        widget=PangkatGolonganSelect(attrs=_common_input_attrs()),
     )
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if 'jenis' in self.fields:
-            self.fields['jenis'].required = False
-        for f in ['nidn', 'nip', 'nuptk', 'no_hp', 'email', 'foto', 'bidang_ilmu', 'status', 'jabatan_fungsional']:
-            if f in self.fields:
-                self.fields[f].required = False
+    def _clean_exact_digits(self, field_name, expected_len, label):
+        raw = (self.cleaned_data.get(field_name) or '').strip()
+        if not raw:
+            return None
+        if not raw.isdigit():
+            raise forms.ValidationError(f"{label} hanya boleh berisi angka (0-9).")
+        if len(raw) != expected_len:
+            raise forms.ValidationError(f"{label} harus terdiri dari tepat {expected_len} digit angka.")
+        return raw
 
-    class Meta:
-        model = TenagaPendidik
-        fields = [
-            'jenis', 'nama', 'jenis_kelamin', 'jabatan_fungsional', 'bidang_ilmu', 'status', 'foto',
-            'email', 'nidn', 'nip', 'nuptk', 'no_hp', 'pangkat_golongan'
-        ]
-        widgets = {
-            'jenis': forms.Select(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs font-semibold text-teal-800'
-            }),
-            'jabatan_fungsional': forms.Select(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs'
-            }),
-            'nama': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'Nama lengkap & gelar'
-            }),
-            'jenis_kelamin': forms.Select(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs'
-            }),
-            'bidang_ilmu': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'Bidang keilmuan / jabatan kerja'
-            }),
-            'status': forms.Select(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs'
-            }),
-            'foto': forms.FileInput(attrs={
-                'class': 'w-full p-2 border rounded-xl border-slate-300 bg-white text-xs file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-brand-teal hover:file:bg-teal-100 cursor-pointer',
-                'accept': '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',
-                'data-upload-type': 'image',
-                'data-max-mb': '10'
-            }),
-            'email': forms.EmailInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'email@untad.ac.id'
-            }),
-            'nidn': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'Nomor NIDN (opsional)'
-            }),
-            'nip': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'Nomor NIP (opsional)'
-            }),
-            'nuptk': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': 'Nomor NUPTK (opsional)'
-            }),
-            'no_hp': forms.TextInput(attrs={
-                'class': 'w-full p-2.5 border rounded-xl border-slate-300 focus:ring-2 focus:ring-teal-500 text-xs',
-                'placeholder': '0812xxxxxxxx'
-            }),
-        }
+    def clean_nip(self):
+        status_pegawai = self.data.get('status_kepegawaian') or self.initial.get('status_kepegawaian') or 'PNS'
+        if status_pegawai == 'Non-ASN':
+            return None
+        return self._clean_exact_digits('nip', 18, 'NIP')
+
+    def clean_no_hp(self):
+        raw = (self.cleaned_data.get('no_hp') or '').strip()
+        if not raw:
+            return None
+        normalized = re.sub(r'[\s\-().]+', '', raw)
+        if not re.fullmatch(r'\+?\d{8,20}', normalized) or len(normalized) > 20:
+            raise forms.ValidationError("Nomor WhatsApp harus berupa 8–20 digit angka (boleh diawali 0 atau +62).")
+        return normalized
 
     def clean_foto(self):
         file = self.cleaned_data.get('foto')
         if file and hasattr(file, 'content_type'):
+            ext = os.path.splitext(getattr(file, 'name', ''))[1].lower()
+            if ext not in {'.jpg', '.jpeg', '.png'}:
+                raise forms.ValidationError("Format foto profil hanya mendukung JPG, JPEG, atau PNG.")
             validate_image_file(file)
         return file
+
+    def clean(self):
+        cleaned_data = super().clean()
+        status_pegawai = cleaned_data.get('status_kepegawaian')
+        pangkat = cleaned_data.get('pangkat_golongan')
+
+        if status_pegawai == 'Non-ASN':
+            cleaned_data['nip'] = None
+            cleaned_data['pangkat_golongan'] = None
+        elif pangkat and status_pegawai and pangkat.kategori != status_pegawai:
+            self.add_error(
+                'pangkat_golongan',
+                f"Pangkat / Golongan yang dipilih harus sesuai kategori {status_pegawai}."
+            )
+        return cleaned_data
+
+
+class DosenForm(_BasePegawaiForm):
+    """Formulir Tambah & Edit Data Dosen sesuai spesifikasi kepegawaian & akademik."""
+
+    class Meta:
+        model = TenagaPendidik
+        fields = [
+            'nama', 'jenis_kelamin', 'bidang_ilmu',
+            'status_kepegawaian', 'nip', 'pangkat_golongan',
+            'nuptk', 'nidn', 'nidk', 'jabatan_fungsional',
+            'email', 'no_hp', 'foto',
+        ]
+        labels = {
+            'nama': 'Nama Lengkap dan Gelar',
+            'jenis_kelamin': 'Jenis Kelamin',
+            'bidang_ilmu': 'Bidang Keilmuan',
+            'status_kepegawaian': 'Status Kepegawaian',
+            'nip': 'NIP',
+            'pangkat_golongan': 'Pangkat / Golongan',
+            'nuptk': 'NUPTK',
+            'nidn': 'NIDN',
+            'nidk': 'NIDK',
+            'jabatan_fungsional': 'Jabatan Fungsional',
+            'email': 'Email',
+            'no_hp': 'Nomor WhatsApp',
+            'foto': 'Foto Profil',
+        }
+        widgets = {
+            'nama': forms.TextInput(attrs=_common_input_attrs('Contoh: Dr. Budi Santoso, S.Sos., M.Si.')),
+            'jenis_kelamin': forms.Select(attrs=_common_input_attrs()),
+            'bidang_ilmu': forms.TextInput(attrs=_common_input_attrs('Contoh: Kebijakan Publik & Tata Kelola')),
+            'status_kepegawaian': forms.Select(attrs=_common_input_attrs()),
+            'nip': forms.TextInput(attrs=_common_input_attrs('18 digit angka (opsional)', maxlength='18', inputmode='numeric')),
+            'nuptk': forms.TextInput(attrs=_common_input_attrs('16 digit angka (opsional)', maxlength='16', inputmode='numeric')),
+            'nidn': forms.TextInput(attrs=_common_input_attrs('10 digit angka (opsional)', maxlength='10', inputmode='numeric')),
+            'nidk': forms.TextInput(attrs=_common_input_attrs('10 digit angka (opsional)', maxlength='10', inputmode='numeric')),
+            'jabatan_fungsional': forms.Select(attrs=_common_input_attrs()),
+            'email': forms.EmailInput(attrs=_common_input_attrs('nama@untad.ac.id (opsional)')),
+            'no_hp': forms.TextInput(attrs=_common_input_attrs('Contoh: 081234567890 (opsional)', maxlength='20', inputmode='tel')),
+            'foto': forms.FileInput(attrs={
+                'class': 'w-full p-2 border rounded-xl border-slate-300 bg-white text-xs file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-brand-teal hover:file:bg-teal-100 cursor-pointer',
+                'accept': '.jpg,.jpeg,.png,image/jpeg,image/png',
+                'data-upload-type': 'image',
+                'data-max-mb': '10',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for opt_field in ['nip', 'pangkat_golongan', 'nuptk', 'nidn', 'nidk', 'jabatan_fungsional', 'email', 'no_hp', 'foto']:
+            self.fields[opt_field].required = False
+
+    def clean_nuptk(self):
+        return self._clean_exact_digits('nuptk', 16, 'NUPTK')
+
+    def clean_nidn(self):
+        return self._clean_exact_digits('nidn', 10, 'NIDN')
+
+    def clean_nidk(self):
+        return self._clean_exact_digits('nidk', 10, 'NIDK')
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.jenis = 'DOSEN'
+        obj.status = obj.status_kepegawaian or 'PNS'
+        if commit:
+            obj.save()
+        return obj
+
+
+class TendikForm(_BasePegawaiForm):
+    """Formulir Tambah & Edit Data Tendik tanpa field akademik/NIDN/NIDK/NUPTK."""
+
+    class Meta:
+        model = TenagaPendidik
+        fields = [
+            'nama', 'jenis_kelamin', 'bidang_ilmu', 'unit_kerja',
+            'status_kepegawaian', 'nip', 'pangkat_golongan',
+            'email', 'no_hp', 'foto',
+        ]
+        labels = {
+            'nama': 'Nama Lengkap',
+            'jenis_kelamin': 'Jenis Kelamin',
+            'bidang_ilmu': 'Jabatan / Posisi',
+            'unit_kerja': 'Unit Kerja',
+            'status_kepegawaian': 'Status Kepegawaian',
+            'nip': 'NIP',
+            'pangkat_golongan': 'Pangkat / Golongan',
+            'email': 'Email',
+            'no_hp': 'Nomor WhatsApp',
+            'foto': 'Foto Profil',
+        }
+        widgets = {
+            'nama': forms.TextInput(attrs=_common_input_attrs('Contoh: Nurul Hidayah, S.AP.')),
+            'jenis_kelamin': forms.Select(attrs=_common_input_attrs()),
+            'bidang_ilmu': forms.TextInput(attrs=_common_input_attrs('Contoh: Pengadministrasi Akademik')),
+            'unit_kerja': forms.TextInput(attrs=_common_input_attrs('Contoh: Subbagian Akademik & Tata Usaha FISIP')),
+            'status_kepegawaian': forms.Select(attrs=_common_input_attrs()),
+            'nip': forms.TextInput(attrs=_common_input_attrs('18 digit angka (opsional)', maxlength='18', inputmode='numeric')),
+            'email': forms.EmailInput(attrs=_common_input_attrs('nama@untad.ac.id (opsional)')),
+            'no_hp': forms.TextInput(attrs=_common_input_attrs('Contoh: 081234567890 (opsional)', maxlength='20', inputmode='tel')),
+            'foto': forms.FileInput(attrs={
+                'class': 'w-full p-2 border rounded-xl border-slate-300 bg-white text-xs file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-brand-teal hover:file:bg-teal-100 cursor-pointer',
+                'accept': '.jpg,.jpeg,.png,image/jpeg,image/png',
+                'data-upload-type': 'image',
+                'data-max-mb': '10',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['unit_kerja'].required = True
+        for opt_field in ['nip', 'pangkat_golongan', 'email', 'no_hp', 'foto']:
+            self.fields[opt_field].required = False
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.jenis = 'TENDIK'
+        obj.status = obj.status_kepegawaian or 'PNS'
+        obj.nidn = None
+        obj.nidk = None
+        obj.nuptk = None
+        obj.jabatan_fungsional = None
+        if commit:
+            obj.save()
+        return obj
+
+
+# Alias kompatibilitas bila ada modul lama yang mengimpor TenagaPendidikForm
+TenagaPendidikForm = DosenForm
 
 
 # Pilihan Role

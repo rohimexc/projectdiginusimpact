@@ -205,8 +205,8 @@
                   <div
                     class="tendik-card group relative w-72 h-[380px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
                     data-nama="{{ tendik.nama|lower }}"
-                    data-nip="{{ tendik.nidn|default:''|lower }}"
-                    data-bidang="{{ tendik.bidang_ilmu|default:''|lower }}"
+                    data-nip="{{ tendik.nip|default:''|lower }}"
+                    data-bidang="{{ tendik.bidang_ilmu|default:''|lower }} {{ tendik.unit_kerja|default:''|lower }}"
                   >
                     <!-- ================= SISI DEPAN KARTU ================= -->
                     <div class="w-full h-full p-4 flex flex-col justify-between">
@@ -241,21 +241,28 @@
 
                       <!-- Rincian Data -->
                       <div class="space-y-3 text-xs leading-relaxed">
-                        <div class="flex justify-between items-center border-b border-white/10 pb-2">
-                          <span class="font-medium text-slate-200">NIP:</span>
-                          <span class="font-semibold text-right">{{ tendik.nidn|default:"-" }}</span>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">NIP:</span>
+                          <span class="font-semibold text-right font-mono truncate">{{ tendik.nip|default:"-" }}</span>
                         </div>
 
                         {% if tendik.bidang_ilmu %}
-                          <div class="flex justify-between items-center border-b border-white/10 pb-2">
-                            <span class="font-medium text-slate-200">Bidang:</span>
-                            <span class="font-semibold text-right">{{ tendik.bidang_ilmu }}</span>
+                          <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                            <span class="font-medium text-slate-200 shrink-0">Jabatan:</span>
+                            <span class="font-semibold text-right truncate">{{ tendik.bidang_ilmu }}</span>
                           </div>
                         {% endif %}
 
-                        <div class="flex justify-between items-center border-b border-white/10 pb-2">
-                          <span class="font-medium text-slate-200">Status:</span>
-                          <span class="font-semibold text-right text-[#fab005]">{{ tendik.status|default:"Tendik" }}</span>
+                        {% if tendik.unit_kerja %}
+                          <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                            <span class="font-medium text-slate-200 shrink-0">Unit Kerja:</span>
+                            <span class="font-semibold text-right truncate">{{ tendik.unit_kerja }}</span>
+                          </div>
+                        {% endif %}
+
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">Status:</span>
+                          <span class="font-semibold text-right text-[#fab005]">{{ tendik.status_kepegawaian|default:tendik.status|default:"Tendik" }}</span>
                         </div>
                       </div>
                     </div>

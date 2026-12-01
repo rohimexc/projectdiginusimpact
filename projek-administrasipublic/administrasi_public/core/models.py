@@ -192,6 +192,9 @@ class TenagaPendidik(models.Model):
     ]
 
     STATUS_CHOICES = [
+        ('PNS', 'PNS'),
+        ('PPPK', 'PPPK'),
+        ('Non-ASN', 'Non-ASN'),
         ('DOSEN TETAP', 'DOSEN TETAP'),
         ('DOSEN LUAR BIASA', 'DOSEN LUAR BIASA'),
         ('PROFESOR', 'PROFESOR'),
@@ -199,11 +202,18 @@ class TenagaPendidik(models.Model):
         ('KEPALA TATA USAHA', 'KEPALA TATA USAHA'),
     ]
 
+    STATUS_KEPEGAWAIAN_CHOICES = [
+        ('PNS', 'PNS'),
+        ('PPPK', 'PPPK'),
+        ('Non-ASN', 'Non-ASN'),
+    ]
+
     JABATAN_FUNGSIONAL_CHOICES = [
         ('Asisten Ahli', 'Asisten Ahli'),
         ('Lektor', 'Lektor'),
         ('Lektor Kepala', 'Lektor Kepala'),
         ('Profesor', 'Profesor'),
+        ('Tenaga Pengajar', 'Tenaga Pengajar'),
     ]
 
     jenis = models.CharField(max_length=20, choices=JENIS_CHOICES, default='DOSEN')
@@ -214,25 +224,33 @@ class TenagaPendidik(models.Model):
         choices=JABATAN_FUNGSIONAL_CHOICES,
         blank=True,
         null=True,
-        verbose_name="Jabatan Akademik",
-        help_text="Pilihan jabatan akademik dosen (Asisten Ahli, Lektor, Lektor Kepala, Profesor)"
+        verbose_name="Jabatan Fungsional",
+        help_text="Pilihan jabatan fungsional dosen (Asisten Ahli, Lektor, Lektor Kepala, Profesor, Tenaga Pengajar)"
     )
-    bidang_ilmu = models.CharField(max_length=200, verbose_name="Bidang Ilmu / Jabatan")
-    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='DOSEN TETAP')
+    bidang_ilmu = models.CharField(max_length=200, verbose_name="Bidang Keilmuan / Jabatan")
+    unit_kerja = models.CharField(max_length=200, blank=True, default='', verbose_name="Unit Kerja")
+    status_kepegawaian = models.CharField(
+        max_length=20,
+        choices=STATUS_KEPEGAWAIAN_CHOICES,
+        default='PNS',
+        verbose_name="Status Kepegawaian"
+    )
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, blank=True, default='PNS')
     foto = models.ImageField(
         upload_to='pegawai/',
         blank=True,
         null=True,
         validators=[validate_image_file],
-        help_text="Upload foto rasio 1:1 (JPG, PNG, WEBP maks 10 MB)"
+        help_text="Upload foto profil (format JPG, JPEG, PNG maks 10 MB)"
     )
 
-    # Identitas Kepegawaian (blank=True, null=True)
+    # Identitas Kepegawaian (disimpan sebagai CharField agar angka nol di awal tetap terjaga)
     email = models.EmailField(blank=True, null=True)
-    nidn = models.CharField(max_length=50, blank=True, null=True, verbose_name="NIDN")
-    nip = models.CharField(max_length=50, blank=True, null=True, verbose_name="NIP")
-    nuptk = models.CharField(max_length=50, blank=True, null=True, verbose_name="NUPTK")
-    no_hp = models.CharField(max_length=30, blank=True, null=True, verbose_name="No. HP / WhatsApp")
+    nip = models.CharField(max_length=18, blank=True, null=True, verbose_name="NIP")
+    nuptk = models.CharField(max_length=16, blank=True, null=True, verbose_name="NUPTK")
+    nidn = models.CharField(max_length=10, blank=True, null=True, verbose_name="NIDN")
+    nidk = models.CharField(max_length=10, blank=True, null=True, verbose_name="NIDK")
+    no_hp = models.CharField(max_length=20, blank=True, null=True, verbose_name="Nomor WhatsApp")
 
     pangkat_golongan = models.ForeignKey(
         PangkatGolongan,

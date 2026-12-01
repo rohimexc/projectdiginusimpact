@@ -16,7 +16,7 @@ from .models import (
     SiteSetting, SocialMedia, QuickLink, SOCIAL_PLATFORM_CHOICES, PLATFORM_ICONS
 )
 from .forms import (
-    BeritaForm, TenagaPendidikForm, UserForm, SambutanForm, 
+    BeritaForm, DosenForm, TendikForm, TenagaPendidikForm, UserForm, SambutanForm, 
     HalamanTentangForm, HalamanAkademikForm, GaleriForm, HeroForm, EventForm,
     SiteSettingForm, SocialMediaFormSet, QuickLinkFormSet
 )
@@ -561,6 +561,8 @@ def tenaga_pendidik_list(request):
             Q(nama__icontains=query) |
             Q(nip__icontains=query) |
             Q(nidn__icontains=query) |
+            Q(nidk__icontains=query) |
+            Q(nuptk__icontains=query) |
             Q(bidang_ilmu__icontains=query)
         )
 
@@ -607,8 +609,10 @@ def tenaga_kependidikan_list(request):
     if query:
         kependidikan_qs = kependidikan_qs.filter(
             Q(nama__icontains=query) |
-            Q(nidn__icontains=query) |
+            Q(nip__icontains=query) |
             Q(bidang_ilmu__icontains=query) |
+            Q(unit_kerja__icontains=query) |
+            Q(status_kepegawaian__icontains=query) |
             Q(status__icontains=query)
         )
 
@@ -932,16 +936,14 @@ def dosen_create(request):
         upload_errors = _validate_request_files(request, {'foto': validate_image_file})
         for err in upload_errors:
             messages.error(request, err)
-        form = TenagaPendidikForm(request.POST, request.FILES)
+        form = DosenForm(request.POST, request.FILES)
         if not upload_errors and form.is_valid():
-            pegawai = form.save(commit=False)
-            pegawai.jenis = 'DOSEN'
-            pegawai.save()
+            pegawai = form.save()
             catat_audit(request, 'Tambah Dosen', f"Menambahkan Dosen: {pegawai.nama}")
             messages.success(request, f"Data dosen {pegawai.nama} berhasil ditambahkan!")
             return redirect('admin_kelola_dosen')
     else:
-        form = TenagaPendidikForm(initial={'jenis': 'DOSEN'})
+        form = DosenForm()
     return render(request, 'core/admin/dosen_form.html', {'form': form, 'title': 'Tambah Dosen Baru'})
 
 
@@ -952,14 +954,14 @@ def dosen_update(request, pk):
         upload_errors = _validate_request_files(request, {'foto': validate_image_file})
         for err in upload_errors:
             messages.error(request, err)
-        form = TenagaPendidikForm(request.POST, request.FILES, instance=dosen)
+        form = DosenForm(request.POST, request.FILES, instance=dosen)
         if not upload_errors and form.is_valid():
             form.save()
             catat_audit(request, 'Edit Dosen', f"Memperbarui Dosen: {dosen.nama}")
             messages.success(request, f"Data dosen {dosen.nama} berhasil diperbarui!")
             return redirect('admin_kelola_dosen')
     else:
-        form = TenagaPendidikForm(instance=dosen)
+        form = DosenForm(instance=dosen)
     return render(request, 'core/admin/dosen_form.html', {'form': form, 'title': f'Edit Dosen: {dosen.nama}'})
 
 
@@ -983,16 +985,14 @@ def tendik_create(request):
         upload_errors = _validate_request_files(request, {'foto': validate_image_file})
         for err in upload_errors:
             messages.error(request, err)
-        form = TenagaPendidikForm(request.POST, request.FILES)
+        form = TendikForm(request.POST, request.FILES)
         if not upload_errors and form.is_valid():
-            pegawai = form.save(commit=False)
-            pegawai.jenis = 'TENDIK'
-            pegawai.save()
+            pegawai = form.save()
             catat_audit(request, 'Tambah Tendik', f"Menambahkan Tendik: {pegawai.nama}")
             messages.success(request, f"Data tendik {pegawai.nama} berhasil ditambahkan!")
             return redirect('admin_kelola_tendik')
     else:
-        form = TenagaPendidikForm(initial={'jenis': 'TENDIK'})
+        form = TendikForm()
     return render(request, 'core/kependidikan/form.html', {'form': form, 'title': 'Tambah Tendik Baru'})
 
 
@@ -1003,14 +1003,14 @@ def tendik_update(request, pk):
         upload_errors = _validate_request_files(request, {'foto': validate_image_file})
         for err in upload_errors:
             messages.error(request, err)
-        form = TenagaPendidikForm(request.POST, request.FILES, instance=tendik)
+        form = TendikForm(request.POST, request.FILES, instance=tendik)
         if not upload_errors and form.is_valid():
             form.save()
             catat_audit(request, 'Edit Tendik', f"Memperbarui Tendik: {tendik.nama}")
             messages.success(request, f"Data tendik {tendik.nama} berhasil diperbarui!")
             return redirect('admin_kelola_tendik')
     else:
-        form = TenagaPendidikForm(instance=tendik)
+        form = TendikForm(instance=tendik)
     return render(request, 'core/kependidikan/form.html', {'form': form, 'title': f'Edit Tendik: {tendik.nama}'})
 
 
