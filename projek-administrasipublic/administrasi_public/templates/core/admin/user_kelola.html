@@ -90,19 +90,19 @@
 
   <!-- KONTEN UTAMA -->
   <div class="flex-1 flex flex-col min-w-0">
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-sm sticky top-0 z-20">
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none transition flex items-center justify-center" aria-label="Buka Menu Admin">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-sm sticky top-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none transition flex items-center justify-center shrink-0" aria-label="Buka Menu Admin">
           <i class="bi bi-list text-2xl"></i>
         </button>
-        <a href="{% url 'admin_dashboard' %}" class="hidden sm:inline-flex text-xs text-brand-teal hover:underline items-center gap-1 font-medium">
+        <a href="{% url 'admin_dashboard' %}" class="hidden sm:inline-flex text-xs text-brand-teal hover:underline items-center gap-1 font-medium shrink-0">
           <i class="bi bi-arrow-left text-[10px]"></i> Dashboard
         </a>
-        <span class="hidden sm:inline text-slate-300">/</span>
-        <h1 class="text-sm sm:text-base font-bold text-slate-800">Manajemen Pengguna & Otoritas</h1>
+        <span class="hidden sm:inline text-slate-300 shrink-0">/</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">Manajemen Pengguna &amp; Otoritas</h1>
       </div>
       <!-- User Profile Kanan Atas -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="w-8 h-8 rounded-full bg-brand-gold text-slate-900 font-bold flex items-center justify-center text-xs">
           {{ request.user.username|make_list|first|upper }}
         </div>
@@ -113,31 +113,31 @@
       </div>
     </header>
 
-    <main class="flex-1 p-6 md:p-8">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 w-full">
+    <main class="flex-1 p-4 sm:p-6 md:p-8 min-w-0">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-4 sm:p-6 w-full">
         
         <!-- HEADER TABEL & TOMBOL TAMBAH USER -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 sm:mb-6">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">Daftar Akun Pengguna</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Akun Pengguna</h2>
             <p class="text-xs text-slate-400 mt-0.5">Kelola role, hak akses, dan kendali status aktif/nonaktif akun</p>
           </div>
-          <a href="{% url 'user_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-800 hover:bg-teal-900 text-white rounded-xl text-xs font-semibold transition shadow-sm self-start sm:self-auto">
+          <a href="{% url 'user_create' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-800 hover:bg-teal-900 text-white rounded-xl text-xs font-semibold transition shadow-sm w-full sm:w-auto">
             <i class="bi bi-person-plus-fill"></i> Tambah User Baru
           </a>
         </div>
 
         <!-- FILTER BY ROLE & STATUS -->
-        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 mb-5 flex flex-wrap items-center gap-4">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 mb-5 grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
           <div class="flex items-center gap-2">
             <i class="bi bi-funnel text-teal-700 text-sm"></i>
             <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Filter:</span>
           </div>
 
           <!-- Dropdown Filter Role -->
-          <div class="flex items-center gap-2">
-            <label for="filterRole" class="text-xs font-medium text-slate-600">Role:</label>
-            <select id="filterRole" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-teal-500 outline-none">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <label for="filterRole" class="text-[11px] sm:text-xs font-medium text-slate-600">Role:</label>
+            <select id="filterRole" class="w-full sm:w-auto text-xs border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-teal-500 outline-none">
               <option value="">Semua Role</option>
               {% for r in roles_list %}
                 <option value="{{ r }}">{{ r }}</option>
@@ -150,9 +150,9 @@
           </div>
 
           <!-- Dropdown Filter Status -->
-          <div class="flex items-center gap-2">
-            <label for="filterStatus" class="text-xs font-medium text-slate-600">Status:</label>
-            <select id="filterStatus" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-teal-500 outline-none">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <label for="filterStatus" class="text-[11px] sm:text-xs font-medium text-slate-600">Status:</label>
+            <select id="filterStatus" class="w-full sm:w-auto text-xs border border-slate-300 rounded-lg px-3 py-2 sm:py-1.5 bg-white text-slate-700 focus:ring-2 focus:ring-teal-500 outline-none">
               <option value="">Semua Status</option>
               <option value="Aktif">Aktif</option>
               <option value="Nonaktif">Nonaktif</option>
@@ -160,13 +160,86 @@
           </div>
 
           <!-- Tombol Reset Filter -->
-          <button type="button" id="resetFilter" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 underline ml-auto transition">
+          <button type="button" id="resetFilter" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 underline text-left sm:ml-auto transition cursor-pointer">
             Reset Filter
           </button>
         </div>
 
-        <!-- TABEL USER DATATABLES -->
-        <div class="w-full overflow-x-auto">
+        <!-- TAMPILAN MOBILE (< 768px): Kartu Akun Responsif -->
+        <div class="block md:hidden space-y-3">
+          <div class="relative">
+            <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="mobileUserSearch" placeholder="Cari username, nama, atau email..."
+                   class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white pl-9 pr-4 py-2.5 text-xs text-slate-700 focus:border-[#0b7285] focus:ring-2 focus:ring-[#0b7285]/20 outline-none transition">
+          </div>
+
+          <div id="mobileUserList" class="space-y-3">
+            {% for u in daftar_user %}
+              <div class="mobile-user-card bg-slate-50/70 rounded-xl border border-slate-200/90 p-3.5 space-y-2.5"
+                   data-search="{{ u.username|lower }} {% if u.get_full_name %}{{ u.get_full_name|lower }}{% elif u.nama %}{{ u.nama|lower }}{% endif %} {{ u.email|default:''|lower }}"
+                   data-role="{{ u.role|default:'Administrator' }}"
+                   data-status="{% if u.is_active %}Aktif{% else %}Nonaktif{% endif %}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase whitespace-nowrap">
+                        {{ u.role|default:"Administrator" }}
+                      </span>
+                      {% if u.is_active %}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                          Aktif
+                        </span>
+                      {% else %}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                          Nonaktif
+                        </span>
+                      {% endif %}
+                    </div>
+                    <h3 class="text-xs font-bold text-slate-800 break-words">{{ u.username }}</h3>
+                    <p class="text-[11px] text-slate-600 mt-0.5">
+                      {% if u.get_full_name %}{{ u.get_full_name }}{% elif u.nama %}{{ u.nama }}{% else %}-{% endif %}
+                    </p>
+                    <p class="text-[10px] text-slate-400 break-all mt-0.5">{{ u.email|default:"-" }}</p>
+                    <p class="text-[10px] text-slate-400 mt-1">
+                      Login: {% if u.last_login %}{{ u.last_login|date:"d M Y, H:i" }}{% else %}Belum pernah login{% endif %}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-200/70 flex items-center gap-2">
+                  <a href="{% url 'user_update' u.pk %}"
+                     class="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                    <i class="bi bi-pencil-square"></i> Edit
+                  </a>
+                  {% if u != request.user %}
+                    <a href="{% url 'user_toggle_status' u.pk %}"
+                       class="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition border {% if u.is_active %}bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700{% else %}bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}">
+                      <i class="bi {% if u.is_active %}bi-person-check{% else %}bi-person-x{% endif %}"></i>
+                      <span>{% if u.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}</span>
+                    </a>
+                    <button type="button"
+                            onclick="konfirmasiHapusUser('{% url 'user_delete' u.pk %}', '{{ u.username|escapejs }}')"
+                            class="py-1.5 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  {% else %}
+                    <span class="flex-1 text-center text-[10px] text-slate-400 italic py-1.5 bg-white rounded-lg border border-slate-200">Akun Anda</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <div class="text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                Belum ada user terdaftar.
+              </div>
+            {% endfor %}
+          </div>
+          <div id="mobileUserEmptySearch" class="hidden text-center py-8 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Akun pengguna yang dicari tidak ditemukan.
+          </div>
+        </div>
+
+        <!-- TABEL USER DATATABLES (>= 768px) -->
+        <div class="hidden md:block w-full overflow-x-auto">
           <table id="tabelUser" class="display w-full text-xs text-slate-600">
             <thead>
               <tr>
@@ -310,23 +383,56 @@
         ]
       });
 
+      // Filter Mobile User Cards + Desktop DataTable
+      function filterMobileUsers() {
+        var keyword = ($('#mobileUserSearch').val() || '').toLowerCase().trim();
+        var roleVal = ($('#filterRole').val() || '').toLowerCase().trim();
+        var statusVal = ($('#filterStatus').val() || '').toLowerCase().trim();
+        var visibleCount = 0;
+
+        $('#mobileUserList .mobile-user-card').each(function() {
+          var haystack = ($(this).attr('data-search') || '').toLowerCase();
+          var cardRole = ($(this).attr('data-role') || '').toLowerCase();
+          var cardStatus = ($(this).attr('data-status') || '').toLowerCase();
+
+          var matchSearch = !keyword || haystack.indexOf(keyword) !== -1;
+          var matchRole = !roleVal || cardRole.indexOf(roleVal) !== -1;
+          var matchStatus = !statusVal || cardStatus === statusVal;
+
+          if (matchSearch && matchRole && matchStatus) {
+            $(this).show();
+            visibleCount++;
+          } else {
+            $(this).hide();
+          }
+        });
+
+        $('#mobileUserEmptySearch').toggleClass('hidden', !(visibleCount === 0 && (keyword || roleVal || statusVal)));
+      }
+
+      $('#mobileUserSearch').on('input', filterMobileUsers);
+
       // Filter by Role
       $('#filterRole').on('change', function() {
         var val = $(this).val();
         table.column(4).search(val ? val : '', true, false).draw();
+        filterMobileUsers();
       });
 
       // Filter by Status
       $('#filterStatus').on('change', function() {
         var val = $(this).val();
         table.column(5).search(val ? '^' + val + '$' : '', true, false).draw();
+        filterMobileUsers();
       });
 
       // Reset Filter
       $('#resetFilter').on('click', function() {
         $('#filterRole').val('');
         $('#filterStatus').val('');
+        $('#mobileUserSearch').val('');
         table.column(4).search('').column(5).search('').draw();
+        filterMobileUsers();
       });
     });
 

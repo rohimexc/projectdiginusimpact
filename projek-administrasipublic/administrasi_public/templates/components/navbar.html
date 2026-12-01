@@ -8,15 +8,15 @@
 <nav class="fixed top-0 left-0 w-full h-[70px] bg-[#0b7285] flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 shadow-md">
   
   <!-- Logo & Identitas Website -->
-  <a href="{% url 'home' %}" class="flex items-center gap-3 text-white group">
+  <a href="{% url 'home' %}" class="flex items-center gap-2.5 sm:gap-3 text-white group min-w-0 pr-2">
     {% if site_settings.header_logo %}
-      <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="h-10 w-auto object-contain group-hover:scale-105 transition-transform">
+      <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="h-9 sm:h-10 w-auto object-contain group-hover:scale-105 transition-transform shrink-0">
     {% else %}
-      <i class="fas fa-graduation-cap text-3xl text-[#ffd43b] group-hover:scale-105 transition-transform"></i>
+      <i class="fas fa-graduation-cap text-2xl sm:text-3xl text-[#ffd43b] group-hover:scale-105 transition-transform shrink-0"></i>
     {% endif %}
-    <div>
-      <h2 class="text-base font-bold leading-tight">{{ site_settings.header_title|default:"Administrasi Publik" }}</h2>
-      <p class="text-[11px] opacity-85">{{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
+    <div class="min-w-0">
+      <h2 class="text-sm sm:text-base font-bold leading-tight truncate">{{ site_settings.header_title|default:"Administrasi Publik" }}</h2>
+      <p class="text-[10px] sm:text-[11px] opacity-85 truncate">{{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
     </div>
   </a>
 

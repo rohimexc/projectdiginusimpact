@@ -513,17 +513,17 @@
     </div>
 
     <!-- ================= FLOATING STICKY ACTION BAR ================= -->
-    <div class="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="text-xs text-slate-500 flex items-center gap-2">
-        <i class="bi bi-check2-circle text-emerald-600 text-base"></i>
+    <div class="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 shadow-xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-2">
+        <i class="bi bi-check2-circle text-emerald-600 text-base shrink-0"></i>
         <span>Perubahan akan otomatis diterapkan ke seluruh halaman website.</span>
       </div>
 
-      <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
-        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-end">
+        <a href="{% url 'admin_dashboard' %}" class="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
           Kembali
         </a>
-        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-bold shadow-md transition flex items-center gap-2 cursor-pointer active:scale-95">
+        <button type="submit" class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-bold shadow-md transition flex items-center gap-2 cursor-pointer active:scale-95">
           <i class="bi bi-save"></i>
           <span>Simpan Semua Pengaturan</span>
         </button>

@@ -4,11 +4,11 @@
 {% block title %}{{ title }} - Admin Portal{% endblock %}
 
 {% block page_header %}
-  <div class="flex items-center gap-2.5">
-    <a href="{% url 'cms_admin_menu_list' %}" class="text-xs font-semibold text-[#0b7285] hover:underline flex items-center gap-1">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <a href="{% url 'cms_admin_menu_list' %}" class="hidden sm:inline-flex text-xs font-semibold text-[#0b7285] hover:underline items-center gap-1 shrink-0">
       <i class="bi bi-arrow-left"></i> Menu Navigasi
     </a>
-    <span class="text-slate-300">/</span>
+    <span class="hidden sm:inline text-slate-300 shrink-0">/</span>
     <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">{{ title }}</h1>
   </div>
 {% endblock %}
@@ -16,14 +16,14 @@
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-5">
 
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden p-4 sm:p-6 md:p-7">
     <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
+      <div class="min-w-0">
         <h2 class="text-base sm:text-lg font-bold text-slate-800">{{ title }}</h2>
         <p class="text-xs text-slate-500 mt-0.5">Konfigurasikan label menu, hierarki parent/submenu, dan tujuan tautan pada navbar.</p>
       </div>
       <a href="{% url 'cms_admin_page_create' %}" target="_blank"
-         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#084c5a] border border-teal-200 text-xs font-semibold transition">
+         class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#084c5a] border border-teal-200 text-xs font-semibold transition w-full sm:w-auto shrink-0">
         <i class="bi bi-file-earmark-plus"></i> Buat Halaman Baru
       </a>
     </div>
@@ -130,13 +130,13 @@
       </div>
 
       <!-- Tombol Simpan -->
-      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
+      <div class="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
         <a href="{% url 'cms_admin_menu_list' %}"
-           class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+           class="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
           Batal
         </a>
         <button type="submit"
-                class="px-6 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
+                class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
           <i class="bi bi-check2-circle text-sm"></i>
           <span>{% if is_edit %}Simpan Perubahan{% else %}Simpan Menu{% endif %}</span>
         </button>

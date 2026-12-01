@@ -105,14 +105,14 @@
 
   <!-- KONTEN UTAMA -->
   <div class="flex-1 flex flex-col min-w-0">
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-sm sticky top-0 z-20">
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none transition flex items-center justify-center" aria-label="Buka Menu Admin">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-sm sticky top-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none transition flex items-center justify-center shrink-0" aria-label="Buka Menu Admin">
           <i class="bi bi-list text-2xl"></i>
         </button>
-        <h1 class="text-sm sm:text-base font-bold text-slate-800">Ringkasan Sistem & Aktivitas</h1>
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">Ringkasan Sistem &amp; Aktivitas</h1>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="w-8 h-8 rounded-full bg-amber-400 text-slate-900 font-bold flex items-center justify-center text-xs">
           {{ request.user.username|make_list|first|upper }}
         </div>
@@ -123,7 +123,7 @@
       </div>
     </header>
 
-    <main class="flex-1 p-6 md:p-8 space-y-8">
+    <main class="flex-1 p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 min-w-0">
       
       <!-- 6 KARTU STATISTIK RINGKASAN PORTAL -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -325,15 +325,45 @@
       </div>
 
       <!-- KARTU TABEL AUDIT LOG DENGAN DATATABLES -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 w-full">
-        <div class="mb-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-4 sm:p-6 w-full">
+        <div class="mb-4 sm:mb-5">
           <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
             <i class="bi bi-clock-history text-teal-700"></i> Log Aktivitas
           </h2>
           <p class="text-xs text-slate-400 mt-0.5">Catatan tindakan perubahan data dan riwayat autentikasi sistem</p>
         </div>
 
-        <div class="w-full overflow-x-auto">
+        <!-- TAMPILAN MOBILE (< 768px): Ringkas Bebas Potong -->
+        <div class="block md:hidden space-y-2.5">
+          {% for log in logs|slice:":15" %}
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200/80 p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-800 truncate">{{ log.user.username|default:"Sistem" }}</span>
+                {% if "Login" in log.action %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">{{ log.action }}</span>
+                {% elif "Logout" in log.action %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">{{ log.action }}</span>
+                {% elif "Hapus" in log.action %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">{{ log.action }}</span>
+                {% elif "Edit" in log.action or "Ubah" in log.action %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">{{ log.action }}</span>
+                {% else %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200 whitespace-nowrap">{{ log.action }}</span>
+                {% endif %}
+              </div>
+              <p class="text-[11px] text-slate-600 leading-snug break-words">{{ log.description }}</p>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                <span>{{ log.timestamp|date:"d M Y, H:i" }}</span>
+                <span class="font-mono">{{ log.ip_address|default:"127.0.0.1" }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-center py-6 text-xs text-slate-400">Belum ada riwayat aktivitas yang tercatat.</div>
+          {% endfor %}
+        </div>
+
+        <!-- TAMPILAN DESKTOP / TABLET (>= 768px) -->
+        <div class="hidden md:block w-full overflow-x-auto">
           <table id="tabelAudit" class="display w-full text-xs text-slate-600">
             <thead>
               <tr>
