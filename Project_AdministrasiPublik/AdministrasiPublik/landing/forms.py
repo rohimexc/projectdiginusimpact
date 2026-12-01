@@ -3,9 +3,12 @@ from django import forms
 from .models import (
     Sambutan, Galeri, Berita, Dosen, TenagaPendidik, TentangPage,
     VisiMisiTujuan, MisiItem, TujuanItem,
-    AkademikPage, DokumenAkademik, Hero, EventTerdekat
+    AkademikPage, DokumenAkademik, Hero, EventTerdekat,
+    PANGKAT_GOLONGAN_PNS_CHOICES, GOLONGAN_PPPK_CHOICES,
+    STATUS_KEPEGAWAIAN_CHOICES, JABATAN_DOSEN_CHOICES, JENIS_KELAMIN_CHOICES,
 )
 from django.core.exceptions import ValidationError
+from django.utils.text import slugify
 import re
 from django_ckeditor_5.widgets import CKEditor5Widget
 from django.contrib.auth.models import User, Group
@@ -170,6 +173,14 @@ class SambutanForm(forms.ModelForm):
 
 # Form Berita (Lengkap dengan CKEditor 5 dan Peringatan Slug Bahasa Indonesia)
 class BeritaForm(forms.ModelForm):
+    slug = forms.SlugField(
+        required=False,
+        label="Slug URL (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50',
+            'placeholder': 'Kosongkan agar dibuat otomatis dari judul berita'
+        })
+    )
     konten = forms.CharField(widget=CKEditor5Widget(config_name='extends'))
 
     class Meta:
@@ -180,51 +191,301 @@ class BeritaForm(forms.ModelForm):
                 'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none',
                 'placeholder': 'Masukkan judul berita...'
             }),
-            'slug': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50',
-                'placeholder': 'otomatis-dari-judul-atau-isi-manual'
-            }),
             'gambar': forms.ClearableFileInput(attrs={
                 'class': 'w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'
             }),
         }
 
-    # Validasi custom agar pesan error slug menjadi Bahasa Indonesia
+    # Validasi custom agar pesan error slug menjadi Bahasa Indonesia dan boleh kosong (auto-slug)
     def clean_slug(self):
-        slug = self.cleaned_data.get('slug')
-        if not re.match(r'^[-a-zA-Z0-9_]+$', slug):
-            raise ValidationError("Slug hanya boleh berisi huruf, angka, garis bawah (_), atau tanda hubung (-), serta TIDAK BOLEH menggunakan spasi atau huruf besar.")
+        slug = (self.cleaned_data.get('slug') or '').strip()
+        if not slug:
+            return ''
+        if not re.match(r'^[-a-z0-9_]+$', slug):
+            raise ValidationError("Slug hanya boleh berisi huruf kecil, angka, garis bawah (_), atau tanda hubung (-), serta TIDAK BOLEH menggunakan spasi atau huruf besar.")
         return slug
 
+    def clean(self):
+        cleaned_data = super().clean()
+        slug = (cleaned_data.get('slug') or '').strip()
+        judul = (cleaned_data.get('judul') or '').strip()
+        if not slug and judul:
+            base_slug = slugify(judul) or 'berita'
+            slug_candidate = base_slug
+            counter = 2
+            qs = Berita.objects.all()
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            while qs.filter(slug=slug_candidate).exists():
+                slug_candidate = f"{base_slug}-{counter}"
+                counter += 1
+            cleaned_data['slug'] = slug_candidate
+        return cleaned_data
 
-class TenagaPendidikForm(forms.ModelForm):
+
+FORM_INPUT_CLASS = 'w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition'
+FORM_SELECT_CLASS = 'w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs bg-slate-50/50 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition'
+FORM_FILE_CLASS = 'w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'
+
+
+def validate_exact_digits(value, expected_len, label):
+    """Validasi nomor identitas (harus berupa angka tepat N digit dan mempertahankan nol di awal)."""
+    val = (value or '').strip()
+    if not val:
+        return ''
+    if not val.isdigit() or len(val) != expected_len:
+        raise ValidationError(f"{label} harus terdiri dari tepat {expected_len} digit angka.")
+    return val
+
+
+def validate_whatsapp_number(value):
+    """Validasi nomor WhatsApp sebagai string agar angka nol di awal tetap tersimpan."""
+    val = (value or '').strip()
+    if not val:
+        return ''
+    normalized = val.replace(' ', '').replace('-', '')
+    if not re.match(r'^\+?\d{8,20}$', normalized):
+        raise ValidationError("Nomor WhatsApp harus berupa 8–20 digit angka (contoh: 081234567890).")
+    return normalized
+
+
+class KepegawaianValidationMixin:
+    """Shared validation logic untuk status kepegawaian PNS / PPPK / Non-ASN (Dosen & Tendik)."""
+
+    nip_field = 'nip'
+    pangkat_field = 'pangkat_golongan'
+
+    def clean_kepegawaian(self, cleaned_data):
+        status = (cleaned_data.get('status') or '').strip()
+        pangkat_val = (cleaned_data.get(self.pangkat_field) or '').strip()
+
+        if status == 'Non-ASN':
+            cleaned_data[self.nip_field] = ''
+            cleaned_data[self.pangkat_field] = ''
+            return cleaned_data
+
+        nip_val = cleaned_data.get(self.nip_field, '')
+        if nip_val:
+            try:
+                cleaned_data[self.nip_field] = validate_exact_digits(nip_val, 18, 'NIP')
+            except ValidationError as exc:
+                self.add_error(self.nip_field, exc)
+
+        if pangkat_val:
+            if status == 'PNS':
+                valid_pns = {code for code, _ in PANGKAT_GOLONGAN_PNS_CHOICES if code}
+                if pangkat_val not in valid_pns:
+                    self.add_error(self.pangkat_field, "Pilih Pangkat / Golongan PNS yang valid.")
+            elif status == 'PPPK':
+                valid_pppk = {code for code, _ in GOLONGAN_PPPK_CHOICES if code}
+                if pangkat_val not in valid_pppk:
+                    self.add_error(self.pangkat_field, "Pilih Golongan PPPK I–XVII yang valid.")
+        return cleaned_data
+
+
+class TenagaPendidikForm(KepegawaianValidationMixin, forms.ModelForm):
+    nip_field = 'nip'
+    pangkat_field = 'pangkat'
+
+    nama = forms.CharField(
+        required=True,
+        max_length=255,
+        label="Nama Lengkap",
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'Contoh: Budi Santoso, S.Sos.'}),
+    )
+    jk = forms.ChoiceField(
+        required=True,
+        choices=JENIS_KELAMIN_CHOICES,
+        label="Jenis Kelamin",
+        widget=forms.Select(attrs={'class': FORM_SELECT_CLASS}),
+    )
+    jabatan = forms.CharField(
+        required=True,
+        max_length=150,
+        label="Jabatan / Posisi",
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'Contoh: Pengadministrasi Akademik / Staf TU'}),
+    )
+    unit_kerja = forms.CharField(
+        required=True,
+        max_length=150,
+        label="Unit Kerja",
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'Contoh: Sekretariat Prodi Administrasi Publik'}),
+    )
+    status = forms.ChoiceField(
+        required=True,
+        choices=STATUS_KEPEGAWAIAN_CHOICES,
+        label="Status Kepegawaian",
+        widget=forms.Select(attrs={'class': FORM_SELECT_CLASS, 'id': 'id_tendik_status'}),
+    )
+    nip = forms.CharField(
+        required=False,
+        max_length=18,
+        label="NIP (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'id': 'id_tendik_nip',
+            'maxlength': '18',
+            'inputmode': 'numeric',
+            'placeholder': '18 digit angka (opsional)',
+        }),
+    )
+    telepon = forms.CharField(
+        required=False,
+        max_length=20,
+        label="Nomor WhatsApp (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'maxlength': '20',
+            'inputmode': 'tel',
+            'placeholder': 'Contoh: 081234567890',
+        }),
+    )
+
     class Meta:
         model = TenagaPendidik
-        fields = ['nama', 'jk', 'kategori', 'status', 'pangkat', 'email', 'nip', 'nidn', 'telepon', 'foto']
+        fields = ['nama', 'jk', 'jabatan', 'unit_kerja', 'status', 'nip', 'pangkat', 'email', 'telepon', 'foto']
+        widgets = {
+            'pangkat': forms.Select(attrs={'class': FORM_SELECT_CLASS, 'id': 'id_tendik_pangkat'}),
+            'email': forms.EmailInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'email@untad.ac.id (opsional)'}),
+            'foto': forms.FileInput(attrs={'class': FORM_FILE_CLASS, 'accept': '.jpg,.jpeg,.png'}),
+        }
+
+    def clean_telepon(self):
+        return validate_whatsapp_number(self.cleaned_data.get('telepon'))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cleaned_data = self.clean_kepegawaian(cleaned_data)
+        return cleaned_data
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.kategori = obj.jabatan
+        if commit:
+            obj.save()
+        return obj
 
 
-class DosenForm(forms.ModelForm):
+class DosenForm(KepegawaianValidationMixin, forms.ModelForm):
+    nip_field = 'nip'
+    pangkat_field = 'pangkat_golongan'
+
+    nama = forms.CharField(
+        required=True,
+        max_length=200,
+        label="Nama Lengkap dan Gelar",
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'Contoh: Dr. Andi Wijaya, S.Sos., M.AP.'}),
+    )
+    jenis_kelamin = forms.ChoiceField(
+        required=True,
+        choices=JENIS_KELAMIN_CHOICES,
+        label="Jenis Kelamin",
+        widget=forms.Select(attrs={'class': FORM_SELECT_CLASS}),
+    )
+    bidang_ilmu = forms.CharField(
+        required=True,
+        max_length=150,
+        label="Bidang Keilmuan",
+        widget=forms.TextInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'Contoh: Kebijakan Publik / Manajemen Pemerintahan'}),
+    )
+    status = forms.ChoiceField(
+        required=True,
+        choices=STATUS_KEPEGAWAIAN_CHOICES,
+        label="Status Kepegawaian",
+        widget=forms.Select(attrs={'class': FORM_SELECT_CLASS, 'id': 'id_dosen_status'}),
+    )
+    nip = forms.CharField(
+        required=False,
+        max_length=18,
+        label="NIP (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'id': 'id_dosen_nip',
+            'maxlength': '18',
+            'inputmode': 'numeric',
+            'placeholder': '18 digit angka (opsional)',
+        }),
+    )
+    nuptk = forms.CharField(
+        required=False,
+        max_length=16,
+        label="NUPTK (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'maxlength': '16',
+            'inputmode': 'numeric',
+            'placeholder': '16 digit angka (opsional)',
+        }),
+    )
+    nidn = forms.CharField(
+        required=False,
+        max_length=10,
+        label="NIDN (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'maxlength': '10',
+            'inputmode': 'numeric',
+            'placeholder': '10 digit angka (opsional)',
+        }),
+    )
+    nidk = forms.CharField(
+        required=False,
+        max_length=10,
+        label="NIDK (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'maxlength': '10',
+            'inputmode': 'numeric',
+            'placeholder': '10 digit angka (opsional)',
+        }),
+    )
+    jabatan = forms.ChoiceField(
+        required=False,
+        choices=JABATAN_DOSEN_CHOICES,
+        label="Jabatan Fungsional",
+        widget=forms.Select(attrs={'class': FORM_SELECT_CLASS}),
+    )
+    no_hp = forms.CharField(
+        required=False,
+        max_length=20,
+        label="Nomor WhatsApp (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': FORM_INPUT_CLASS,
+            'maxlength': '20',
+            'inputmode': 'tel',
+            'placeholder': 'Contoh: 081234567890',
+        }),
+    )
+
     class Meta:
         model = Dosen
         fields = [
-            'nama', 'nip', 'nidn', 'nuptk', 'jenis_kelamin', 
-            'bidang_ilmu', 'jabatan', 'pangkat_golongan', 
-            'email', 'no_hp', 'status', 'foto'
+            'nama', 'jenis_kelamin', 'bidang_ilmu',
+            'status', 'nip', 'pangkat_golongan', 'nuptk', 'nidn', 'nidk', 'jabatan',
+            'email', 'no_hp', 'foto',
         ]
         widgets = {
-            'nama': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'nip': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'nidn': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'nuptk': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'jenis_kelamin': forms.Select(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 focus:ring-2 focus:ring-teal-500'}),
-            'bidang_ilmu': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'jabatan': forms.Select(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 focus:ring-2 focus:ring-teal-500'}),
-            'pangkat_golongan': forms.Select(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 focus:ring-2 focus:ring-teal-500'}),
-            'status': forms.Select(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 focus:ring-2 focus:ring-teal-500'}),
-            'email': forms.EmailInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'no_hp': forms.TextInput(attrs={'class': 'w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500'}),
-            'foto': forms.FileInput(attrs={'class': 'w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'}),
+            'pangkat_golongan': forms.Select(attrs={'class': FORM_SELECT_CLASS, 'id': 'id_dosen_pangkat'}),
+            'email': forms.EmailInput(attrs={'class': FORM_INPUT_CLASS, 'placeholder': 'email@untad.ac.id (opsional)'}),
+            'foto': forms.FileInput(attrs={'class': FORM_FILE_CLASS, 'accept': '.jpg,.jpeg,.png'}),
         }
+
+    def clean_nuptk(self):
+        return validate_exact_digits(self.cleaned_data.get('nuptk'), 16, 'NUPTK')
+
+    def clean_nidn(self):
+        return validate_exact_digits(self.cleaned_data.get('nidn'), 10, 'NIDN')
+
+    def clean_nidk(self):
+        return validate_exact_digits(self.cleaned_data.get('nidk'), 10, 'NIDK')
+
+    def clean_no_hp(self):
+        return validate_whatsapp_number(self.cleaned_data.get('no_hp'))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cleaned_data = self.clean_kepegawaian(cleaned_data)
+        return cleaned_data
 
 
 class LoginForm(AuthenticationForm):

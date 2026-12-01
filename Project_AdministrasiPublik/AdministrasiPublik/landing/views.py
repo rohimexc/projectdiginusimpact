@@ -410,7 +410,13 @@ def tenaga_pendidik_beranda_view(request):
 
     if query:
         pendidik_list = pendidik_list.filter(
-            Q(nama__icontains=query) | Q(nip__icontains=query) | Q(kategori__icontains=query) | Q(pangkat__icontains=query)
+            Q(nama__icontains=query)
+            | Q(nip__icontains=query)
+            | Q(jabatan__icontains=query)
+            | Q(unit_kerja__icontains=query)
+            | Q(kategori__icontains=query)
+            | Q(pangkat__icontains=query)
+            | Q(status__icontains=query)
         )
         filter_aktif = True
 
@@ -428,40 +434,39 @@ def dosen_beranda_view(request):
     jabatan = request.GET.get('jabatan', '').strip()
     filter_aktif = False
 
-    # Hitung data statistik jabatan untuk filter chips
+    # Hitung data statistik jabatan fungsional untuk filter chips
     total_dosen = Dosen.objects.count()
-    dosen_tetap_count = Dosen.objects.filter(jabatan__icontains='Dosen Tetap').count()
-    dosen_pengajar_count = Dosen.objects.filter(jabatan__icontains='Dosen Pengajar').count()
-    kaprodi_count = Dosen.objects.filter(Q(jabatan__icontains='Ketua') | Q(jabatan__icontains='Kaprodi')).count()
-    sekprodi_count = Dosen.objects.filter(Q(jabatan__icontains='Sekretaris') | Q(jabatan__icontains='Sekprodi')).count()
-    kalab_count = Dosen.objects.filter(jabatan__icontains='Laboratorium').count()
-    dosen_lb_count = Dosen.objects.filter(jabatan__icontains='Luar Biasa').count()
-    profesor_count = Dosen.objects.filter(Q(jabatan__icontains='Profesor') | Q(jabatan__icontains='Guru Besar')).count()
+    asisten_ahli_count = Dosen.objects.filter(jabatan__icontains='Asisten Ahli').count()
+    lektor_count = Dosen.objects.filter(jabatan__icontains='Lektor').exclude(jabatan__icontains='Kepala').count()
+    lektor_kepala_count = Dosen.objects.filter(jabatan__icontains='Lektor Kepala').count()
+    profesor_count = Dosen.objects.filter(jabatan__icontains='Profesor').count()
+    tenaga_pengajar_count = Dosen.objects.filter(jabatan__icontains='Tenaga Pengajar').count()
 
     # Filter Pencarian Teks
     if query:
         dosen_list = dosen_list.filter(
-            Q(nama__icontains=query) | Q(nip__icontains=query) | Q(nidn__icontains=query) | Q(bidang_ilmu__icontains=query)
+            Q(nama__icontains=query)
+            | Q(nip__icontains=query)
+            | Q(nidn__icontains=query)
+            | Q(nidk__icontains=query)
+            | Q(nuptk__icontains=query)
+            | Q(bidang_ilmu__icontains=query)
         )
         filter_aktif = True
 
-    # Filter Jabatan / Peran Dosen
+    # Filter Jabatan Fungsional
     if jabatan:
         filter_aktif = True
-        if jabatan == 'Dosen Tetap':
-            dosen_list = dosen_list.filter(jabatan__icontains='Dosen Tetap')
-        elif jabatan == 'Dosen Pengajar':
-            dosen_list = dosen_list.filter(jabatan__icontains='Dosen Pengajar')
-        elif jabatan == 'Ketua Program Studi':
-            dosen_list = dosen_list.filter(Q(jabatan__icontains='Ketua') | Q(jabatan__icontains='Kaprodi'))
-        elif jabatan == 'Sekretaris Program Studi':
-            dosen_list = dosen_list.filter(Q(jabatan__icontains='Sekretaris') | Q(jabatan__icontains='Sekprodi'))
-        elif jabatan == 'Kepala Laboratorium':
-            dosen_list = dosen_list.filter(jabatan__icontains='Laboratorium')
-        elif jabatan == 'Dosen Luar Biasa':
-            dosen_list = dosen_list.filter(jabatan__icontains='Luar Biasa')
+        if jabatan == 'Asisten Ahli':
+            dosen_list = dosen_list.filter(jabatan__icontains='Asisten Ahli')
+        elif jabatan == 'Lektor Kepala':
+            dosen_list = dosen_list.filter(jabatan__icontains='Lektor Kepala')
+        elif jabatan == 'Lektor':
+            dosen_list = dosen_list.filter(jabatan__icontains='Lektor').exclude(jabatan__icontains='Kepala')
         elif jabatan == 'Profesor':
-            dosen_list = dosen_list.filter(Q(jabatan__icontains='Profesor') | Q(jabatan__icontains='Guru Besar'))
+            dosen_list = dosen_list.filter(jabatan__icontains='Profesor')
+        elif jabatan == 'Tenaga Pengajar':
+            dosen_list = dosen_list.filter(jabatan__icontains='Tenaga Pengajar')
         else:
             dosen_list = dosen_list.filter(jabatan__icontains=jabatan)
 
@@ -471,13 +476,11 @@ def dosen_beranda_view(request):
         'jabatan': jabatan,
         'filter_aktif': filter_aktif,
         'total_dosen': total_dosen,
-        'dosen_tetap_count': dosen_tetap_count,
-        'dosen_pengajar_count': dosen_pengajar_count,
-        'kaprodi_count': kaprodi_count,
-        'sekprodi_count': sekprodi_count,
-        'kalab_count': kalab_count,
-        'dosen_lb_count': dosen_lb_count,
+        'asisten_ahli_count': asisten_ahli_count,
+        'lektor_count': lektor_count,
+        'lektor_kepala_count': lektor_kepala_count,
         'profesor_count': profesor_count,
+        'tenaga_pengajar_count': tenaga_pengajar_count,
     })
 
 def galeri_kegiatan_view(request):
@@ -663,31 +666,16 @@ def logout_view(request):
 
 @login_required(login_url='landing:login')
 def dashboard_admin_khusus(request):
-    # Total Dosen: Hanya jika kategori atau status persis mengandung kata 'DOSEN'
-    total_dosen = TenagaPendidik.objects.filter(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN')
-    ).count()
-    
-    # Total Tendik: Semua data yang TIDAK mengandung kata 'DOSEN' di status maupun kategorinya
-    total_tendik = TenagaPendidik.objects.exclude(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN')
-    ).count()
-    
+    total_dosen = Dosen.objects.count()
+    total_tendik = TenagaPendidik.objects.count()
+
     total_berita = Berita.objects.count()
-    
-    jml_dosen_l = TenagaPendidik.objects.filter(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN'), jk='L'
-    ).count()
-    jml_dosen_p = TenagaPendidik.objects.filter(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN'), jk='P'
-    ).count()
-    
-    jml_tendik_l = TenagaPendidik.objects.filter(jk='L').exclude(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN')
-    ).count()
-    jml_tendik_p = TenagaPendidik.objects.filter(jk='P').exclude(
-        Q(status__icontains='DOSEN') | Q(kategori__icontains='DOSEN')
-    ).count()
+
+    jml_dosen_l = Dosen.objects.filter(jenis_kelamin='L').count()
+    jml_dosen_p = Dosen.objects.filter(jenis_kelamin='P').count()
+
+    jml_tendik_l = TenagaPendidik.objects.filter(jk='L').count()
+    jml_tendik_p = TenagaPendidik.objects.filter(jk='P').count()
     
     jml_berita_aktif = Berita.objects.filter(status='A').count() if hasattr(Berita, 'status') else total_berita
     jml_berita_draft = Berita.objects.filter(status='D').count() if hasattr(Berita, 'status') else 0

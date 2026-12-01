@@ -57,30 +57,30 @@ urlpatterns = [
     path('admin-portal/hero/<int:pk>/hapus/', views.hero_delete, name='hero_delete'),
 
 # --- URL PASSWORD RESET ---
-path('admin-portal/password-reset/', 
+    path('admin-portal/password-reset/', 
          auth_views.PasswordResetView.as_view(
-             template_name='landing/user/password_reset_form.html',
-             email_template_name='landing/user/password_reset_email.html', # <--- INI KUNCINYA
+             template_name='landing/User/password_reset_form.html',
+             email_template_name='landing/User/password_reset_email.html',
              success_url='/admin-portal/password-reset/done/'
          ), 
          name='password_reset'),
     
     path('admin-portal/password-reset/done/', 
          auth_views.PasswordResetDoneView.as_view(
-             template_name='landing/user/password_reset_done.html'
+             template_name='landing/User/password_reset_done.html'
          ), 
          name='password_reset_done'),
     
     path('admin-portal/reset/<uidb64>/<token>/', 
          auth_views.PasswordResetConfirmView.as_view(
-             template_name='landing/user/password_reset_confirm.html',
+             template_name='landing/User/password_reset_confirm.html',
              success_url='/admin-portal/reset/done/'
          ), 
          name='password_reset_confirm'),
     
     path('admin-portal/reset/done/', 
          auth_views.PasswordResetCompleteView.as_view(
-             template_name='landing/user/password_reset_complete.html'
+             template_name='landing/User/password_reset_complete.html'
          ), 
          name='password_reset_complete'),
     # URL untuk Manajemen Menu Tentang (Profil, Visi, Misi, dll)

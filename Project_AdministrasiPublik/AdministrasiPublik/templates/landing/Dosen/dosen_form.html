@@ -6,94 +6,140 @@
 
 {% block content %}
 <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">
-    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+    <div class="p-5 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
         <div>
-            <h2 class="text-base font-bold text-slate-800">{{ action }} Data Dosen Pengajar</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Silakan isi formulir data dosen di bawah ini secara lengkap.</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800">{{ action }} Data Dosen Pengajar</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Silakan isi formulir data dosen di bawah ini sesuai ketentuan kepegawaian.</p>
         </div>
     </div>
 
-    <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+    <form method="POST" enctype="multipart/form-data" class="p-5 sm:p-6 space-y-6 text-xs">
         {% csrf_token %}
-        
+
         {% if form.errors %}
-        <div class="p-4 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl">
-            <strong>Terjadi kesalahan!</strong> Periksa kembali formulir inputan di bawah.
+        <div class="p-4 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl space-y-1">
+            <strong class="font-bold">Terjadi kesalahan! Periksa kembali inputan di bawah:</strong>
+            <ul class="list-disc list-inside space-y-0.5">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
         </div>
         {% endif %}
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <!-- Nama Lengkap -->
-            <div class="space-y-1 md:col-span-2">
-                <label class="font-semibold text-slate-700">Nama Lengkap & Gelar</label>
-                {{ form.nama }}
+        <!-- 1. IDENTITAS DOSEN -->
+        <div class="space-y-4">
+            <div class="border-b border-slate-100 pb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800">1. Identitas Dosen</h3>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5 md:col-span-2">
+                    <label class="block font-semibold text-slate-700">{{ form.nama.label }} <span class="text-red-500">*</span></label>
+                    {{ form.nama }}
+                    {% if form.nama.errors %}<p class="text-red-500 text-[11px]">{{ form.nama.errors.0 }}</p>{% endif %}
+                </div>
 
-            <!-- NIP -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">NIP</label>
-                {{ form.nip }}
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.jenis_kelamin.label }} <span class="text-red-500">*</span></label>
+                    {{ form.jenis_kelamin }}
+                    {% if form.jenis_kelamin.errors %}<p class="text-red-500 text-[11px]">{{ form.jenis_kelamin.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.bidang_ilmu.label }} <span class="text-red-500">*</span></label>
+                    {{ form.bidang_ilmu }}
+                    {% if form.bidang_ilmu.errors %}<p class="text-red-500 text-[11px]">{{ form.bidang_ilmu.errors.0 }}</p>{% endif %}
+                </div>
             </div>
+        </div>
 
-            <!-- NIDN -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">NIDN</label>
-                {{ form.nidn }}
+        <!-- 2. INFORMASI KEPEGAWAIAN -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="border-b border-slate-100 pb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800">2. Informasi Kepegawaian</h3>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.status.label }} <span class="text-red-500">*</span></label>
+                    {{ form.status }}
+                    {% if form.status.errors %}<p class="text-red-500 text-[11px]">{{ form.status.errors.0 }}</p>{% endif %}
+                </div>
 
-            <!-- NUPTK -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">NUPTK</label>
-                {{ form.nuptk }}
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.jabatan.label }}</label>
+                    {{ form.jabatan }}
+                    {% if form.jabatan.errors %}<p class="text-red-500 text-[11px]">{{ form.jabatan.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div id="dosenNonAsnNotice" class="hidden md:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+                    Status <strong>Non-ASN</strong> dipilih: kolom NIP dan Pangkat / Golongan dinonaktifkan secara otomatis.
+                </div>
+
+                <div id="dosenNipWrapper" class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.nip.label }}</label>
+                    {{ form.nip }}
+                    <p class="text-[10px] text-slate-400">Opsional. Tepat 18 digit angka (angka nol di awal tetap tersimpan).</p>
+                    {% if form.nip.errors %}<p class="text-red-500 text-[11px]">{{ form.nip.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div id="dosenPangkatWrapper" class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">Pangkat / Golongan</label>
+                    {{ form.pangkat_golongan }}
+                    {% if form.pangkat_golongan.errors %}<p class="text-red-500 text-[11px]">{{ form.pangkat_golongan.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.nuptk.label }}</label>
+                    {{ form.nuptk }}
+                    <p class="text-[10px] text-slate-400">Opsional. Tepat 16 digit angka.</p>
+                    {% if form.nuptk.errors %}<p class="text-red-500 text-[11px]">{{ form.nuptk.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.nidn.label }}</label>
+                    {{ form.nidn }}
+                    <p class="text-[10px] text-slate-400">Opsional. Tepat 10 digit angka.</p>
+                    {% if form.nidn.errors %}<p class="text-red-500 text-[11px]">{{ form.nidn.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.nidk.label }}</label>
+                    {{ form.nidk }}
+                    <p class="text-[10px] text-slate-400">Opsional. Tepat 10 digit angka.</p>
+                    {% if form.nidk.errors %}<p class="text-red-500 text-[11px]">{{ form.nidk.errors.0 }}</p>{% endif %}
+                </div>
             </div>
+        </div>
 
-            <!-- Jenis Kelamin -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Jenis Kelamin</label>
-                {{ form.jenis_kelamin }}
+        <!-- 3. INFORMASI KONTAK DAN PROFIL -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+            <div class="border-b border-slate-100 pb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-teal-800">3. Informasi Kontak &amp; Profil</h3>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">Email (Opsional)</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p class="text-red-500 text-[11px]">{{ form.email.errors.0 }}</p>{% endif %}
+                </div>
 
-            <!-- Bidang Ilmu -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Bidang Ilmu</label>
-                {{ form.bidang_ilmu }}
-            </div>
+                <div class="space-y-1.5">
+                    <label class="block font-semibold text-slate-700">{{ form.no_hp.label }}</label>
+                    {{ form.no_hp }}
+                    {% if form.no_hp.errors %}<p class="text-red-500 text-[11px]">{{ form.no_hp.errors.0 }}</p>{% endif %}
+                </div>
 
-            <!-- Jabatan -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Jabatan Dosen / Posisi</label>
-                {{ form.jabatan }}
-            </div>
-
-            <!-- Pangkat / Golongan -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Pangkat / Golongan</label>
-                {{ form.pangkat_golongan }}
-            </div>
-
-            <!-- Status -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Status Kepegawaian</label>
-                {{ form.status }}
-            </div>
-
-            <!-- Email -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Email</label>
-                {{ form.email }}
-            </div>
-
-            <!-- Nomor HP -->
-            <div class="space-y-1">
-                <label class="font-semibold text-slate-700">Nomor HP / WhatsApp</label>
-                {{ form.no_hp }}
-            </div>
-
-            <!-- Foto -->
-            <div class="space-y-1 md:col-span-2">
-                <label class="font-semibold text-slate-700">Foto Profil</label>
-                {{ form.foto }}
-                <p class="text-[10px] text-slate-400">Format file gambar (JPG, PNG, atau JPEG).</p>
+                <div class="space-y-1.5 md:col-span-2">
+                    <label class="block font-semibold text-slate-700">Foto Profil (Opsional)</label>
+                    {{ form.foto }}
+                    <p class="text-[10px] text-slate-400">Format file gambar yang diizinkan: JPG, JPEG, atau PNG.</p>
+                    {% if form.foto.errors %}<p class="text-red-500 text-[11px]">{{ form.foto.errors.0 }}</p>{% endif %}
+                </div>
             </div>
         </div>
 
@@ -101,10 +147,14 @@
             <a href="{% url 'landing:dashboard_dosen' %}" class="px-5 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
                 Batal
             </a>
-            <button type="submit" class="px-6 py-2.5 text-xs font-semibold text-white bg-teal-800 hover:bg-teal-900 rounded-xl transition shadow-sm">
-                Simpan Data
+            <button type="submit" class="px-6 py-2.5 text-xs font-semibold text-white bg-teal-800 hover:bg-teal-900 rounded-xl transition shadow-sm cursor-pointer">
+                Simpan Data Dosen
             </button>
         </div>
     </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% include 'partials/kepegawaian_dynamic_js.html' with status_id='id_dosen_status' nip_id='id_dosen_nip' pangkat_id='id_dosen_pangkat' nip_wrapper_id='dosenNipWrapper' pangkat_wrapper_id='dosenPangkatWrapper' non_asn_notice_id='dosenNonAsnNotice' %}
 {% endblock %}

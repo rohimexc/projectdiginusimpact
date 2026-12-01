@@ -199,7 +199,7 @@ class Hero(models.Model):
 
 class Berita(models.Model):
     judul = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
+    slug = models.SlugField(unique=True, blank=True)
     gambar = models.ImageField(upload_to='berita/', blank=True, null=True)
     konten = CKEditor5Field('Konten', config_name='extends')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -209,8 +209,14 @@ class Berita(models.Model):
     shares_count = models.PositiveIntegerField(default=0, verbose_name="Jumlah Dibagikan")
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.judul)
+        if not self.slug and self.judul:
+            base_slug = slugify(self.judul) or 'berita'
+            slug_candidate = base_slug
+            counter = 2
+            while Berita.objects.filter(slug=slug_candidate).exclude(pk=self.pk).exists():
+                slug_candidate = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug_candidate
         super().save(*args, **kwargs)
 
     @property
@@ -305,23 +311,23 @@ class DokumenAkademik(models.Model):
     def __str__(self):
         return f"{self.akademik.judul} - {self.judul}"
 
-class TenagaPendidik(models.Model):
-    nama = models.CharField(max_length=255)
-    jk = models.CharField(max_length=1, choices=[('L', 'Laki-laki'), ('P', 'Perempuan')])
-    kategori = models.CharField(max_length=100, blank=True, null=True)
-    status = models.CharField(max_length=100, blank=True, null=True)
-    pangkat = models.CharField(max_length=150, blank=True, null=True)
-    email = models.EmailField(blank=True, null=True)
-    nip = models.CharField(max_length=50, blank=True, null=True)
-    nidn = models.CharField(max_length=50, blank=True, null=True)
-    telepon = models.CharField(max_length=30, blank=True, null=True)
-    foto = models.ImageField(upload_to='tenaga_tendik/', blank=True, null=True)
+STATUS_KEPEGAWAIAN_CHOICES = [
+    ('', '--- Pilih Status Kepegawaian ---'),
+    ('PNS', 'PNS'),
+    ('PPPK', 'PPPK'),
+    ('Non-ASN', 'Non-ASN'),
+]
 
-    def __str__(self):
-        return self.nama
-
-PANGKAT_GOLONGAN_CHOICES = [
-    ('', '--- Pilih Pangkat / Golongan ---'),
+PANGKAT_GOLONGAN_PNS_CHOICES = [
+    ('', '--- Pilih Pangkat / Golongan PNS ---'),
+    ('I/a', 'I/a - Juru Muda'),
+    ('I/b', 'I/b - Juru Muda Tingkat I'),
+    ('I/c', 'I/c - Juru'),
+    ('I/d', 'I/d - Juru Tingkat I'),
+    ('II/a', 'II/a - Pengatur Muda'),
+    ('II/b', 'II/b - Pengatur Muda Tingkat I'),
+    ('II/c', 'II/c - Pengatur'),
+    ('II/d', 'II/d - Pengatur Tingkat I'),
     ('III/a', 'III/a - Penata Muda'),
     ('III/b', 'III/b - Penata Muda Tingkat I'),
     ('III/c', 'III/c - Penata'),
@@ -333,39 +339,90 @@ PANGKAT_GOLONGAN_CHOICES = [
     ('IV/e', 'IV/e - Pembina Utama'),
 ]
 
-STATUS_KEPEGAWAIAN_CHOICES = [
-    ('', '--- Pilih Status Kepegawaian ---'),
-    ('Dosen Tetap', 'Dosen Tetap'),
-    ('Dosen Tetap Yayasan', 'Dosen Tetap Yayasan'),
-    ('Dosen Luar Biasa', 'Dosen Luar Biasa'),
-    ('Dosen PNS', 'Dosen PNS'),
-    ('Dosen PPPK', 'Dosen PPPK'),
+GOLONGAN_PPPK_CHOICES = [
+    ('', '--- Pilih Golongan PPPK ---'),
+    ('Golongan I', 'Golongan I'),
+    ('Golongan II', 'Golongan II'),
+    ('Golongan III', 'Golongan III'),
+    ('Golongan IV', 'Golongan IV'),
+    ('Golongan V', 'Golongan V'),
+    ('Golongan VI', 'Golongan VI'),
+    ('Golongan VII', 'Golongan VII'),
+    ('Golongan VIII', 'Golongan VIII'),
+    ('Golongan IX', 'Golongan IX'),
+    ('Golongan X', 'Golongan X'),
+    ('Golongan XI', 'Golongan XI'),
+    ('Golongan XII', 'Golongan XII'),
+    ('Golongan XIII', 'Golongan XIII'),
+    ('Golongan XIV', 'Golongan XIV'),
+    ('Golongan XV', 'Golongan XV'),
+    ('Golongan XVI', 'Golongan XVI'),
+    ('Golongan XVII', 'Golongan XVII'),
 ]
 
+PANGKAT_GOLONGAN_CHOICES = (
+    [('', '--- Pilih Pangkat / Golongan ---')]
+    + PANGKAT_GOLONGAN_PNS_CHOICES[1:]
+    + GOLONGAN_PPPK_CHOICES[1:]
+)
+
 JABATAN_DOSEN_CHOICES = [
-    ('', '--- Pilih Jabatan / Posisi Dosen ---'),
-    ('Dosen Tetap', 'Dosen Tetap'),
-    ('Dosen Pengajar', 'Dosen Pengajar'),
-    ('Ketua Program Studi', 'Ketua Program Studi (Kaprodi)'),
-    ('Sekretaris Program Studi', 'Sekretaris Program Studi (Sekprodi)'),
-    ('Kepala Laboratorium', 'Kepala Laboratorium'),
-    ('Dosen Luar Biasa', 'Dosen Luar Biasa'),
+    ('', '--- Pilih Jabatan Fungsional ---'),
+    ('Asisten Ahli', 'Asisten Ahli'),
+    ('Lektor', 'Lektor'),
+    ('Lektor Kepala', 'Lektor Kepala'),
     ('Profesor', 'Profesor'),
+    ('Tenaga Pengajar', 'Tenaga Pengajar'),
 ]
+
+JENIS_KELAMIN_CHOICES = [
+    ('', '--- Pilih Jenis Kelamin ---'),
+    ('L', 'Laki-laki'),
+    ('P', 'Perempuan'),
+]
+
+
+class TenagaPendidik(models.Model):
+    nama = models.CharField(max_length=255)
+    jk = models.CharField(max_length=1, choices=JENIS_KELAMIN_CHOICES)
+    jabatan = models.CharField(max_length=150, blank=True, null=True)
+    unit_kerja = models.CharField(max_length=150, blank=True, null=True)
+    kategori = models.CharField(max_length=100, blank=True, null=True)
+    status = models.CharField(max_length=100, choices=STATUS_KEPEGAWAIAN_CHOICES, blank=True, null=True)
+    pangkat = models.CharField(max_length=150, choices=PANGKAT_GOLONGAN_CHOICES, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    nip = models.CharField(max_length=18, blank=True, null=True)
+    telepon = models.CharField(max_length=20, blank=True, null=True)
+    foto = models.ImageField(
+        upload_to='tenaga_tendik/',
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png']), validate_image_file_size],
+    )
+
+    def __str__(self):
+        return self.nama
+
 
 class Dosen(models.Model):
     nama = models.CharField(max_length=200)
-    nip = models.CharField(max_length=50, blank=True, null=True)
-    nidn = models.CharField(max_length=50, blank=True, null=True)
-    nuptk = models.CharField(max_length=50, blank=True, null=True)
-    jenis_kelamin = models.CharField(max_length=1, choices=[('', '--- Pilih Jenis Kelamin ---'), ('L', 'Laki-laki'), ('P', 'Perempuan')], blank=True, null=True)
+    nip = models.CharField(max_length=18, blank=True, null=True)
+    nidn = models.CharField(max_length=10, blank=True, null=True)
+    nidk = models.CharField(max_length=10, blank=True, null=True)
+    nuptk = models.CharField(max_length=16, blank=True, null=True)
+    jenis_kelamin = models.CharField(max_length=1, choices=JENIS_KELAMIN_CHOICES, blank=True, null=True)
     bidang_ilmu = models.CharField(max_length=150, blank=True, null=True)
     jabatan = models.CharField(max_length=100, choices=JABATAN_DOSEN_CHOICES, blank=True, null=True)
     pangkat_golongan = models.CharField(max_length=50, choices=PANGKAT_GOLONGAN_CHOICES, blank=True, null=True)
     status = models.CharField(max_length=100, choices=STATUS_KEPEGAWAIAN_CHOICES, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    no_hp = models.CharField(max_length=30, blank=True, null=True)
-    foto = models.ImageField(upload_to='dosen/', blank=True, null=True)
+    no_hp = models.CharField(max_length=20, blank=True, null=True)
+    foto = models.ImageField(
+        upload_to='dosen/',
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png']), validate_image_file_size],
+    )
 
     def __str__(self):
         return self.nama

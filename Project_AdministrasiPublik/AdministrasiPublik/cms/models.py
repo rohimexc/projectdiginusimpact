@@ -322,7 +322,7 @@ class SiteSetting(models.Model):
     contact_phone = models.CharField(max_length=50, default="085330144401", verbose_name="Nomor Telepon")
     contact_whatsapp = models.CharField(
         max_length=50, 
-        default="6285330144401", 
+        default="6287756297493", 
         verbose_name="Nomor WhatsApp",
         help_text="Gunakan format internasional 628xxx (tanpa tanda + atau spasi) agar otomatis terhubung ke wa.me"
     )

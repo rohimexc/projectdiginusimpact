@@ -31,7 +31,7 @@
   "model": "auth.user",
   "fields": {
     "password": "pbkdf2_sha256$1000000$CwaeZtYeKCSvCmxtm9lepZ$vK6QeyMyQw7/U42xbWfIZrGv7kDp04PTtkF8Q3+1oB0=",
-    "last_login": "2026-11-28T09:17:34.441Z",
+    "last_login": "2026-12-01T12:47:13.914Z",
     "is_superuser": true,
     "username": "admin",
     "first_name": "Admin",
@@ -584,12 +584,13 @@
   "fields": {
     "nama": "Ni MADE ANJAY",
     "jk": "P",
-    "kategori": "Pertanian",
-    "status": "STAF ADMINISTRASI",
-    "pangkat": "Pembina Utama Madya / IV.c",
+    "jabatan": "Pengadministrasi Akademik",
+    "unit_kerja": "Sekretariat Prodi",
+    "kategori": "Pengadministrasi Akademik",
+    "status": "PNS",
+    "pangkat": "III/c",
     "email": "apri@gmail.com",
     "nip": "13245352223",
-    "nidn": "-",
     "telepon": "081617038542",
     "foto": "tenaga_tendik/LOGOONLY.jpeg"
   }
@@ -600,12 +601,13 @@
   "fields": {
     "nama": "IMADE APRIANA",
     "jk": "L",
-    "kategori": "Perikanan",
-    "status": "TENAGA KEPENDIDIKAN",
-    "pangkat": "Pembina Utama Madya / IV.c",
+    "jabatan": "Staf Tata Usaha",
+    "unit_kerja": "Subbagian Tata Usaha",
+    "kategori": "Staf Tata Usaha",
+    "status": "PNS",
+    "pangkat": "III/d",
     "email": "apri@gmail.com",
     "nip": "13245352223",
-    "nidn": "-",
     "telepon": "09999999973",
     "foto": "tenaga_tendik/nike_nike-air-force-1--07-sepatu-olahraga---putih-315122-111_full01-remove_ejo0fG7.png"
   }
@@ -616,12 +618,13 @@
   "fields": {
     "nama": "qsasadad",
     "jk": "L",
-    "kategori": "Anjay",
-    "status": "STAF ADMINISTRASI",
-    "pangkat": "Penata Tingkat I / III.d",
+    "jabatan": "Operator Sistem Informasi",
+    "unit_kerja": "Unit IT & Akademik",
+    "kategori": "Operator Sistem Informasi",
+    "status": "PPPK",
+    "pangkat": "Golongan IX",
     "email": "anjayyyy@gmail.com",
     "nip": "1414242",
-    "nidn": "979879878",
     "telepon": "24242424",
     "foto": "tenaga_tendik/Screenshot_2026-06-06_191428.png"
   }
@@ -632,12 +635,13 @@
   "fields": {
     "nama": "qsasadadadad",
     "jk": "P",
-    "kategori": "Anjayafda",
-    "status": "TENAGA KEPENDIDIKAN",
-    "pangkat": "Penata Muda Tingkat I / III.b",
+    "jabatan": "Tenaga Administrasi Umum",
+    "unit_kerja": "Sekretariat Prodi",
+    "kategori": "Tenaga Administrasi Umum",
+    "status": "Non-ASN",
+    "pangkat": "",
     "email": "anjayyyadady@gmail.com",
-    "nip": "141424224",
-    "nidn": "9798798",
+    "nip": "",
     "telepon": "2424242453",
     "foto": "tenaga_tendik/Screenshot_2026-06-06_133709.png"
   }
@@ -649,12 +653,13 @@
     "nama": "IMADE APRIANA",
     "nip": "1234422424",
     "nidn": "2342442",
+    "nidk": null,
     "nuptk": "213131",
     "jenis_kelamin": "L",
     "bidang_ilmu": "Ekonomi",
-    "jabatan": "Ketua Program Studi",
-    "pangkat_golongan": "Profesor",
-    "status": "Aktif",
+    "jabatan": "Profesor",
+    "pangkat_golongan": "IV/e",
+    "status": "PNS",
     "email": "aprianaimade08@gmail.com",
     "no_hp": "09999999973",
     "foto": "dosen/LOGO_DIGINUS_NO_BG_1.png"
@@ -667,12 +672,13 @@
     "nama": "qsasadad",
     "nip": "131141441",
     "nidn": "414141414",
+    "nidk": null,
     "nuptk": "02497575",
     "jenis_kelamin": "P",
     "bidang_ilmu": "Anjay",
-    "jabatan": "Sekretaris Program Studi",
-    "pangkat_golongan": "III/c",
-    "status": "Dosen PNS",
+    "jabatan": "Lektor Kepala",
+    "pangkat_golongan": "IV/a",
+    "status": "PNS",
     "email": "anjayyyy@gmail.com",
     "no_hp": "24242423",
     "foto": "dosen/Screenshot_2026-06-06_191428.png"
@@ -685,12 +691,13 @@
     "nama": "qsasadadadadada",
     "nip": "1414242",
     "nidn": "252525252",
+    "nidk": null,
     "nuptk": "0249757522525",
     "jenis_kelamin": null,
     "bidang_ilmu": "Anjayasad",
-    "jabatan": "Dosen Tetap",
-    "pangkat_golongan": "IV/d",
-    "status": "Dosen Luar Biasa",
+    "jabatan": "Lektor",
+    "pangkat_golongan": "Golongan XI",
+    "status": "PPPK",
     "email": "anjayyyadady@gmail.com",
     "no_hp": "242424242424",
     "foto": "dosen/nike_nike-air-force-1--07-sepatu-olahraga---putih-315122-111_full01.webp"
@@ -701,14 +708,15 @@
   "pk": 4,
   "fields": {
     "nama": "qsasadadadad",
-    "nip": "1414242242424",
+    "nip": "",
     "nidn": "979879878",
+    "nidk": null,
     "nuptk": "0249757522525797",
     "jenis_kelamin": "L",
     "bidang_ilmu": "Anjayasa",
-    "jabatan": "Dosen Pengajar",
-    "pangkat_golongan": "III/d",
-    "status": "Dosen Tetap Yayasan",
+    "jabatan": "Asisten Ahli",
+    "pangkat_golongan": "",
+    "status": "Non-ASN",
     "email": "anjayyadady@gmail.com",
     "no_hp": "2424242424",
     "foto": "dosen/LOGOONLY.jpeg"
@@ -3043,6 +3051,266 @@
   }
 },
 {
+  "model": "landing.pengunjungweb",
+  "pk": 160,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_2533fcc7",
+    "created_at": "2026-11-30T06:39:06.410Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 161,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_54b63e97",
+    "created_at": "2026-11-30T06:39:11.257Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 162,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_ed622075",
+    "created_at": "2026-11-30T06:39:34.364Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 163,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_6afaf43b",
+    "created_at": "2026-11-30T06:39:39.495Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 164,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_e949c6ca",
+    "created_at": "2026-11-30T06:39:44.341Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 165,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "na0fpi7r1gqdlz1xnri9go59i1nzjx2e_a163d63a",
+    "created_at": "2026-11-30T06:40:35.082Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 166,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "613klb36yul61al5dz5103gi7mhnt9p7_266f0972",
+    "created_at": "2026-11-30T06:40:43.855Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 167,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "u0lmsoit8spfsvotrksxowz58jz9sctg_eba46507",
+    "created_at": "2026-11-30T06:40:53.022Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 168,
+  "fields": {
+    "tanggal": "2026-11-30",
+    "ip_address": "127.0.0.1",
+    "session_key": "u0lmsoit8spfsvotrksxowz58jz9sctg_70bf6722",
+    "created_at": "2026-11-30T06:40:59.684Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 169,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_2e924f5c",
+    "created_at": "2026-12-01T11:32:03.723Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 170,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_6d9ac60d",
+    "created_at": "2026-12-01T11:32:03.823Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 171,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_e8ef0d23",
+    "created_at": "2026-12-01T11:32:03.860Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 172,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_1494ca04",
+    "created_at": "2026-12-01T11:32:03.890Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 173,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_0283e07e",
+    "created_at": "2026-12-01T11:32:03.926Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 174,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_20212696",
+    "created_at": "2026-12-01T11:32:03.955Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 175,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "t4982c3jtrwfhlc7d53gv18pwr0ao0dl_0885fb97",
+    "created_at": "2026-12-01T11:32:03.994Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 176,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "irwghuasuw167qbqc9u887tiprc997pi_b345f8eb",
+    "created_at": "2026-12-01T12:36:46.288Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 177,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "xjjonhu65oglhput2xik06ywbpkuhfva_8e0b66ce",
+    "created_at": "2026-12-01T12:47:13.806Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 178,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "xjjonhu65oglhput2xik06ywbpkuhfva_22f1fef8",
+    "created_at": "2026-12-01T12:47:13.837Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 179,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "xjjonhu65oglhput2xik06ywbpkuhfva_2862bc57",
+    "created_at": "2026-12-01T12:47:13.856Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 180,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "xjjonhu65oglhput2xik06ywbpkuhfva_fb9e3e03",
+    "created_at": "2026-12-01T12:47:13.877Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 181,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "5rzroii6rg45xqahwmosmjklf853pz6u_4dff514c",
+    "created_at": "2026-12-01T12:47:13.937Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 182,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "5rzroii6rg45xqahwmosmjklf853pz6u_974e8113",
+    "created_at": "2026-12-01T12:47:13.992Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 183,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "5rzroii6rg45xqahwmosmjklf853pz6u_4f8e7ace",
+    "created_at": "2026-12-01T12:47:14.036Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 184,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "5rzroii6rg45xqahwmosmjklf853pz6u_d605217e",
+    "created_at": "2026-12-01T12:47:14.065Z"
+  }
+},
+{
+  "model": "landing.pengunjungweb",
+  "pk": 185,
+  "fields": {
+    "tanggal": "2026-12-01",
+    "ip_address": "127.0.0.1",
+    "session_key": "5rzroii6rg45xqahwmosmjklf853pz6u_d51e6ef4",
+    "created_at": "2026-12-01T12:47:14.096Z"
+  }
+},
+{
   "model": "landing.eventterdekat",
   "pk": 1,
   "fields": {
@@ -3137,7 +3405,7 @@
     "role": "Admin",
     "foto": "",
     "no_telepon": null,
-    "raw_password": null
+    "raw_password": "1sampai8"
   }
 },
 {
@@ -3532,6 +3800,17 @@
   }
 },
 {
+  "model": "akun.riwayatlogin",
+  "pk": 35,
+  "fields": {
+    "user": [
+      "admin"
+    ],
+    "waktu_login": "2026-11-30T06:40:52.901Z",
+    "ip_address": "127.0.0.1"
+  }
+},
+{
   "model": "akun.auditlog",
   "pk": 1,
   "fields": {
@@ -3846,10 +4125,10 @@
     "contact_subtitle": "Hubungi sekretariat Program Studi atau kunjungi kantor kami langsung.",
     "contact_address": "Jl. Soekarno Hatta No.KM.9, Tondo, Kec. Mantikulore, Kota Palu, Sulawesi Tengah 94148",
     "contact_phone": "085330144401",
-    "contact_whatsapp": "6285330144401",
+    "contact_whatsapp": "6287756297493",
     "contact_email": "Admpublik.FISIP@untad.ac.id",
     "maps_embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.3082596245!2d119.8912!3d-0.8587!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zCsKuwqDCtsKqwqDCtsKqwqA!5e0!3m2!1sid!2sid!4v1600000000000!5m2!1sid!2sid",
-    "updated_at": "2026-11-27T11:36:27.405Z"
+    "updated_at": "2026-12-01T12:47:13.593Z"
   }
 },
 {

@@ -1,0 +1,103 @@
+<script>
+(function() {
+    const PNS_OPTIONS = [
+        ['', '--- Pilih Pangkat / Golongan PNS ---'],
+        ['I/a', 'I/a - Juru Muda'],
+        ['I/b', 'I/b - Juru Muda Tingkat I'],
+        ['I/c', 'I/c - Juru'],
+        ['I/d', 'I/d - Juru Tingkat I'],
+        ['II/a', 'II/a - Pengatur Muda'],
+        ['II/b', 'II/b - Pengatur Muda Tingkat I'],
+        ['II/c', 'II/c - Pengatur'],
+        ['II/d', 'II/d - Pengatur Tingkat I'],
+        ['III/a', 'III/a - Penata Muda'],
+        ['III/b', 'III/b - Penata Muda Tingkat I'],
+        ['III/c', 'III/c - Penata'],
+        ['III/d', 'III/d - Penata Tingkat I'],
+        ['IV/a', 'IV/a - Pembina'],
+        ['IV/b', 'IV/b - Pembina Tingkat I'],
+        ['IV/c', 'IV/c - Pembina Utama Muda'],
+        ['IV/d', 'IV/d - Pembina Utama Madya'],
+        ['IV/e', 'IV/e - Pembina Utama'],
+    ];
+
+    const PPPK_OPTIONS = [
+        ['', '--- Pilih Golongan PPPK ---'],
+        ['Golongan I', 'Golongan I'],
+        ['Golongan II', 'Golongan II'],
+        ['Golongan III', 'Golongan III'],
+        ['Golongan IV', 'Golongan IV'],
+        ['Golongan V', 'Golongan V'],
+        ['Golongan VI', 'Golongan VI'],
+        ['Golongan VII', 'Golongan VII'],
+        ['Golongan VIII', 'Golongan VIII'],
+        ['Golongan IX', 'Golongan IX'],
+        ['Golongan X', 'Golongan X'],
+        ['Golongan XI', 'Golongan XI'],
+        ['Golongan XII', 'Golongan XII'],
+        ['Golongan XIII', 'Golongan XIII'],
+        ['Golongan XIV', 'Golongan XIV'],
+        ['Golongan XV', 'Golongan XV'],
+        ['Golongan XVI', 'Golongan XVI'],
+        ['Golongan XVII', 'Golongan XVII'],
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusEl = document.getElementById('{{ status_id }}');
+        const nipEl = document.getElementById('{{ nip_id }}');
+        const pangkatEl = document.getElementById('{{ pangkat_id }}');
+        const nipWrapper = document.getElementById('{{ nip_wrapper_id }}');
+        const pangkatWrapper = document.getElementById('{{ pangkat_wrapper_id }}');
+        const nonAsnNotice = document.getElementById('{{ non_asn_notice_id }}');
+
+        if (!statusEl || !pangkatEl) return;
+
+        const initialPangkat = pangkatEl.value || pangkatEl.getAttribute('data-initial') || '';
+
+        function rebuildOptions(options, selectedValue) {
+            pangkatEl.innerHTML = '';
+            options.forEach(([val, label]) => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = label;
+                if (val === selectedValue) opt.selected = true;
+                pangkatEl.appendChild(opt);
+            });
+        }
+
+        function syncKepegawaian(isInitial) {
+            const status = statusEl.value;
+            const currentVal = isInitial ? initialPangkat : pangkatEl.value;
+
+            if (status === 'Non-ASN') {
+                if (nipWrapper) nipWrapper.classList.add('hidden');
+                if (pangkatWrapper) pangkatWrapper.classList.add('hidden');
+                if (nonAsnNotice) nonAsnNotice.classList.remove('hidden');
+                if (nipEl) {
+                    nipEl.value = '';
+                    nipEl.disabled = true;
+                }
+                pangkatEl.value = '';
+                pangkatEl.disabled = true;
+            } else {
+                if (nipWrapper) nipWrapper.classList.remove('hidden');
+                if (pangkatWrapper) pangkatWrapper.classList.remove('hidden');
+                if (nonAsnNotice) nonAsnNotice.classList.add('hidden');
+                if (nipEl) nipEl.disabled = false;
+                pangkatEl.disabled = false;
+
+                if (status === 'PPPK') {
+                    rebuildOptions(PPPK_OPTIONS, currentVal);
+                } else if (status === 'PNS') {
+                    rebuildOptions(PNS_OPTIONS, currentVal);
+                } else {
+                    rebuildOptions([['', '--- Pilih Status Kepegawaian Terlebih Dahulu ---']], '');
+                }
+            }
+        }
+
+        syncKepegawaian(true);
+        statusEl.addEventListener('change', () => syncKepegawaian(false));
+    });
+})();
+</script>

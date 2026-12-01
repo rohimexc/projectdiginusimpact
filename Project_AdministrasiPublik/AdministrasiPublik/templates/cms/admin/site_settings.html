@@ -53,6 +53,22 @@
         <input type="hidden" name="save_settings" value="1">
         <input type="hidden" name="current_tab" id="currentTabInput" value="{{ active_tab }}">
 
+        {% if form.errors %}
+        <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs space-y-1">
+            <p class="font-bold">Gagal menyimpan pengaturan situs:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                {% for field in form %}
+                    {% for err in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for err in form.non_field_errors %}
+                    <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
         <!-- ============================================== -->
         <!-- TAB 1: IDENTITAS SITUS & HEADER                -->
         <!-- ============================================== -->
@@ -450,71 +466,36 @@ function switchSettingsTab(tabName) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    // 1. Live Preview Favicon
-    const faviconInput = document.getElementById("settingFaviconInput");
-    const faviconImg = document.getElementById("faviconImg");
-    const faviconPlaceholder = document.getElementById("faviconPlaceholder");
+    function setupImagePreviewWithLimit(inputId, imgId, placeholderId, maxBytes, limitLabel, itemLabel) {
+        const input = document.getElementById(inputId);
+        const img = document.getElementById(imgId);
+        const placeholder = document.getElementById(placeholderId);
+        if (!input) return;
 
-    if (faviconInput) {
-        faviconInput.addEventListener("change", function () {
+        input.addEventListener("change", function () {
             if (this.files && this.files[0]) {
                 const file = this.files[0];
-                if (file.size > 500 * 1024) {
-                    alert(`Peringatan: Ukuran favicon (${(file.size / 1024).toFixed(1)} KB) melebihi batas 500 KB.`);
+                if (file.size > maxBytes) {
+                    const actualLabel = maxBytes < 1024 * 1024
+                        ? `${(file.size / 1024).toFixed(1)} KB`
+                        : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+                    alert(`Gagal memilih ${itemLabel}: Ukuran file (${actualLabel}) melebihi batas maksimal ${limitLabel}.`);
+                    this.value = "";
+                    return;
                 }
                 const url = URL.createObjectURL(file);
-                if (faviconImg) {
-                    faviconImg.src = url;
-                    faviconImg.classList.remove("hidden");
+                if (img) {
+                    img.src = url;
+                    img.classList.remove("hidden");
                 }
-                if (faviconPlaceholder) faviconPlaceholder.classList.add("hidden");
+                if (placeholder) placeholder.classList.add("hidden");
             }
         });
     }
 
-    // 2. Live Preview Header Logo
-    const headerLogoInput = document.getElementById("settingHeaderLogoInput");
-    const headerLogoImg = document.getElementById("headerLogoImg");
-    const headerLogoPlaceholder = document.getElementById("headerLogoPlaceholder");
-
-    if (headerLogoInput) {
-        headerLogoInput.addEventListener("change", function () {
-            if (this.files && this.files[0]) {
-                const file = this.files[0];
-                if (file.size > 2 * 1024 * 1024) {
-                    alert(`Peringatan: Ukuran logo header (${(file.size / (1024 * 1024)).toFixed(1)} MB) melebihi batas 2 MB.`);
-                }
-                const url = URL.createObjectURL(file);
-                if (headerLogoImg) {
-                    headerLogoImg.src = url;
-                    headerLogoImg.classList.remove("hidden");
-                }
-                if (headerLogoPlaceholder) headerLogoPlaceholder.classList.add("hidden");
-            }
-        });
-    }
-
-    // 3. Live Preview Footer Logo
-    const footerLogoInput = document.getElementById("settingFooterLogoInput");
-    const footerLogoImg = document.getElementById("footerLogoImg");
-    const footerLogoPlaceholder = document.getElementById("footerLogoPlaceholder");
-
-    if (footerLogoInput) {
-        footerLogoInput.addEventListener("change", function () {
-            if (this.files && this.files[0]) {
-                const file = this.files[0];
-                if (file.size > 2 * 1024 * 1024) {
-                    alert(`Peringatan: Ukuran logo footer (${(file.size / (1024 * 1024)).toFixed(1)} MB) melebihi batas 2 MB.`);
-                }
-                const url = URL.createObjectURL(file);
-                if (footerLogoImg) {
-                    footerLogoImg.src = url;
-                    footerLogoImg.classList.remove("hidden");
-                }
-                if (footerLogoPlaceholder) footerLogoPlaceholder.classList.add("hidden");
-            }
-        });
-    }
+    setupImagePreviewWithLimit("settingFaviconInput", "faviconImg", "faviconPlaceholder", 500 * 1024, "500 KB", "Favicon");
+    setupImagePreviewWithLimit("settingHeaderLogoInput", "headerLogoImg", "headerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Header");
+    setupImagePreviewWithLimit("settingFooterLogoInput", "footerLogoImg", "footerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Footer");
 });
 </script>
 {% endblock %}

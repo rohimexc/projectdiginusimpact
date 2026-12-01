@@ -262,11 +262,14 @@ def dashboard_site_settings(request):
     active_tab = request.GET.get('tab', 'identitas')
 
     if request.method == 'POST' and 'save_settings' in request.POST:
+        active_tab = request.POST.get('current_tab', active_tab)
         form = SiteSettingForm(request.POST, request.FILES, instance=settings_obj)
         if form.is_valid():
             form.save()
             messages.success(request, "Pengaturan identitas dan kontak situs berhasil disimpan.")
-            return redirect(reverse('cms:dashboard_site_settings') + f"?tab={request.POST.get('current_tab', 'identitas')}")
+            return redirect(reverse('cms:dashboard_site_settings') + f"?tab={active_tab}")
+        else:
+            messages.error(request, "Gagal menyimpan pengaturan situs. Periksa kembali ukuran/format berkas atau isian Anda.")
     else:
         form = SiteSettingForm(instance=settings_obj)
 

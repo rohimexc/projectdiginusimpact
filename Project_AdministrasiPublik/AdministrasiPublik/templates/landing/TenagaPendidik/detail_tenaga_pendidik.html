@@ -48,7 +48,7 @@
                 <div class="md:col-span-2 space-y-4" data-aos="fade-left" data-aos-delay="150">
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">{{ pendidik.nama }}</h1>
-                        <p class="text-teal-600 font-medium text-sm sm:text-base mt-1">{{ pendidik.bidang_ilmu }}</p>
+                        <p class="text-teal-600 font-medium text-sm sm:text-base mt-1">{{ pendidik.jabatan|default:pendidik.kategori|default:"Tenaga Kependidikan" }}{% if pendidik.unit_kerja %} &bull; {{ pendidik.unit_kerja }}{% endif %}</p>
                     </div>
 
                     <div class="border-t border-slate-100 pt-4 space-y-3 text-xs sm:text-sm text-slate-700">
@@ -66,28 +66,28 @@
                             <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                                 <span class="text-teal-600 text-base">⭐</span>
                                 <div>
-                                    <p class="text-[11px] text-slate-400 font-medium">NIDN / NIP</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">NIP</p>
                                     <p class="font-semibold">{{ pendidik.nip }}</p>
                                 </div>
                             </div>
                         {% endif %}
 
-                        {% if pendidik.pangkat_gol %}
+                        {% if pendidik.pangkat %}
                             <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                                 <span class="text-teal-600 text-base">🎖️</span>
                                 <div>
                                     <p class="text-[11px] text-slate-400 font-medium">Pangkat / Golongan</p>
-                                    <p class="font-semibold">{{ pendidik.pangkat_gol }}</p>
+                                    <p class="font-semibold">{{ pendidik.get_pangkat_display|default:pendidik.pangkat }}</p>
                                 </div>
                             </div>
                         {% endif %}
 
-                        {% if pendidik.no_hp %}
+                        {% if pendidik.telepon %}
                             <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
                                 <span class="text-teal-600 text-base">📞</span>
                                 <div>
-                                    <p class="text-[11px] text-slate-400 font-medium">Nomor Telepon / HP</p>
-                                    <p class="font-semibold">{{ pendidik.no_hp }}</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">Nomor WhatsApp</p>
+                                    <p class="font-semibold">{{ pendidik.telepon }}</p>
                                 </div>
                             </div>
                         {% endif %}
