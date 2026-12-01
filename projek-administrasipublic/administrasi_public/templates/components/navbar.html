@@ -104,18 +104,7 @@
               <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.first_name|default:request.user.username }}</p>
               <p class="text-[10px] text-slate-400 truncate">{{ request.user.email|default:"Pengguna" }}</p>
             </div>
-            {% if request.user.is_staff or request.user.is_superuser %}
-              <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-teal-50 hover:text-[#0b7285] transition">
-                <i class="fas fa-gauge-high text-[#fab005] w-4"></i> Dashboard Admin
-              </a>
-              <a href="{% url 'admin_kelola_pengaturan' %}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-teal-50 hover:text-[#0b7285] transition">
-                <i class="fas fa-sliders-h text-[#fab005] w-4"></i> Pengaturan Website
-              </a>
-              <a href="{% url 'admin:app_list' 'cms' %}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-teal-50 hover:text-[#0b7285] transition">
-                <i class="fas fa-sitemap text-[#fab005] w-4"></i> Kelola CMS Navbar
-              </a>
-            {% endif %}
-            <a href="{% url 'user_logout' %}?next={{ request.path }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50 transition border-t border-slate-100">
+            <a href="{% url 'user_logout' %}?next={{ request.path }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
               <i class="fas fa-sign-out-alt w-4"></i> Logout
             </a>
           </div>
@@ -236,11 +225,6 @@
             Logout
           </a>
         </div>
-        {% if request.user.is_staff or request.user.is_superuser %}
-          <a href="{% url 'admin_dashboard' %}" class="block text-center py-2.5 bg-[#ffd43b] text-slate-900 font-bold rounded-xl mb-1 shadow-sm">
-            <i class="fas fa-gauge-high mr-1.5"></i> Dashboard Admin
-          </a>
-        {% endif %}
       {% else %}
         <div class="grid grid-cols-2 gap-2 pt-1">
           <a href="{% url 'user_login' %}?next={{ request.path }}" class="block text-center py-2.5 bg-[#ffd43b] text-slate-900 font-bold rounded-xl shadow-sm">
