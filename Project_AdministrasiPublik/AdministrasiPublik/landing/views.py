@@ -585,6 +585,8 @@ def login_view(request):
             
         if user is not None:
             login(request, user)
+            if not request.POST.get('remember'):
+                request.session.set_expiry(0)
             catat_riwayat_login(user, request)
             
             # Otomatis sinkronkan password plain ke UserProfile saat user login berhasil

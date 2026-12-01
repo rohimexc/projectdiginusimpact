@@ -1,160 +1,68 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Admin Portal</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- AOS Animate CSS CDN -->
-    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-</head>
-<body class="bg-slate-100 font-sans antialiased">
+{% extends 'landing/Login/auth_base.html' %}
 
-    <div class="min-h-screen flex items-center justify-center p-4">
-        <!-- Card Utama (Split Screen) -->
-        <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 border border-slate-200" data-aos="zoom-in" data-aos-duration="800">
-            
-            <!-- BAGIAN KIRI: BRANDING / INFO (Nuansa Hijau Teal Gelap) -->
-            <div class="bg-slate-900 text-white p-8 md:p-12 flex flex-col justify-between relative overflow-hidden" data-aos="fade-right" data-aos-delay="100" data-aos-duration="800">
-                <!-- Aksen Background Glow Halus -->
-                <div class="absolute -top-24 -left-24 w-72 h-72 bg-teal-600/20 rounded-full blur-3xl pointer-events-none"></div>
-                
-                <!-- Top Badge -->
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-teal-500/10 border border-teal-500/20 text-teal-400 text-[11px] font-semibold rounded-full tracking-wider uppercase">
-                        Administrasi Publik Portal
-                    </div>
-                </div>
+{% block title %}Login - {{ site_setting.header_title|default:"Administrasi Publik" }}{% endblock %}
 
-                <!-- Main Title & Desc -->
-                <div class="space-y-4 my-auto py-8">
-                    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
-                        Selamat Datang <br>Kembali!
-                    </h1>
-                    <p class="text-xs md:text-sm text-slate-400 leading-relaxed">
-                        Masuk ke akun administrator Anda untuk mengelola konten berita, data tendik, dan sistem manajemen user dengan aman.
-                    </p>
+{% block form_title %}Login{% endblock %}
 
-                    <!-- Feature Badges/List -->
-                    <div class="space-y-3 pt-4">
-                        <div class="flex items-center gap-3 p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-slate-300">
-                            <span class="p-2 bg-teal-500/20 text-teal-400 rounded-lg">🚀</span>
-                            <span>Manajemen Konten & Sistem Terpadu</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 bg-white/5 border border-white/10 rounded-xl text-xs text-slate-300">
-                            <span class="p-2 bg-teal-500/20 text-teal-400 rounded-lg">🔒</span>
-                            <span>Keamanan Akses Data & Audit Log Aktif</span>
-                        </div>
-                    </div>
-                </div>
+{% block form_subtitle %}Silakan masuk menggunakan email / username dan kata sandi Anda.{% endblock %}
 
-                <!-- Footer Copyright -->
-                <div class="text-[11px] text-slate-500">
-                    &copy; 2026 Administrasi Publik. All rights reserved.
-                </div>
-            </div>
+{% block auth_form %}
+<form method="POST" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
 
-            <!-- BAGIAN KANAN: FORM LOGIN -->
-            <div class="p-8 md:p-12 flex flex-col justify-center bg-white" data-aos="fade-left" data-aos-delay="100" data-aos-duration="800">
-                <div class="space-y-2 mb-8">
-                    <h2 class="text-2xl font-bold text-slate-800">
-                        Admin <span class="text-teal-600">Login</span>
-                    </h2>
-                    <p class="text-xs text-slate-400">Silakan masukkan kredensial akun administrator Anda.</p>
-                </div>
-
-                <!-- Tampilkan Pesan Error jika login gagal -->
-                {% if messages %}
-                    <div class="mb-4 space-y-2">
-                        {% for message in messages %}
-                            <div class="p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl flex items-center gap-2">
-                                <span>⚠️</span> {{ message }}
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-
-                <!-- Form Login -->
-                <form method="POST" class="space-y-5">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ next }}">
-                    
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</label>
-                        <input type="text" name="username" required placeholder="Masukkan username admin" 
-                               class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Password</label>
-                        </div>
-                        <div class="relative">
-                            <input type="password" name="password" id="loginPasswordInput" required placeholder="••••••••" 
-                                   class="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
-                            <button type="button" onclick="togglePasswordEye('loginPasswordInput', this)"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-teal-700 transition focus:outline-none cursor-pointer"
-                                    title="Lihat/Sembunyikan Password" aria-label="Lihat atau sembunyikan password">
-                                <i class="fa-solid fa-eye text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <label class="flex items-center gap-2 cursor-pointer text-slate-600">
-                            <input type="checkbox" name="remember" class="w-4 h-4 text-teal-600 bg-slate-50 border-slate-300 rounded focus:ring-teal-500">
-                            <span>Ingat saya</span>
-                        </label>
-                        <a href="{% url 'landing:password_reset' %}" class="text-xs text-teal-600 hover:underline">Lupa password?</a>
-                    </div>
-
-                    <button type="submit" class="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-xs transition shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2 cursor-pointer">
-                        <span>Masuk ke Portal</span>
-                        <span>→</span>
-                    </button>
-                </form>
-
-                <div class="mt-6 text-center text-xs text-slate-500">
-                    Belum punya akun? 
-                    <a href="{% url 'landing:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-teal-600 font-bold hover:underline">
-                        Daftar Akun Pengguna
-                    </a>
-                </div>
-
-                <div class="mt-8 text-center text-xs text-slate-400">
-                    Butuh bantuan akses sistem? Hubungi <a href="{{ whatsapp_chat_url|default:'https://wa.me/6287756297493' }}?text=Halo%20Super%20Admin%2C%20saya%20membutuhkan%20bantuan%20akses%20sistem%20Portal%20Administrasi%20Publik." target="_blank" rel="noopener noreferrer" class="text-teal-600 font-semibold hover:underline">Super Admin</a>.
-                </div>
-            </div>
-
+    <div class="space-y-1.5">
+        <label for="loginUsernameInput" class="block text-xs font-bold text-slate-700">
+            Alamat Email atau Username
+        </label>
+        <div class="auth-input-wrap flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl">
+            <i class="fa-solid fa-user text-slate-400 text-xs shrink-0"></i>
+            <input type="text" id="loginUsernameInput" name="username" required autocomplete="username"
+                   placeholder="nama@gmail.com atau username"
+                   class="auth-input-field w-full text-xs sm:text-[13px] text-slate-800 py-0.5">
         </div>
     </div>
 
-    <!-- AOS Animate JS CDN & Inisialisasi -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        function togglePasswordEye(inputId, btn) {
-            const input = document.getElementById(inputId);
-            const icon = btn.querySelector('i');
-            if (!input || !icon) return;
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
-        }
+    <div class="space-y-1.5">
+        <label for="loginPasswordInput" class="block text-xs font-bold text-slate-700">
+            Kata Sandi
+        </label>
+        <div class="auth-input-wrap flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl">
+            <i class="fa-solid fa-lock text-slate-400 text-xs shrink-0"></i>
+            <input type="password" id="loginPasswordInput" name="password" required autocomplete="current-password"
+                   placeholder="Masukkan kata sandi"
+                   class="auth-input-field w-full text-xs sm:text-[13px] text-slate-800 py-0.5">
+            <button type="button" onclick="togglePasswordEye('loginPasswordInput', this)"
+                    class="p-1 text-slate-400 hover:text-[#0c5a5c] transition focus:outline-none cursor-pointer shrink-0"
+                    title="Lihat/Sembunyikan Kata Sandi" aria-label="Lihat atau sembunyikan kata sandi">
+                <i class="fa-solid fa-eye text-xs"></i>
+            </button>
+        </div>
+    </div>
 
-        AOS.init({
-            duration: 800,
-            once: true,
-            easing: 'ease-out-cubic',
-        });
-    </script>
-</body>
-</html>
+    <div class="flex items-center justify-between gap-2 text-xs pt-0.5">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+            <input type="checkbox" name="remember"
+                   class="w-4 h-4 rounded border-slate-300 text-[#0c5a5c] focus:ring-[#0c5a5c] cursor-pointer">
+            <span>Ingat sesi saya</span>
+        </label>
+        <a href="{% url 'landing:password_reset' %}" class="font-bold text-[#0c5a5c] hover:underline">
+            Lupa kata sandi?
+        </a>
+    </div>
+
+    <button type="submit"
+            class="w-full py-3.5 bg-[#0c5a5c] hover:bg-[#094749] active:scale-[0.99] text-white font-bold rounded-xl text-xs sm:text-[13px] transition shadow-md shadow-teal-900/15 flex items-center justify-center gap-2 cursor-pointer">
+        <span>Masuk Sekarang</span>
+        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+    </button>
+</form>
+
+<p class="mt-5 text-center text-xs text-slate-500">
+    Belum punya akun?
+    <a href="{% url 'landing:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}"
+       class="font-bold text-[#0c5a5c] hover:underline">
+        Daftar Akun Baru
+    </a>
+</p>
+{% endblock %}

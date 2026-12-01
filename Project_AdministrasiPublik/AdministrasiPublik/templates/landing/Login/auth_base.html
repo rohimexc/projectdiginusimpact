@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal Administrasi Publik{% endblock %}</title>
+    {% if site_setting and site_setting.favicon %}
+    <link rel="icon" href="{{ site_setting.favicon.url }}">
+    {% endif %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <style>
+        .auth-input-wrap {
+            background-color: #f1f5f9;
+            border: 1.5px solid transparent;
+            transition: all 0.18s ease;
+        }
+        .auth-input-wrap:focus-within {
+            background-color: #ffffff;
+            border-color: #0c5a5c;
+            box-shadow: 0 0 0 3px rgba(12, 90, 92, 0.10);
+        }
+        .auth-input-field {
+            background: transparent;
+            outline: none;
+        }
+        .auth-input-field::placeholder {
+            color: #94a3b8;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="font-sans antialiased bg-[#0a4b4f] md:bg-[#eef2f5] text-slate-800">
+
+    <div class="min-h-screen flex flex-col md:flex-row md:items-center md:justify-center md:p-6 lg:p-8">
+        <div class="flex-1 md:flex-none w-full md:max-w-[920px] flex flex-col md:grid md:grid-cols-12 md:bg-white md:rounded-[28px] md:shadow-2xl md:shadow-slate-900/10 md:border md:border-slate-200/70 md:overflow-hidden" data-aos="fade-up" data-aos-duration="550">
+
+            <!-- HEADER MOBILE (< md) -->
+            <header class="md:hidden bg-[#0a4b4f] text-white px-5 pt-6 pb-11 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                        {% if site_setting and site_setting.header_logo %}
+                            <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                        {% else %}
+                            <i class="fa-solid fa-landmark text-white/85 text-base"></i>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white leading-tight truncate">
+                            {{ site_setting.header_title|default:"Administrasi Publik" }}
+                        </p>
+                        <p class="text-[11px] text-teal-100/80 leading-tight truncate mt-0.5">
+                            {{ site_setting.header_subtitle|default:"FISIP Universitas Tadulako" }}
+                        </p>
+                    </div>
+                </div>
+                <a href="{% url 'landing:landing_home' %}" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"
+                   class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-white transition shrink-0">
+                    <i class="fa-solid fa-house text-sm"></i>
+                </a>
+            </header>
+
+            <!-- PANEL BRANDING KIRI DESKTOP (>= md) -->
+            <aside class="hidden md:flex md:col-span-5 bg-[#0a4b4f] text-white p-9 lg:p-10 flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-teal-300/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Identitas Prodi -->
+                <div class="relative z-10 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                        {% if site_setting and site_setting.header_logo %}
+                            <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                        {% else %}
+                            <i class="fa-solid fa-landmark text-white/85 text-lg"></i>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white leading-tight">
+                            {{ site_setting.header_title|default:"Administrasi Publik" }}
+                        </p>
+                        <p class="text-xs text-teal-100/80 mt-0.5">
+                            {{ site_setting.header_subtitle|default:"FISIP Universitas Tadulako" }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Deskripsi Portal -->
+                <div class="relative z-10 my-auto py-10 space-y-3.5">
+                    <h1 class="text-3xl font-extrabold tracking-tight text-white leading-[1.18]">
+                        Sistem Informasi<br>Program Studi.
+                    </h1>
+                    <p class="text-[13px] text-teal-100/80 leading-relaxed">
+                        Portal terpadu untuk mengelola data dosen, tendik, kegiatan akademik, berita, serta konfigurasi website Program Studi Administrasi Publik.
+                    </p>
+                </div>
+
+                <!-- Copyright Desktop -->
+                <div class="relative z-10 pt-5 border-t border-white/10 text-xs text-teal-100/65">
+                    &copy; 2026 FISIP UNTAD
+                </div>
+            </aside>
+
+            <!-- PANEL FORM KANAN -->
+            <section class="flex-1 md:flex-none md:col-span-7 bg-white rounded-t-[26px] -mt-5 md:mt-0 md:rounded-none px-6 py-7 sm:px-9 sm:py-8 md:px-10 md:py-9 flex flex-col justify-between shadow-lg md:shadow-none">
+                <div>
+                    <!-- Header Form + Tombol Home Desktop -->
+                    <div class="flex items-start justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-[#0c5a5c] tracking-tight leading-tight">
+                                {% block form_title %}{% endblock %}
+                            </h2>
+                            <p class="text-xs sm:text-[13px] text-slate-500 mt-1 leading-relaxed">
+                                {% block form_subtitle %}{% endblock %}
+                            </p>
+                        </div>
+                        <a href="{% url 'landing:landing_home' %}" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"
+                           class="hidden md:flex w-10 h-10 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-600 hover:text-[#0c5a5c] items-center justify-center transition shrink-0">
+                            <i class="fa-solid fa-house text-sm"></i>
+                        </a>
+                    </div>
+
+                    <!-- Pesan Validasi / Notifikasi -->
+                    {% if messages %}
+                    <div class="mb-5 space-y-2">
+                        {% for message in messages %}
+                        <div class="p-3 rounded-xl text-xs flex items-start gap-2.5 border {% if 'error' in message.tags %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">
+                            <i class="fa-solid {% if 'error' in message.tags %}fa-circle-exclamation text-rose-500{% else %}fa-circle-check text-emerald-500{% endif %} mt-0.5 shrink-0"></i>
+                            <span class="leading-relaxed">{{ message }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% block auth_form %}{% endblock %}
+                </div>
+
+                <!-- Footer Bantuan & Copyright Mobile -->
+                <footer class="border-t border-slate-100 pt-4 mt-6 text-center space-y-1.5">
+                    <p class="text-xs text-slate-500">
+                        Jika mengalami kendala, silakan hubungi
+                        <a href="{{ whatsapp_chat_url|default:'https://wa.me/6287756297493' }}?text=Halo%20Administrator%2C%20saya%20membutuhkan%20bantuan%20akses%20Sistem%20Informasi%20Administrasi%20Publik."
+                           target="_blank" rel="noopener noreferrer"
+                           class="font-bold text-[#0c5a5c] hover:underline">
+                            Administrator
+                        </a>
+                    </p>
+                    <p class="md:hidden text-[11px] text-slate-400">
+                        &copy; 2026 FISIP UNTAD
+                    </p>
+                </footer>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        function togglePasswordEye(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn ? btn.querySelector('i') : null;
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        if (window.AOS) {
+            AOS.init({
+                duration: 550,
+                once: true,
+                easing: 'ease-out-cubic',
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
