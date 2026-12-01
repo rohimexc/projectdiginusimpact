@@ -305,3 +305,64 @@ class CMSViewTests(TestCase):
         self.assertEqual(self.client.get(reverse('admin:cms_menu_changelist')).status_code, 200)
         self.assertEqual(self.client.get(reverse('admin:cms_page_changelist')).status_code, 200)
         self.assertEqual(self.client.get(reverse('admin:cms_page_change', args=[self.draft_page.pk])).status_code, 200)
+
+    def test_admin_portal_cms_crud_and_permissions(self):
+        non_admin = User.objects.create_user(username='mahasiswa', password='UserPass123!', role='USER')
+        self.client.login(username='mahasiswa', password='UserPass123!')
+        resp_denied = self.client.get(reverse('cms_admin_menu_list'))
+        self.assertRedirects(resp_denied, reverse('user_login'), fetch_redirect_response=False)
+
+        self.client.login(username='staff_cms', password='StaffPassword123!')
+        self.assertEqual(self.client.get(reverse('cms_admin_menu_list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('cms_admin_page_list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('cms_admin_menu_create')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('cms_admin_page_create')).status_code, 200)
+
+        # Create page via Admin Portal
+        resp_create_page = self.client.post(reverse('cms_admin_page_create'), {
+            'title': 'Panduan Portal',
+            'slug': 'panduan-portal',
+            'content_type': 'html',
+            'status': 'published',
+            'html_content': '<p>Panduan Portal CMS</p>',
+            'meta_description': 'Ringkasan panduan portal',
+            'action': 'save',
+        })
+        self.assertRedirects(resp_create_page, reverse('cms_admin_page_list'))
+        created_page = Page.objects.get(slug='panduan-portal')
+
+        # Edit & Toggle status
+        self.assertEqual(self.client.get(reverse('cms_admin_page_update', args=[created_page.pk])).status_code, 200)
+        self.client.post(reverse('cms_admin_page_toggle', args=[created_page.pk]))
+        created_page.refresh_from_db()
+        self.assertEqual(created_page.status, 'draft')
+
+        # Create parent and child menu via Admin Portal
+        self.client.post(reverse('cms_admin_menu_create'), {
+            'title': 'Menu Portal Induk',
+            'target': '_self',
+            'order': 1,
+            'is_active': 'on',
+            'url_override': '#',
+        })
+        parent_menu = Menu.objects.get(title='Menu Portal Induk')
+        self.client.post(reverse('cms_admin_menu_create'), {
+            'title': 'Submenu Portal',
+            'parent': parent_menu.pk,
+            'page': created_page.pk,
+            'target': '_self',
+            'order': 1,
+            'is_active': 'on',
+        })
+        sub_menu = Menu.objects.get(title='Submenu Portal')
+        self.assertEqual(self.client.get(reverse('cms_admin_menu_list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('cms_admin_menu_update', args=[sub_menu.pk])).status_code, 200)
+
+        # Toggle & Delete menu/page
+        self.client.post(reverse('cms_admin_menu_toggle', args=[sub_menu.pk]))
+        sub_menu.refresh_from_db()
+        self.assertFalse(sub_menu.is_active)
+        self.client.post(reverse('cms_admin_menu_delete', args=[parent_menu.pk]))
+        self.assertFalse(Menu.objects.filter(pk=parent_menu.pk).exists())
+        self.client.post(reverse('cms_admin_page_delete', args=[created_page.pk]))
+        self.assertFalse(Page.objects.filter(pk=created_page.pk).exists())

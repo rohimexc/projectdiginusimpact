@@ -52,3 +52,43 @@ class MenuAdminForm(forms.ModelForm):
             descendants.append(child)
             descendants.extend(self._get_descendants(child, visited))
         return descendants
+
+
+PORTAL_INPUT_CLASS = (
+    'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm '
+    'text-slate-800 placeholder:text-slate-400 focus:border-[#0b7285] focus:ring-2 '
+    'focus:ring-[#0b7285]/20 outline-none transition'
+)
+PORTAL_FILE_CLASS = (
+    'w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs '
+    'text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 '
+    'file:text-xs file:font-semibold file:bg-[#0b7285] file:text-white hover:file:bg-[#084c5a] cursor-pointer'
+)
+
+
+def _apply_portal_widget_classes(form):
+    """Memberi styling Tailwind yang seragam ke seluruh field form CMS di Admin Portal."""
+    for name, field in form.fields.items():
+        widget = field.widget
+        if isinstance(widget, forms.CheckboxInput):
+            widget.attrs.setdefault(
+                'class',
+                'w-4 h-4 rounded text-[#0b7285] border-slate-300 focus:ring-[#0b7285] cursor-pointer'
+            )
+        elif isinstance(widget, forms.ClearableFileInput):
+            widget.attrs.setdefault('class', PORTAL_FILE_CLASS)
+        elif name != 'html_content':
+            existing = widget.attrs.get('class', '')
+            widget.attrs['class'] = f"{existing} {PORTAL_INPUT_CLASS}".strip()
+
+
+class PortalPageForm(PageAdminForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_portal_widget_classes(self)
+
+
+class PortalMenuForm(MenuAdminForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_portal_widget_classes(self)

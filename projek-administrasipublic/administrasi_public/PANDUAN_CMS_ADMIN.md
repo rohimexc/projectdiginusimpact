@@ -1,12 +1,12 @@
 # Panduan Singkat Penggunaan CMS (Dynamic Menu & Page Management) untuk Admin
 
-Fitur **CMS (Content Management System)** memungkinkan Admin mengatur seluruh struktur menu navigasi navbar beserta halaman dan dokumennya secara langsung melalui **Django Admin** (`/admin/cms/`) tanpa perlu mengubah source code atau melakukan deploy ulang.
+Fitur **CMS (Content Management System)** memungkinkan Admin mengatur seluruh struktur menu navigasi navbar beserta halaman dan dokumennya secara langsung melalui **Admin Portal** (`/dashboard/cms/menus/` dan `/dashboard/cms/pages/`) maupun **Django Admin** (`/admin/cms/`) tanpa perlu mengubah source code atau melakukan deploy ulang.
 
 ---
 
-## 1. Mengelola Halaman Dinamis (`Daftar Halaman CMS` / `Page`)
+## 1. Mengelola Halaman Dinamis (`CMS & Pengaturan → Halaman Dinamis`)
 
-Masuk ke **Django Admin → CMS → Daftar Halaman CMS → Tambah Halaman CMS**.
+Masuk ke **Dashboard Admin → Menu Sidebar: CMS & Pengaturan → Halaman Dinamis → Buat Halaman Baru**.
 
 ### Langkah Pengisian:
 1. **Judul Halaman (`title`) & Slug URL (`slug`)**:
@@ -29,9 +29,9 @@ Masuk ke **Django Admin → CMS → Daftar Halaman CMS → Tambah Halaman CMS**.
 
 ---
 
-## 2. Mengelola Menu Navbar (`Daftar Menu Navigasi` / `Menu`)
+## 2. Mengelola Menu Navbar (`CMS & Pengaturan → Menu Navigasi`)
 
-Masuk ke **Django Admin → CMS → Daftar Menu Navigasi**.
+Masuk ke **Dashboard Admin → Menu Sidebar: CMS & Pengaturan → Menu Navigasi**.
 
 ### Langkah Pengisian:
 1. **Nama / Label Menu (`title`)**: Teks yang tampil pada navbar.
