@@ -284,7 +284,7 @@
               {% for dosen in daftar_dosen %}
                 <div class="swiper-slide h-auto">
                   <div 
-                    class="dosen-card h-full bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between"
+                    class="dosen-card group relative h-full bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
                     data-nama="{{ dosen.nama|lower }}"
                     data-nip="{{ dosen.nip|default:''|lower }}"
                     data-nidn="{{ dosen.nidn|default:''|lower }}"
@@ -306,7 +306,7 @@
 
                       <div class="p-4">
                         <span class="text-[10px] font-semibold text-[#0b7285] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full inline-block mb-2">
-                          {{ dosen.jabatan|default:"Dosen Tetap" }}
+                          {{ dosen.jabatan_fungsional|default:dosen.jabatan|default:"Dosen Tetap" }}
                         </span>
                         <h3 class="text-sm font-bold text-slate-800 leading-snug line-clamp-2 mb-1">
                           {{ dosen.nama }}
@@ -324,6 +324,53 @@
                       </a>
                     </div>
                     {% endif %}
+
+                    <!-- ================= SISI BELAKANG (OVERLAY MENUMPUK SAAT HOVER PERSIS TENDIK) ================= -->
+                    <div
+                      class="absolute inset-0 bg-[#0b7285] text-white p-6 rounded-2xl flex flex-col justify-center border-2 border-[#fab005]/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                      <h2 class="text-sm font-bold uppercase tracking-wider mb-3 leading-snug line-clamp-2">
+                        {{ dosen.nama }}
+                      </h2>
+
+                      <div class="w-full border-b border-white/20 mb-4"></div>
+
+                      <div class="space-y-2.5 text-xs leading-relaxed">
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">NIDN:</span>
+                          <span class="font-semibold text-right font-mono truncate">{{ dosen.nidn|default:"-" }}</span>
+                        </div>
+
+                        {% if dosen.nip %}
+                          <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                            <span class="font-medium text-slate-200 shrink-0">NIP:</span>
+                            <span class="font-semibold text-right font-mono truncate">{{ dosen.nip }}</span>
+                          </div>
+                        {% endif %}
+
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">Keilmuan:</span>
+                          <span class="font-semibold text-right truncate">{{ dosen.bidang_keahlian|default:dosen.bidang_ilmu|default:"-" }}</span>
+                        </div>
+
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">Jabatan:</span>
+                          <span class="font-semibold text-right truncate">{{ dosen.jabatan_fungsional|default:dosen.jabatan|default:"Dosen Tetap" }}</span>
+                        </div>
+
+                        <div class="flex justify-between items-center border-b border-white/10 pb-2 gap-2">
+                          <span class="font-medium text-slate-200 shrink-0">Status:</span>
+                          <span class="font-semibold text-right text-[#fab005]">{{ dosen.status_kepegawaian|default:dosen.status|default:"Dosen" }}</span>
+                        </div>
+                      </div>
+
+                      {% if dosen.pk %}
+                        <div class="pt-4 mt-2">
+                          <a href="{% url 'tenaga_pendidik_detail' dosen.pk %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#fab005] hover:text-white transition">
+                            Lihat Profil &rarr;
+                          </a>
+                        </div>
+                      {% endif %}
+                    </div>
                   </div>
                 </div>
               {% endfor %}
