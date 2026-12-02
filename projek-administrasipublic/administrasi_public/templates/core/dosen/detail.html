@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   {% if site_settings.favicon %}
     <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
@@ -11,6 +11,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- AOS Animation CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
   <!-- Swiper Carousel CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <script>
@@ -31,6 +33,26 @@
     }
   </script>
   <style>
+    @media (max-width: 768px) {
+      body, html {
+        overflow-x: hidden !important;
+      }
+      [data-aos] {
+        transition-duration: 450ms !important;
+        transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1) !important;
+      }
+      [data-aos="fade-left"],
+      [data-aos="fade-right"] {
+        transform: translate3d(0, 20px, 0) !important;
+      }
+      [data-aos="fade-left"].aos-animate,
+      [data-aos="fade-right"].aos-animate {
+        transform: translate3d(0, 0, 0) !important;
+      }
+      [data-aos][data-aos-delay] {
+        transition-delay: 50ms !important;
+      }
+    }
     .custom-carousel-swiper {
       padding-bottom: 48px !important;
       position: relative;
@@ -51,11 +73,16 @@
 </head>
 <body class="font-poppins bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
 
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/{{ site_settings.clean_whatsapp|default:'6285330144401' }}" target="_blank" rel="noopener noreferrer" title="Hubungi via WhatsApp" class="fixed bottom-6 right-6 bg-[#25d366] text-white w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg z-50 hover:scale-110 transition duration-200">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
   <!-- Unified Navbar -->
   {% include 'components/navbar.html' %}
 
   <!-- Header Banner -->
-  <header class="bg-brand-darkteal text-white pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
+  <header data-aos="fade-down" data-aos-duration="600" class="bg-brand-darkteal text-white pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
     <div class="max-w-5xl mx-auto">
       <nav aria-label="Breadcrumb" class="text-xs text-slate-300 mb-2.5 flex flex-wrap items-center gap-1.5">
         <a href="{% url 'home' %}" class="hover:text-brand-gold hover:underline transition-colors">Beranda</a>
@@ -72,7 +99,7 @@
 
   <!-- Konten Profil -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 mb-16 pb-12 w-full flex-1">
-    <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden p-5 sm:p-8 flex flex-col md:flex-row gap-6 sm:gap-8 items-start">
+    <div data-aos="fade-up" data-aos-duration="600" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden p-5 sm:p-8 flex flex-col md:flex-row gap-6 sm:gap-8 items-start">
       
       <!-- Foto Persegi (1:1) / Rasio 4:5 -->
       <div class="w-full md:w-72 aspect-square rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 shadow-sm border border-slate-100">
@@ -135,7 +162,7 @@
           {% if dosen.email %}
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <span class="text-slate-400 block mb-0.5">Email</span>
-              <span class="font-semibold text-slate-700 text-sm">{{ dosen.email }}</span>
+              <span class="font-semibold text-slate-700 text-sm break-all">{{ dosen.email }}</span>
             </div>
           {% endif %}
           {% if dosen.no_hp %}
@@ -157,7 +184,7 @@
 
     <!-- ================= DOSEN LAINNYA (CAROUSEL 3-2-1) ================= -->
     {% if dosen_lainnya %}
-      <section class="mt-12 pt-10 border-t border-slate-200">
+      <section data-aos="fade-up" data-aos-duration="600" class="mt-12 pt-10 border-t border-slate-200">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg sm:text-xl font-bold text-brand-teal">Tenaga Pengajar (Dosen) Lainnya</h3>
@@ -216,9 +243,21 @@
     {% endif %}
   </main>
 
+  <!-- UNIFIED FOOTER COMPONENT -->
+  {% include 'core/footer.html' %}
+
+  <!-- AOS Animation JS -->
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
   <!-- Swiper Carousel JS -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script>
+    AOS.init({
+      duration: window.innerWidth < 768 ? 450 : 650,
+      offset: window.innerWidth < 768 ? 25 : 60,
+      once: true,
+      easing: 'ease-out-cubic'
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
       if (document.querySelector('.dosen-terkait-swiper')) {
         new Swiper('.dosen-terkait-swiper', {

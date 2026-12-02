@@ -39,8 +39,35 @@
 
   <!-- AOS Animation CSS -->
   <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <style>
+    @media (max-width: 768px) {
+      body, html {
+        overflow-x: hidden !important;
+      }
+      [data-aos] {
+        transition-duration: 450ms !important;
+        transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1) !important;
+      }
+      [data-aos="fade-left"],
+      [data-aos="fade-right"] {
+        transform: translate3d(0, 20px, 0) !important;
+      }
+      [data-aos="fade-left"].aos-animate,
+      [data-aos="fade-right"].aos-animate {
+        transform: translate3d(0, 0, 0) !important;
+      }
+      [data-aos][data-aos-delay] {
+        transition-delay: 50ms !important;
+      }
+    }
+  </style>
 </head>
 <body class="font-poppins bg-[#f8fafc] text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/{{ site_settings.clean_whatsapp|default:'6285330144401' }}" target="_blank" rel="noopener noreferrer" title="Hubungi via WhatsApp" class="fixed bottom-6 right-6 bg-[#25d366] text-white w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg z-50 hover:scale-110 transition duration-200">
+    <i class="fab fa-whatsapp"></i>
+  </a>
 
   <!-- Unified Dynamic Navbar Component -->
   {% include 'components/navbar.html' %}
@@ -57,17 +84,17 @@
   {% endif %}
 
   <!-- Konten Utama -->
-  <main class="flex-1 pt-24 sm:pt-28 pb-20 px-4 sm:px-6 {% if is_preview %}mt-8{% endif %}">
-    <div class="max-w-5xl mx-auto">
+  <main class="flex-1 pt-24 sm:pt-28 pb-24 sm:pb-20 px-4 sm:px-6 {% if is_preview %}mt-8{% endif %}">
+    <div class="max-w-6xl mx-auto">
       
       <!-- Header Halaman & Breadcrumb -->
-      <header data-aos="fade-down" data-aos-duration="600" class="mb-6 sm:mb-8">
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-2 sm:mb-2.5">
+      <header data-aos="fade-down" data-aos-duration="600" class="mb-6 sm:mb-8 text-center sm:text-left">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs text-slate-500 mb-2 sm:mb-2.5">
           <a href="{% url 'home' %}" class="hover:text-teal-800 hover:underline transition-colors">Beranda</a>
           <span class="text-slate-400">›</span>
           <span class="font-medium text-teal-800">{{ page.title }}</span>
         </nav>
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0D636D] tracking-tight mb-2">
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0b7285] tracking-tight mb-2">
           {{ page.title }}
         </h1>
         {% if page.meta_description %}
@@ -98,7 +125,12 @@
   <!-- AOS Script -->
   <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
   <script>
-    AOS.init({ once: true, duration: 600 });
+    AOS.init({
+      duration: window.innerWidth < 768 ? 450 : 650,
+      offset: window.innerWidth < 768 ? 25 : 60,
+      once: true,
+      easing: 'ease-out-cubic'
+    });
   </script>
 </body>
 </html>

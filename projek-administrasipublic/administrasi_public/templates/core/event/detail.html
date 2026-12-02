@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   {% if site_settings.favicon %}
     <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
@@ -18,6 +18,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
+  <!-- AOS Animation CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
   <!-- Swiper Carousel CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
@@ -41,6 +44,26 @@
     }
   </script>
   <style>
+    @media (max-width: 768px) {
+      body, html {
+        overflow-x: hidden !important;
+      }
+      [data-aos] {
+        transition-duration: 450ms !important;
+        transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1) !important;
+      }
+      [data-aos="fade-left"],
+      [data-aos="fade-right"] {
+        transform: translate3d(0, 20px, 0) !important;
+      }
+      [data-aos="fade-left"].aos-animate,
+      [data-aos="fade-right"].aos-animate {
+        transform: translate3d(0, 0, 0) !important;
+      }
+      [data-aos][data-aos-delay] {
+        transition-delay: 50ms !important;
+      }
+    }
     .prose-content {
       line-height: 1.8;
       font-size: 0.875rem;
@@ -97,10 +120,10 @@
   <main class="flex-grow pt-24 sm:pt-28 pb-24 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
 
     <!-- Breadcrumb Navigasi Minimalis & Fungsional -->
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-6">
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-6" data-aos="fade-down" data-aos-duration="500">
       <a href="{% url 'home' %}" class="hover:text-teal-800 hover:underline transition-colors">Beranda</a>
       <span class="text-slate-400">›</span>
-      <a href="{% url 'event_list' %}" class="hover:text-teal-800 hover:underline transition-colors">Agenda & Event</a>
+      <a href="{% url 'event_list' %}" class="hover:text-teal-800 hover:underline transition-colors">Agenda &amp; Event</a>
       <span class="text-slate-400">›</span>
       <span class="font-medium text-teal-800 truncate max-w-xs sm:max-w-md">{{ event.judul }}</span>
     </nav>
@@ -109,7 +132,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
       
       <!-- Kolom Kiri: Poster Rasio 4:5 & Tombol Aksi (lg:col-span-5) -->
-      <div class="lg:col-span-5 flex flex-col gap-5">
+      <div class="lg:col-span-5 flex flex-col gap-5" data-aos="fade-up" data-aos-duration="600">
         <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm p-3">
           <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 shadow-inner">
             {% if event.poster %}
@@ -163,7 +186,7 @@
       </div>
 
       <!-- Kolom Kanan: Judul, Info Spesifikasi & Deskripsi (lg:col-span-7) -->
-      <div class="lg:col-span-7 flex flex-col gap-6">
+      <div class="lg:col-span-7 flex flex-col gap-6" data-aos="fade-up" data-aos-delay="100" data-aos-duration="600">
         
         <!-- Header Judul -->
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
@@ -236,7 +259,7 @@
 
     <!-- Rekomendasi Event Lainnya (Carousel 3-2-1) -->
     {% if event_lainnya %}
-      <div class="mt-12 pt-10 border-t border-slate-200">
+      <div class="mt-12 pt-10 border-t border-slate-200" data-aos="fade-up" data-aos-duration="600">
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-lg sm:text-xl font-bold text-brand-teal">Agenda & Event Terdekat Lainnya</h3>
@@ -304,48 +327,6 @@
   {% include 'core/footer.html' %}
 
   <script>
-    // Mobile Navbar Drawer & Accordion
-    function toggleMobileMenu() {
-      const drawer = document.getElementById('mobile-menu-drawer');
-      const backdrop = document.getElementById('mobile-menu-backdrop');
-      const iconBars = document.getElementById('menu-icon-bars');
-      const iconClose = document.getElementById('menu-icon-close');
-      if (!drawer) return;
-      if (drawer.classList.contains('hidden')) {
-        drawer.classList.remove('hidden');
-        if (backdrop) backdrop.classList.remove('hidden');
-        if (iconBars) iconBars.classList.add('hidden');
-        if (iconClose) iconClose.classList.remove('hidden');
-      } else {
-        drawer.classList.add('hidden');
-        if (backdrop) backdrop.classList.add('hidden');
-        if (iconBars) iconBars.classList.remove('hidden');
-        if (iconClose) iconClose.classList.add('hidden');
-      }
-    }
-
-    function closeMobileMenu() {
-      const drawer = document.getElementById('mobile-menu-drawer');
-      const backdrop = document.getElementById('mobile-menu-backdrop');
-      const iconBars = document.getElementById('menu-icon-bars');
-      const iconClose = document.getElementById('menu-icon-close');
-      if (drawer) {
-        drawer.classList.add('hidden');
-        if (backdrop) backdrop.classList.add('hidden');
-        if (iconBars) iconBars.classList.remove('hidden');
-        if (iconClose) iconClose.classList.add('hidden');
-      }
-    }
-
-    function toggleMobileAccordion(id) {
-      const el = document.getElementById(id);
-      const icon = document.getElementById(id.replace('-menu', '-icon'));
-      if (el) {
-        el.classList.toggle('hidden');
-        if (icon) icon.classList.toggle('rotate-180');
-      }
-    }
-
     function salinLinkEvent() {
       navigator.clipboard.writeText(window.location.href).then(() => {
         const textEl = document.getElementById('btnSalinText');
@@ -360,7 +341,16 @@
   </script>
   <!-- Swiper Carousel JS -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <!-- AOS Animation JS -->
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
   <script>
+    AOS.init({
+      duration: window.innerWidth < 768 ? 450 : 650,
+      offset: window.innerWidth < 768 ? 25 : 60,
+      once: true,
+      easing: 'ease-out-cubic'
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
       if (document.querySelector('.event-terkait-swiper')) {
         new Swiper('.event-terkait-swiper', {
