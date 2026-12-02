@@ -7,12 +7,18 @@
         <!-- Header Logo & Portal -->
         <div class="flex items-center justify-between pb-5 border-b border-white/15">
             <div class="flex items-center gap-3 min-w-0">
+                {% if site_setting and site_setting.header_logo %}
+                <div class="w-10 h-10 bg-white/10 border border-white/15 rounded-xl flex items-center justify-center shadow-2xs shrink-0 overflow-hidden p-1">
+                    <img src="{{ site_setting.header_logo.url }}" alt="{{ site_setting.header_title|default:'Admin Portal' }}" class="w-full h-full object-contain">
+                </div>
+                {% else %}
                 <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow shrink-0">
                     <span class="text-xs font-bold text-red-600">🏛️</span>
                 </div>
-                <div>
-                    <h2 class="text-sm font-bold text-white tracking-wide leading-tight">Admin Portal</h2>
-                    <p class="text-amber-300 text-[10px] font-semibold tracking-wider uppercase">Administrasi Publik</p>
+                {% endif %}
+                <div class="min-w-0">
+                    <h2 class="text-sm font-bold text-white tracking-wide leading-tight truncate">Admin Portal</h2>
+                    <p class="text-amber-300 text-[10px] font-semibold tracking-wider uppercase truncate">{{ site_setting.header_title|default:"Administrasi Publik" }}</p>
                 </div>
             </div>
             <!-- Tombol Close Sidebar Khusus Mobile / Tablet -->
