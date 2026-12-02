@@ -129,24 +129,20 @@ class SiteSettingForm(forms.ModelForm):
 class SocialMediaForm(forms.ModelForm):
     class Meta:
         model = SocialMedia
-        fields = ['platform', 'url', 'order', 'is_active']
+        fields = ['platform', 'url']
         widgets = {
             'platform': forms.Select(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs'}),
             'url': forms.URLInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'https://...'}),
-            'order': forms.NumberInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'min': '1'}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-teal-600 rounded border-slate-300'}),
         }
 
 
 class QuickLinkForm(forms.ModelForm):
     class Meta:
         model = QuickLink
-        fields = ['title', 'url', 'file', 'open_in_new_tab', 'order', 'is_active']
+        fields = ['title', 'url', 'file', 'open_in_new_tab']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'Judul Tautan'}),
             'url': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'URL (opsional jika file diisi)'}),
             'file': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS}),
             'open_in_new_tab': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-teal-600 rounded border-slate-300'}),
-            'order': forms.NumberInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'min': '1'}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-teal-600 rounded border-slate-300'}),
         }

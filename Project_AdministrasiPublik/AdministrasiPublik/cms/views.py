@@ -298,8 +298,13 @@ def dashboard_social_create(request):
         if form.is_valid():
             social = form.save(commit=False)
             social.setting = settings_obj
+            social.order = settings_obj.social_media_list.count() + 1
+            social.is_active = True
             social.save()
             messages.success(request, f"Sosial media {social.get_platform_display()} berhasil ditambahkan.")
+        else:
+            err_msg = next((str(e[0]) for e in form.errors.values() if e), "Data sosial media tidak valid.")
+            messages.error(request, f"Gagal menambahkan sosial media: {err_msg}")
     return redirect(reverse('cms:dashboard_site_settings') + '?tab=sosmed')
 
 
@@ -324,8 +329,13 @@ def dashboard_quicklink_create(request):
         if form.is_valid():
             link = form.save(commit=False)
             link.setting = settings_obj
+            link.order = settings_obj.quick_links.count() + 1
+            link.is_active = True
             link.save()
             messages.success(request, f"Tautan cepat '{link.title}' berhasil ditambahkan.")
+        else:
+            err_msg = next((str(e[0]) for e in form.errors.values() if e), "Data tautan cepat tidak valid.")
+            messages.error(request, f"Gagal menambahkan tautan cepat: {err_msg}")
     return redirect(reverse('cms:dashboard_site_settings') + '?tab=tautan')
 
 
