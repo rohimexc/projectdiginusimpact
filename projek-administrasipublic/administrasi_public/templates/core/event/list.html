@@ -109,24 +109,24 @@
   <main class="flex-1 pt-24 sm:pt-28 pb-24 sm:pb-20 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
       
-      <!-- Header Halaman & Eyebrow -->
-      <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10" data-aos="fade-up">
+      <!-- BLOK 1 AOS: Header Halaman (Konsisten dengan Berita, Galeri, Dosen & Tendik) -->
+      <header data-aos="fade-down" data-aos-duration="600" class="mb-6 sm:mb-8 text-center sm:text-left">
         <!-- Breadcrumb Navigasi Minimalis & Fungsional -->
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-500 mb-2 sm:mb-2.5">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs text-slate-500 mb-2 sm:mb-2.5">
           <a href="{% url 'home' %}" class="hover:text-teal-800 hover:underline transition-colors">Beranda</a>
           <span class="text-slate-400">›</span>
-          <span class="font-medium text-teal-800">Agenda & Event Terdekat</span>
+          <span class="font-medium text-teal-800">Agenda &amp; Event Terdekat</span>
         </nav>
-        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0D636D] tracking-tight mb-2">
-          Agenda & Event Terdekat
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0b7285] tracking-tight mb-2">
+          Agenda &amp; Event Terdekat
         </h1>
-        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+        <p class="text-xs sm:text-sm text-slate-500 font-normal">
           Jadwal kegiatan akademik, seminar nasional, kuliah umum, workshop, dan agenda kemahasiswaan Program Studi Administrasi Publik FISIP Universitas Tadulako.
         </p>
-      </div>
+      </header>
 
       <!-- Kotak Pencarian & Filter Kapsul (Pill-Shaped Modern) -->
-      <div class="max-w-4xl mx-auto mb-8 sm:mb-10" data-aos="fade-up" data-aos-delay="100">
+      <div class="w-full mb-8 sm:mb-10" data-aos="fade-up" data-aos-delay="100">
         <div class="bg-white rounded-3xl md:rounded-full border border-slate-200 p-2 sm:p-2.5 shadow-xs">
           <form method="GET" action="{% url 'event_list' %}" class="flex flex-col md:flex-row items-center gap-2">
             {% if kategori_selected %}
