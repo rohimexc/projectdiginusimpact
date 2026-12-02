@@ -164,8 +164,7 @@
                   </p>
                   <p class="text-[10px] text-slate-400 break-all mt-0.5">{{ u.email|default:"-" }}</p>
                   <p class="text-[10px] text-slate-400 mt-1">
-                    Login: {% if u.last_login %}{{ u.last_login|date:"d M Y, H:i" }}{% else %}Belum pernah login{% endif
-                    %}
+                    Login: {% if u.last_login %}{{ u.last_login|date:"d M Y, H:i" }}{% else %}Belum pernah login{% endif %}
                   </p>
                 </div>
               </div>

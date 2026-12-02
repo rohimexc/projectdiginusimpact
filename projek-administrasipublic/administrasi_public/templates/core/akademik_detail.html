@@ -214,8 +214,7 @@
           <!-- KONDISI B: HANYA FILE PDF YANG DIUNGGAH (PREVIEW PDF LANGSUNG) -->
           {% if kondisi == 'B' or not halaman.isi and halaman.file_utama %}
           <div class="mb-4">
-            {% include 'components/document_viewer.html' with doc_title=halaman.nama_file_utama|default:halaman.judul
-            doc_file=halaman.file_utama viewer_id="akademik_utama" %}
+            {% include 'components/document_viewer.html' with doc_title=halaman.nama_file_utama|default:halaman.judul doc_file=halaman.file_utama viewer_id="akademik_utama" %}
           </div>
 
           <!-- KONDISI C: ADA KONTEN TEKS DAN/ATAU LAMPIRAN FILE -->
@@ -237,8 +236,7 @@
               <i class="fas fa-file-pdf text-[#0b7285]"></i>
               <span>{{ halaman.nama_file_utama|default:"Dokumen Lampiran:" }}</span>
             </h3>
-            {% include 'components/document_viewer.html' with doc_title=halaman.nama_file_utama|default:halaman.judul
-            doc_file=halaman.file_utama viewer_id="akademik_file" %}
+            {% include 'components/document_viewer.html' with doc_title=halaman.nama_file_utama|default:halaman.judul doc_file=halaman.file_utama viewer_id="akademik_file" %}
           </div>
           {% endif %}
           {% endif %}

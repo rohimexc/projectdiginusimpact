@@ -120,8 +120,7 @@
                             '{{ d.nama|escapejs }}',
                             '{% if d.foto %}{{ d.foto.url }}{% endif %}',
                             '{{ d.get_jenis_kelamin_display|default:d.jenis_kelamin|escapejs }}',
-                            '{{ d.bidang_ilmu|default:" -"|escapejs
-                  }}', '{{ d.status_kepegawaian|default:d.status|default:"-"|escapejs }}'
+                            '{{ d.bidang_ilmu|default:"-"|escapejs }}', '{{ d.status_kepegawaian|default:d.status|default:"-"|escapejs }}'
                   , '{{ d.jabatan_fungsional|default:"-"|escapejs }}' , '{{ d.pangkat_golongan|default:"-"|escapejs }}'
                   , '{{ d.nip|default:"-"|escapejs }}' , '{{ d.nidn|default:"-"|escapejs }}'
                   , '{{ d.nidk|default:"-"|escapejs }}' , '{{ d.nuptk|default:"-"|escapejs }}'
@@ -190,8 +189,7 @@
                                 '{{ d.nama|escapejs }}',
                                 '{% if d.foto %}{{ d.foto.url }}{% endif %}',
                                 '{{ d.get_jenis_kelamin_display|default:d.jenis_kelamin|escapejs }}',
-                                '{{ d.bidang_ilmu|default:" -"|escapejs
-                      }}', '{{ d.status_kepegawaian|default:d.status|default:"-"|escapejs }}'
+                                '{{ d.bidang_ilmu|default:"-"|escapejs }}', '{{ d.status_kepegawaian|default:d.status|default:"-"|escapejs }}'
                       , '{{ d.jabatan_fungsional|default:"-"|escapejs }}'
                       , '{{ d.pangkat_golongan|default:"-"|escapejs }}' , '{{ d.nip|default:"-"|escapejs }}'
                       , '{{ d.nidn|default:"-"|escapejs }}' , '{{ d.nidk|default:"-"|escapejs }}'
