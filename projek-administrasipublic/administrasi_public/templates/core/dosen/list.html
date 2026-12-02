@@ -362,7 +362,7 @@
     document.addEventListener('DOMContentLoaded', function() {
       if (document.querySelector('.dosen-sorotan-swiper')) {
         window.dosenSwiperInstance = new Swiper('.dosen-sorotan-swiper', {
-          slidesPerView: 1.15,
+          slidesPerView: 1,
           spaceBetween: 16,
           grabCursor: true,
           loop: false,
@@ -375,9 +375,9 @@
             clickable: true,
           },
           breakpoints: {
-            480: {
+            640: {
               slidesPerView: 2,
-              spaceBetween: 16,
+              spaceBetween: 20,
             },
             768: {
               slidesPerView: 3,

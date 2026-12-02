@@ -78,7 +78,6 @@
       padding-bottom: 46px !important;
     }
     .tendik-sorotan-swiper .swiper-slide {
-      width: auto !important;
       height: auto !important;
     }
     .tendik-sorotan-swiper .swiper-pagination-bullet {
@@ -201,9 +200,9 @@
             <div class="swiper-wrapper">
               {% for tendik in tenaga_kependidikan_list %}
                 <div class="swiper-slide">
-                  <!-- Card Container (Rasio Asli 100% Dipertahankan: w-72 h-[380px] dengan frame foto h-[270px]) -->
+                  <!-- Card Container (Responsif 1 slide penuh di HP, rapi di tablet & desktop) -->
                   <div
-                    class="tendik-card group relative w-72 h-[380px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
+                    class="tendik-card group relative w-full h-[380px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
                     data-nama="{{ tendik.nama|lower }}"
                     data-nip="{{ tendik.nip|default:''|lower }}"
                     data-bidang="{{ tendik.bidang_ilmu|default:''|lower }} {{ tendik.unit_kerja|default:''|lower }}"
@@ -300,8 +299,8 @@
     document.addEventListener('DOMContentLoaded', function() {
       if (document.querySelector('.tendik-sorotan-swiper')) {
         new Swiper('.tendik-sorotan-swiper', {
-          slidesPerView: 'auto',
-          spaceBetween: 24,
+          slidesPerView: 1,
+          spaceBetween: 16,
           grabCursor: true,
           loop: false,
           navigation: {
@@ -311,6 +310,20 @@
           pagination: {
             el: '.tendik-sorotan-swiper .swiper-pagination',
             clickable: true,
+          },
+          breakpoints: {
+            640: {
+              slidesPerView: 2,
+              spaceBetween: 20,
+            },
+            768: {
+              slidesPerView: 3,
+              spaceBetween: 20,
+            },
+            1024: {
+              slidesPerView: 4,
+              spaceBetween: 24,
+            },
           },
         });
       }
