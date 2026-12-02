@@ -34,6 +34,11 @@ def audit_log_view(request):
     if not request.user.is_superuser:
         messages.error(request, "Akses ditolak!")
         return redirect('landing:dashboard_admin')
-        
-    logs = AuditLog.objects.all().order_by('-waktu')
-    return render(request, 'landing/admin/audit_log.html', {'logs': logs})
+
+    from landing.models import AuditLog as LandingAuditLog
+    logs = LandingAuditLog.objects.select_related('user').all().order_by('-waktu')
+    riwayat_login = RiwayatLogin.objects.select_related('user').all().order_by('-waktu_login')[:30]
+    return render(request, 'landing/admin/audit_log.html', {
+        'logs': logs,
+        'riwayat_login': riwayat_login,
+    })
