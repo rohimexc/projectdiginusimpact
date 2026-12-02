@@ -99,7 +99,7 @@ class SiteSettingForm(forms.ModelForm):
         model = SiteSetting
         fields = [
             'header_title', 'header_subtitle', 'favicon', 'header_logo',
-            'footer_title', 'footer_subtitle', 'footer_description', 'footer_short_address', 'footer_logo',
+            'footer_title', 'footer_subtitle', 'footer_description', 'footer_short_address',
             'contact_title', 'contact_subtitle', 'contact_address', 'contact_phone', 'contact_whatsapp', 'contact_email',
             'maps_embed_url'
         ]
@@ -114,7 +114,6 @@ class SiteSettingForm(forms.ModelForm):
             'footer_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_description': forms.Textarea(attrs={'rows': 3, 'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_short_address': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
-            'footer_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFooterLogoInput', 'accept': '.png,.webp,.svg,.jpg,.jpeg'}),
             # Kontak
             'contact_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'contact_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),

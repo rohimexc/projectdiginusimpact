@@ -148,7 +148,7 @@
         <div id="tabContent_footer" class="tab-pane bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6 {% if active_tab != 'footer' %}hidden{% endif %}">
             <div class="border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-800">Pengaturan Tampilan Footer</h3>
-                <p class="text-xs text-slate-400">Sesuaikan logo bawah, teks deskripsi program studi, dan alamat singkat footer.</p>
+                <p class="text-xs text-slate-400">Sesuaikan teks deskripsi program studi dan alamat singkat footer. Logo footer otomatis mengikuti Logo Header.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -168,32 +168,10 @@
                 <p class="text-[11px] text-slate-400 mt-1">Teks profil singkat tentang komitmen dan akreditasi program studi.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Singkat Footer</label>
-                    {{ form.footer_short_address }}
-                    <p class="text-[11px] text-slate-400 mt-1">Contoh: Kampus Bumi Tadulako, Palu</p>
-                </div>
-
-                <!-- FOOTER LOGO UPLOAD & LIVE PREVIEW -->
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                    <label class="block text-xs font-bold text-slate-800">Logo Khusus Footer (Opsional)</label>
-                    {{ form.footer_logo }}
-                    <p class="text-[11px] text-slate-400">Jika dikosongkan, footer akan otomatis menggunakan Logo Header.</p>
-                    <div class="flex items-center gap-3 pt-2">
-                        <span class="text-xs text-slate-500 font-semibold">Preview:</span>
-                        <div id="footerLogoPreviewBox" class="h-14 px-4 bg-[#005f5f] rounded-xl flex items-center justify-center border border-teal-900 shadow-inner">
-                            {% if settings_obj.footer_logo %}
-                            <img src="{{ settings_obj.footer_logo.url }}" id="footerLogoImg" class="h-12 w-auto object-contain" alt="Logo Footer"
-                                 onerror="this.classList.add('hidden'); const ph=document.getElementById('footerLogoPlaceholder'); if(ph) ph.classList.remove('hidden');">
-                            <span id="footerLogoPlaceholder" class="text-xs text-teal-200 font-medium italic hidden">Mengikuti Logo Header</span>
-                            {% else %}
-                            <span id="footerLogoPlaceholder" class="text-xs text-teal-200 font-medium italic">Mengikuti Logo Header</span>
-                            <img id="footerLogoImg" class="h-12 w-auto object-contain hidden" alt="Logo Footer">
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+            <div class="pt-4 border-t border-slate-100">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Singkat Footer</label>
+                {{ form.footer_short_address }}
+                <p class="text-[11px] text-slate-400 mt-1">Contoh: Kampus Bumi Tadulako, Palu</p>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex justify-end">
@@ -543,7 +521,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     setupImagePreviewWithLimit("settingFaviconInput", "faviconImg", "faviconPlaceholder", 500 * 1024, "500 KB", "Favicon", ["png", "jpg", "jpeg", "ico", "svg"]);
     setupImagePreviewWithLimit("settingHeaderLogoInput", "headerLogoImg", "headerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Header", ["png", "jpg", "jpeg", "webp", "svg"]);
-    setupImagePreviewWithLimit("settingFooterLogoInput", "footerLogoImg", "footerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Footer", ["png", "jpg", "jpeg", "webp", "svg"]);
 
     const socialIconMap = {{ social_icon_map_json|default:"{}"|safe }};
     const socialSelect = document.getElementById("socialPlatformSelect");
