@@ -1,12 +1,16 @@
+import json
 from django.contrib.auth import authenticate, login, logout, get_user_model
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordResetForm
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
+from django.core.validators import validate_email
 from django.db.models import Q, F
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.core.exceptions import ValidationError
 
 from .models import (
@@ -750,6 +754,99 @@ def user_logout(request):
     if next_url:
         return redirect(next_url)
     return redirect('user_login')
+
+
+class CustomPasswordResetView(auth_views.PasswordResetView):
+    """View lupa kata sandi dengan validasi keberadaan email terdaftar & dukungan AJAX JSON."""
+    template_name = 'core/auth/password_reset.html'
+    email_template_name = 'core/auth/password_reset_email.html'
+    subject_template_name = 'core/auth/password_reset_subject.txt'
+    success_url = reverse_lazy('password_reset_done')
+
+    @staticmethod
+    def _wants_json(request):
+        accept = request.headers.get('Accept', '')
+        content_type = request.content_type or ''
+        return (
+            'application/json' in accept
+            or 'application/json' in content_type
+            or request.headers.get('x-requested-with') == 'XMLHttpRequest'
+        )
+
+    def post(self, request, *args, **kwargs):
+        wants_json = self._wants_json(request)
+        if 'application/json' in (request.content_type or ''):
+            try:
+                payload = json.loads(request.body.decode('utf-8') or '{}')
+            except (ValueError, UnicodeDecodeError):
+                payload = {}
+            email = (payload.get('email') or '').strip()
+        else:
+            email = (request.POST.get('email') or '').strip()
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            msg = 'Masukkan format alamat email yang valid.'
+            if wants_json:
+                return JsonResponse({'registered': False, 'message': msg}, status=400)
+            form = PasswordResetForm(data={'email': email})
+            form.is_valid()
+            form.add_error('email', msg)
+            return self.form_invalid(form)
+
+        user_exists = User.objects.filter(email__iexact=email, is_active=True).exists()
+        if not user_exists:
+            msg = (
+                f'Alamat email "{email}" tidak terdaftar dalam sistem. '
+                'Periksa kembali email Anda atau daftar akun baru.'
+            )
+            if wants_json:
+                return JsonResponse({'registered': False, 'message': msg}, status=404)
+            form = PasswordResetForm(data={'email': email})
+            form.is_valid()
+            form.add_error('email', msg)
+            return self.form_invalid(form)
+
+        form = PasswordResetForm(data={'email': email})
+        if not form.is_valid():
+            if wants_json:
+                return JsonResponse({'registered': False, 'message': 'Alamat email tidak valid.'}, status=400)
+            return self.form_invalid(form)
+
+        try:
+            form.save(
+                request=request,
+                use_https=request.is_secure(),
+                email_template_name=self.email_template_name,
+                subject_template_name=self.subject_template_name,
+                from_email=self.from_email,
+                html_email_template_name=self.html_email_template_name,
+            )
+        except Exception:
+            err_msg = 'Gagal mengirim email pemulihan saat ini. Silakan coba lagi atau hubungi Administrator.'
+            if wants_json:
+                return JsonResponse({'registered': True, 'sent': False, 'message': err_msg}, status=500)
+            form.add_error(None, err_msg)
+            return self.form_invalid(form)
+
+        request.session['password_reset_email'] = email
+        catat_audit(request, 'Permintaan Reset Password', f"Link pemulihan kata sandi dikirim ke {email}.")
+
+        if wants_json:
+            return JsonResponse({'registered': True, 'sent': True, 'email': email})
+
+        return redirect(self.get_success_url())
+
+
+class CustomPasswordResetDoneView(auth_views.PasswordResetDoneView):
+    """Menampilkan konfirmasi email pemulihan terkirim beserta alamat email tujuan."""
+    template_name = 'core/auth/password_reset_done.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['sent_email'] = self.request.session.get('password_reset_email', '')
+        return context
 
 
 # ==========================================

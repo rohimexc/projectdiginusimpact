@@ -1,6 +1,6 @@
 import io
 from PIL import Image
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -427,4 +427,67 @@ class DosenTendikFormAndKepegawaianTest(TestCase):
         self.assertNotIn('id_nidn', tendik_html)
         self.assertNotIn('id_nuptk', tendik_html)
         self.assertNotIn('id_nidk', tendik_html)
+
+
+class PasswordResetFlowTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='pemulihan_user',
+            email='pemulihan@untad.ac.id',
+            password='password123',
+        )
+
+    def test_password_reset_page_renders_auth_shell_and_views(self):
+        resp = self.client.get(reverse('password_reset'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('id="view-forgot"', html)
+        self.assertIn('id="view-forgot-sent"', html)
+        self.assertIn('Lupa Kata Sandi?', html)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_password_reset_json_rejects_unregistered_and_invalid_email(self):
+        from django.core import mail
+
+        resp_invalid = self.client.post(
+            reverse('password_reset'),
+            data={'email': 'bukan-email'},
+            content_type='application/json',
+        )
+        self.assertEqual(resp_invalid.status_code, 400)
+        self.assertFalse(resp_invalid.json()['registered'])
+
+        resp_missing = self.client.post(
+            reverse('password_reset'),
+            data={'email': 'tidakada@untad.ac.id'},
+            content_type='application/json',
+        )
+        self.assertEqual(resp_missing.status_code, 404)
+        self.assertFalse(resp_missing.json()['registered'])
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_password_reset_json_and_done_page_for_registered_email(self):
+        from django.core import mail
+
+        resp = self.client.post(
+            reverse('password_reset'),
+            data={'email': 'PEMULIHAN@untad.ac.id'},
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.json()
+        self.assertTrue(payload['registered'])
+        self.assertTrue(payload['sent'])
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/password-reset-confirm/', mail.outbox[0].body)
+
+        done_resp = self.client.get(reverse('password_reset_done'))
+        self.assertEqual(done_resp.status_code, 200)
+        self.assertIn('PEMULIHAN@untad.ac.id', done_resp.content.decode('utf-8'))
+
+        complete_resp = self.client.get(reverse('password_reset_complete'))
+        self.assertEqual(complete_resp.status_code, 200)
+        self.assertIn('Kata Sandi Berhasil Diubah!', complete_resp.content.decode('utf-8'))
+
 

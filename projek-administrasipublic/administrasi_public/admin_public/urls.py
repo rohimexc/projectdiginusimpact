@@ -33,6 +33,8 @@ from core.views import (
     user_register,
     user_login,
     user_logout,
+    CustomPasswordResetView,
+    CustomPasswordResetDoneView,
     admin_dashboard,
     admin_kelola_sambutan,
     admin_kelola_berita,
@@ -118,15 +120,8 @@ urlpatterns = [
     path('logout/', user_logout, name='user_logout'),
 
     # Password Reset
-    path('password-reset/', auth_views.PasswordResetView.as_view(
-        template_name='core/auth/password_reset.html',
-        email_template_name='core/auth/password_reset_email.html',
-        subject_template_name='core/auth/password_reset_subject.txt',
-        success_url='/password-reset/done/'
-    ), name='password_reset'),
-    path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(
-        template_name='core/auth/password_reset_done.html'
-    ), name='password_reset_done'),
+    path('password-reset/', CustomPasswordResetView.as_view(), name='password_reset'),
+    path('password-reset/done/', CustomPasswordResetDoneView.as_view(), name='password_reset_done'),
     path('password-reset-confirm/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
         template_name='core/auth/password_reset_confirm.html',
         success_url='/password-reset-complete/'
