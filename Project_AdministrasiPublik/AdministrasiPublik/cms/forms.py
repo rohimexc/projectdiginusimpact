@@ -107,14 +107,14 @@ class SiteSettingForm(forms.ModelForm):
             # Header
             'header_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'header_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
-            'favicon': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFaviconInput'}),
-            'header_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingHeaderLogoInput'}),
+            'favicon': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFaviconInput', 'accept': '.png,.ico,.svg,.jpg,.jpeg'}),
+            'header_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingHeaderLogoInput', 'accept': '.png,.webp,.svg,.jpg,.jpeg'}),
             # Footer
             'footer_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_description': forms.Textarea(attrs={'rows': 3, 'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'footer_short_address': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
-            'footer_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFooterLogoInput'}),
+            'footer_logo': forms.FileInput(attrs={'class': UNIFIED_FILE_UPLOAD_CLASS, 'id': 'settingFooterLogoInput', 'accept': '.png,.webp,.svg,.jpg,.jpeg'}),
             # Kontak
             'contact_title': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
             'contact_subtitle': forms.TextInput(attrs={'class': 'w-full px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm'}),
@@ -131,7 +131,7 @@ class SocialMediaForm(forms.ModelForm):
         model = SocialMedia
         fields = ['platform', 'url']
         widgets = {
-            'platform': forms.Select(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs'}),
+            'platform': forms.Select(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'id': 'socialPlatformSelect'}),
             'url': forms.URLInput(attrs={'class': 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs', 'placeholder': 'https://...'}),
         }
 

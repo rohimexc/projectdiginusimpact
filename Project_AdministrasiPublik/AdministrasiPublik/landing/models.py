@@ -502,12 +502,12 @@ class EventTerdekat(models.Model):
 
     @property
     def display_tanggal(self):
-        if self.hari_tanggal_manual:
-            return self.hari_tanggal_manual
         if self.tanggal_event:
             hari_list = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
             bulan_list = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             nama_hari = hari_list[self.tanggal_event.weekday()]
             nama_bulan = bulan_list[self.tanggal_event.month]
-            return f"{nama_hari} {self.tanggal_event.day} {nama_bulan} {self.tanggal_event.year}"
+            return f"{nama_hari}, {self.tanggal_event.day} {nama_bulan} {self.tanggal_event.year}"
+        if self.hari_tanggal_manual:
+            return self.hari_tanggal_manual
         return "-"

@@ -280,8 +280,8 @@ class SiteSetting(models.Model):
         blank=True, 
         null=True, 
         verbose_name="Favicon",
-        validators=[FileExtensionValidator(allowed_extensions=['png', 'ico', 'svg']), validate_favicon_file],
-        help_text="Format: .png / .ico / .svg, rasio 1:1, maksimal 500 KB"
+        validators=[FileExtensionValidator(allowed_extensions=['png', 'ico', 'svg', 'jpg', 'jpeg']), validate_favicon_file],
+        help_text="Format: .png / .jpg / .jpeg / .ico / .svg, rasio 1:1, maksimal 500 KB"
     )
     header_logo = models.ImageField(
         upload_to='site/logos/', 
@@ -289,7 +289,7 @@ class SiteSetting(models.Model):
         null=True, 
         verbose_name="Logo Header",
         validators=[FileExtensionValidator(allowed_extensions=['png', 'webp', 'svg', 'jpg', 'jpeg']), validate_logo_file],
-        help_text="Format: .png / .webp / .svg (transparan), tinggi ideal ~80-120 px, maksimal 2 MB"
+        help_text="Format: .png / .jpg / .jpeg / .webp / .svg, tinggi ideal ~80-120 px, maksimal 2 MB"
     )
     header_title = models.CharField(max_length=150, default="Administrasi Publik", verbose_name="Judul Header")
     header_subtitle = models.CharField(max_length=200, default="FISIP Universitas Tadulako", verbose_name="Subjudul Header")

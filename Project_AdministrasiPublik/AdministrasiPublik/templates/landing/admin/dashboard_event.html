@@ -79,22 +79,16 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Event <span class="text-red-500">*</span></label>
-                        {{ edit_form.kategori }}
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Event <span class="text-red-500">*</span></label>
-                        {{ edit_form.tanggal_event }}
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Event <span class="text-red-500">*</span></label>
+                    {{ edit_form.kategori }}
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Teks Tanggal Manual (Opsional)</label>
-                        {{ edit_form.hari_tanggal_manual }}
-                        <p class="text-[10px] text-slate-400 mt-0.5">Misal: "Rabu 24 Juni 2026". Kosongkan jika otomatis.</p>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Event <span class="text-red-500">*</span></label>
+                        {{ edit_form.tanggal_event }}
+                        <p class="text-[10px] text-slate-400 mt-0.5">Otomatis tampil dengan format: Hari, DD Bulan YYYY</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu (Opsional)</label>
@@ -221,15 +215,11 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Event <span class="text-red-500">*</span></label>
                     {{ form.tanggal_event }}
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Teks Tanggal Manual (Opsional)</label>
-                    {{ form.hari_tanggal_manual }}
-                    <p class="text-[10px] text-slate-400 mt-0.5">Biarkan kosong agar otomatis, misal: "Rabu 24 Juni 2026"</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Otomatis tampil dengan format: Hari, DD Bulan YYYY</p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu Pelaksanaan (Opsional)</label>

@@ -3,6 +3,10 @@
 {% block title %}Pengaturan Situs - Admin Portal{% endblock %}
 {% block header_title %}Pengaturan Situs & Identitas (Site Settings){% endblock %}
 
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}
+
 {% block content %}
 <div class="space-y-6">
 
@@ -88,12 +92,14 @@
                 <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                     <label class="block text-xs font-bold text-slate-800">Favicon Situs</label>
                     {{ form.favicon }}
-                    <p class="text-[11px] text-slate-400">Format: .png / .ico / .svg, rasio 1:1, maksimal 500 KB.</p>
+                    <p class="text-[11px] text-slate-400">Format: .png / .jpg / .jpeg / .ico / .svg, rasio 1:1, maksimal 500 KB.</p>
                     <div class="flex items-center gap-3 pt-2">
                         <span class="text-xs text-slate-500 font-semibold">Preview:</span>
                         <div id="faviconPreviewBox" class="w-12 h-12 rounded-xl bg-white border border-slate-300 flex items-center justify-center p-1.5 shadow-inner">
                             {% if settings_obj.favicon %}
-                            <img src="{{ settings_obj.favicon.url }}" id="faviconImg" class="max-w-full max-h-full object-contain" alt="Favicon">
+                            <img src="{{ settings_obj.favicon.url }}" id="faviconImg" class="max-w-full max-h-full object-contain" alt="Favicon"
+                                 onerror="this.classList.add('hidden'); const ph=document.getElementById('faviconPlaceholder'); if(ph) ph.classList.remove('hidden');">
+                            <span id="faviconPlaceholder" class="text-xs hidden">🏛️</span>
                             {% else %}
                             <span id="faviconPlaceholder" class="text-xs">🏛️</span>
                             <img id="faviconImg" class="max-w-full max-h-full object-contain hidden" alt="Favicon">
@@ -106,12 +112,17 @@
                 <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                     <label class="block text-xs font-bold text-slate-800">Logo Header / Navbar</label>
                     {{ form.header_logo }}
-                    <p class="text-[11px] text-slate-400">Format: .png / .webp / .svg (transparan), tinggi ideal ~80-120 px, maks 2 MB.</p>
+                    <p class="text-[11px] text-slate-400">Format: .png / .jpg / .jpeg / .webp / .svg, tinggi ideal ~80-120 px, maks 2 MB.</p>
                     <div class="flex items-center gap-3 pt-2">
                         <span class="text-xs text-slate-500 font-semibold">Preview:</span>
                         <div id="headerLogoPreviewBox" class="h-14 px-4 bg-[#0f6b6b] rounded-xl flex items-center justify-center border border-teal-800 shadow-inner">
                             {% if settings_obj.header_logo %}
-                            <img src="{{ settings_obj.header_logo.url }}" id="headerLogoImg" class="h-10 w-auto object-contain" alt="Logo Header">
+                            <img src="{{ settings_obj.header_logo.url }}" id="headerLogoImg" class="h-10 w-auto object-contain" alt="Logo Header"
+                                 onerror="this.classList.add('hidden'); const ph=document.getElementById('headerLogoPlaceholder'); if(ph) ph.classList.remove('hidden');">
+                            <span id="headerLogoPlaceholder" class="text-xs text-teal-100 hidden items-center gap-2">
+                                <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-xs">🏛️</span>
+                                <span class="font-bold">Bawaan</span>
+                            </span>
                             {% else %}
                             <span id="headerLogoPlaceholder" class="text-xs text-teal-100 flex items-center gap-2">
                                 <span class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-xs">🏛️</span>
@@ -173,7 +184,9 @@
                         <span class="text-xs text-slate-500 font-semibold">Preview:</span>
                         <div id="footerLogoPreviewBox" class="h-14 px-4 bg-[#005f5f] rounded-xl flex items-center justify-center border border-teal-900 shadow-inner">
                             {% if settings_obj.footer_logo %}
-                            <img src="{{ settings_obj.footer_logo.url }}" id="footerLogoImg" class="h-12 w-auto object-contain" alt="Logo Footer">
+                            <img src="{{ settings_obj.footer_logo.url }}" id="footerLogoImg" class="h-12 w-auto object-contain" alt="Logo Footer"
+                                 onerror="this.classList.add('hidden'); const ph=document.getElementById('footerLogoPlaceholder'); if(ph) ph.classList.remove('hidden');">
+                            <span id="footerLogoPlaceholder" class="text-xs text-teal-200 font-medium italic hidden">Mengikuti Logo Header</span>
                             {% else %}
                             <span id="footerLogoPlaceholder" class="text-xs text-teal-200 font-medium italic">Mengikuti Logo Header</span>
                             <img id="footerLogoImg" class="h-12 w-auto object-contain hidden" alt="Logo Footer">
@@ -263,7 +276,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-1">
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Platform</label>
-                    {{ social_form.platform }}
+                    <div class="flex items-center gap-2">
+                        <span id="socialPlatformIconPreview"
+                              class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-[#0f6b6b] flex items-center justify-center text-sm shrink-0"
+                              title="Ikon Platform">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </span>
+                        {{ social_form.platform }}
+                    </div>
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">URL Tautan Profil</label>
@@ -458,36 +478,85 @@ function switchSettingsTab(tabName) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-    function setupImagePreviewWithLimit(inputId, imgId, placeholderId, maxBytes, limitLabel, itemLabel) {
+    function setupImagePreviewWithLimit(inputId, imgId, placeholderId, maxBytes, limitLabel, itemLabel, allowedExts) {
         const input = document.getElementById(inputId);
         const img = document.getElementById(imgId);
         const placeholder = document.getElementById(placeholderId);
         if (!input) return;
 
-        input.addEventListener("change", function () {
-            if (this.files && this.files[0]) {
-                const file = this.files[0];
-                if (file.size > maxBytes) {
-                    const actualLabel = maxBytes < 1024 * 1024
-                        ? `${(file.size / 1024).toFixed(1)} KB`
-                        : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-                    alert(`Gagal memilih ${itemLabel}: Ukuran file (${actualLabel}) melebihi batas maksimal ${limitLabel}.`);
-                    this.value = "";
-                    return;
-                }
-                const url = URL.createObjectURL(file);
-                if (img) {
-                    img.src = url;
-                    img.classList.remove("hidden");
-                }
+        const initialSrc = (img && img.getAttribute("src") && !img.classList.contains("hidden")) ? img.getAttribute("src") : "";
+
+        function restoreInitialPreview() {
+            if (initialSrc && img) {
+                img.src = initialSrc;
+                img.classList.remove("hidden");
                 if (placeholder) placeholder.classList.add("hidden");
+            } else {
+                if (img) {
+                    img.removeAttribute("src");
+                    img.classList.add("hidden");
+                }
+                if (placeholder) placeholder.classList.remove("hidden");
             }
+        }
+
+        function rejectFile(message) {
+            input.value = "";
+            restoreInitialPreview();
+            if (window.Swal) {
+                Swal.fire({
+                    icon: "error",
+                    title: `Gagal Memilih ${itemLabel}`,
+                    text: message,
+                    confirmButtonColor: "#0f6b6b"
+                });
+            } else {
+                alert(`Gagal memilih ${itemLabel}: ${message}`);
+            }
+        }
+
+        input.addEventListener("change", function () {
+            if (!this.files || !this.files[0]) return;
+            const file = this.files[0];
+            const ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+
+            if (allowedExts && !allowedExts.includes(ext)) {
+                rejectFile(`Format file .${ext || '?'} tidak didukung. Gunakan format: ${allowedExts.map(e => '.' + e).join(', ')}.`);
+                return;
+            }
+            if (file.size > maxBytes) {
+                const actualLabel = file.size < 1024 * 1024
+                    ? `${(file.size / 1024).toFixed(1)} KB`
+                    : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+                rejectFile(`Ukuran file (${actualLabel}) melebihi batas maksimal ${limitLabel}.`);
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            if (img) {
+                img.src = url;
+                img.classList.remove("hidden");
+            }
+            if (placeholder) placeholder.classList.add("hidden");
         });
     }
 
-    setupImagePreviewWithLimit("settingFaviconInput", "faviconImg", "faviconPlaceholder", 500 * 1024, "500 KB", "Favicon");
-    setupImagePreviewWithLimit("settingHeaderLogoInput", "headerLogoImg", "headerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Header");
-    setupImagePreviewWithLimit("settingFooterLogoInput", "footerLogoImg", "footerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Footer");
+    setupImagePreviewWithLimit("settingFaviconInput", "faviconImg", "faviconPlaceholder", 500 * 1024, "500 KB", "Favicon", ["png", "jpg", "jpeg", "ico", "svg"]);
+    setupImagePreviewWithLimit("settingHeaderLogoInput", "headerLogoImg", "headerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Header", ["png", "jpg", "jpeg", "webp", "svg"]);
+    setupImagePreviewWithLimit("settingFooterLogoInput", "footerLogoImg", "footerLogoPlaceholder", 2 * 1024 * 1024, "2 MB", "Logo Footer", ["png", "jpg", "jpeg", "webp", "svg"]);
+
+    const socialIconMap = {{ social_icon_map_json|default:"{}"|safe }};
+    const socialSelect = document.getElementById("socialPlatformSelect");
+    const socialIconBox = document.getElementById("socialPlatformIconPreview");
+    function updateSocialPlatformPreview() {
+        if (!socialSelect || !socialIconBox) return;
+        const iconClass = socialIconMap[socialSelect.value] || "fa-solid fa-share-nodes";
+        socialIconBox.innerHTML = `<i class="${iconClass}"></i>`;
+    }
+    if (socialSelect) {
+        updateSocialPlatformPreview();
+        socialSelect.addEventListener("change", updateSocialPlatformPreview);
+    }
 });
 </script>
 {% endblock %}

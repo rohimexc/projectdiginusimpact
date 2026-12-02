@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
 from django.urls import reverse
 
-from .models import Page, Menu, SiteSetting, SocialMedia, QuickLink
+from .models import Page, Menu, SiteSetting, SocialMedia, QuickLink, SOCIAL_ICON_MAP
 from .forms import PageForm, MenuForm, SiteSettingForm, SocialMediaForm, QuickLinkForm
 
 
@@ -284,6 +284,7 @@ def dashboard_site_settings(request):
         'active_tab': active_tab,
         'social_form': SocialMediaForm(),
         'quicklink_form': QuickLinkForm(),
+        'social_icon_map_json': json.dumps(SOCIAL_ICON_MAP),
     }
     return render(request, 'cms/admin/site_settings.html', context)
 

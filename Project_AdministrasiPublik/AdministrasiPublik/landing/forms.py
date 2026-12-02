@@ -756,7 +756,7 @@ class EventTerdekatForm(forms.ModelForm):
         model = EventTerdekat
         fields = [
             'nama_mahasiswa', 'nim', 'kategori', 'tanggal_event',
-            'hari_tanggal_manual', 'waktu', 'lokasi', 'poster',
+            'waktu', 'lokasi', 'poster',
             'urutan', 'is_active'
         ]
         widgets = {
@@ -778,10 +778,6 @@ class EventTerdekatForm(forms.ModelForm):
                 'type': 'date',
                 'class': 'w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none',
                 'required': True
-            }),
-            'hari_tanggal_manual': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none',
-                'placeholder': 'Opsional (misal: Rabu 24 Juni 2026)'
             }),
             'waktu': forms.TextInput(attrs={
                 'class': 'w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none',
