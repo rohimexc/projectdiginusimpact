@@ -202,10 +202,35 @@
                 easing: 'ease-out-cubic',
             });
             const mainContainer = document.querySelector('main');
+            const revealVisibleAosInMain = function() {
+                if (!mainContainer) return;
+                const containerRect = mainContainer.getBoundingClientRect();
+                document.querySelectorAll('main [data-aos]').forEach(function(el) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < containerRect.bottom + 80) {
+                        el.classList.add('aos-animate');
+                    }
+                });
+            };
             if (mainContainer) {
+                if ('IntersectionObserver' in window) {
+                    const aosObserver = new IntersectionObserver(function(entries) {
+                        entries.forEach(function(entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('aos-animate');
+                                aosObserver.unobserve(entry.target);
+                            }
+                        });
+                    }, { root: mainContainer, threshold: 0.02, rootMargin: '60px 0px' });
+                    document.querySelectorAll('main [data-aos]').forEach(function(el) {
+                        aosObserver.observe(el);
+                    });
+                }
                 mainContainer.addEventListener('scroll', function() {
+                    revealVisibleAosInMain();
                     AOS.refresh();
                 });
+                setTimeout(revealVisibleAosInMain, 120);
             }
 
             // Controller Sidebar Admin Mobile & Tablet

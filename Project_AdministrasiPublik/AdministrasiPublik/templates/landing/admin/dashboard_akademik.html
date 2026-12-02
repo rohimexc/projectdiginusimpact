@@ -26,9 +26,81 @@
     {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-graduation-cap' page_title='Daftar Sub-Menu Akademik' page_subtitle='Kelola isi konten, tautan portal, berkas kurikulum, jadwal, RPS, dan panduan akademik yang tampil pada dropdown Akademik.' badge_text=akademik_list|length|stringformat:'s'|add:' Sub-Menu' secondary_url=akademik_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True primary_onclick="openModal('modalTambahAkademik')" primary_label='Tambah Sub-Menu Baru' primary_icon='fa-solid fa-plus' %}
 
     <!-- BAGIAN 1: TABEL RINGKASAN SUB-MENU AKADEMIK -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
-        <div class="overflow-x-auto">
+        <!-- TAMPILAN MOBILE (< md): CARD LIST AGAR TOMBOL EDIT LANGSUNG TERLIHAT -->
+        <div class="md:hidden divide-y divide-slate-100">
+            {% for item in akademik_list %}
+            <div class="p-4 space-y-3 {% if selected_item and selected_item.pk == item.pk %}bg-teal-50/50 border-l-4 border-teal-600{% endif %}">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full {% if selected_item and selected_item.pk == item.pk %}bg-teal-800 text-white{% else %}bg-slate-100 text-slate-700 border border-slate-200{% endif %} font-extrabold text-[11px] shrink-0">
+                                {{ item.urutan }}
+                            </span>
+                            <p class="font-bold text-slate-800 text-xs leading-snug">{{ item.judul }}</p>
+                            {% if selected_item and selected_item.pk == item.pk %}
+                            <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-700 text-white">Sedang Diedit</span>
+                            {% endif %}
+                        </div>
+                        {% if item.subjudul %}
+                        <p class="text-[11px] text-slate-400 mt-1">{{ item.subjudul }}</p>
+                        {% endif %}
+                        <p class="mt-1.5 inline-block px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md font-mono text-[10px] break-all">
+                            /akademik/{{ item.slug }}/
+                        </p>
+                    </div>
+                    {% if item.is_active %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Aktif
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Nonaktif
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-500 gap-2 flex-wrap">
+                    <span>Diperbarui: {{ item.updated_at|date:"d M Y, H:i" }}</span>
+                    <div class="flex items-center gap-2">
+                        {% if item.link_eksternal %}
+                        <a href="{{ item.link_eksternal }}" target="_blank" class="inline-flex items-center gap-1 text-teal-700 font-semibold hover:underline">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Portal
+                        </a>
+                        {% endif %}
+                        {% if item.file_utama %}
+                        <a href="{{ item.file_utama.url }}" target="_blank" class="inline-flex items-center gap-1 text-amber-700 font-semibold hover:underline">
+                            <i class="fa-solid fa-file-pdf text-[10px]"></i> Dokumen
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <a href="?edit={{ item.pk }}#editPanel" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition {% if selected_item and selected_item.pk == item.pk %}bg-teal-800 text-white shadow-xs{% else %}bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100{% endif %}">
+                        <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                        <span>Edit Konten</span>
+                    </a>
+                    <a href="{% url 'landing:detail_akademik' item.slug %}" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 text-xs font-semibold transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                        <span>Web</span>
+                    </a>
+                    <button type="button" onclick="confirmDeleteAkademik('{{ item.pk }}', '{{ item.judul|escapejs }}')" class="inline-flex items-center justify-center w-9 h-9 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 rounded-xl transition" title="Hapus Sub-Menu">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-6 text-center text-xs text-slate-400">
+                Belum ada sub-menu akademik yang tersedia. Klik tombol "Tambah Sub-Menu Baru" di atas.
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-50/75 border-b border-slate-200 text-slate-600 uppercase tracking-wider">
@@ -128,7 +200,7 @@
 
     <!-- BAGIAN 2: PANEL TERPADU EDITOR KONTEN & LAMPIRAN DOKUMEN -->
     {% if selected_item and edit_form %}
-    <div id="editPanel" class="scroll-mt-6 space-y-6" data-aos="fade-up">
+    <div id="editPanel" class="scroll-mt-6 space-y-6">
 
         <!-- Header Editor Sub-Menu yang Sedang Diedit -->
         <div class="bg-gradient-to-r from-[#005f5f] to-[#0f6b6b] p-5 rounded-2xl text-white shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-l-4 border-amber-400">
@@ -233,7 +305,7 @@
         </div>
 
         <!-- Lampiran Dokumen Pendukung Sub-Menu Terpilih -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6" data-aos="fade-up">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-3">
                 <div>
                     <div class="flex items-center gap-2">
