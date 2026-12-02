@@ -1,281 +1,355 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="id">
+{% extends 'core/auth/base_auth.html' %}
 
-<head>
-  {% if site_settings.favicon %}
-  <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+{% block auth_title %}Register{% endblock %}
+
+{% block auth_content %}
+  <!-- Global Alert Banner (Client-Side & Django Messages) -->
+  <div id="auth-alert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium border leading-relaxed" role="alert"></div>
+
+  {% if messages %}
+    <div class="space-y-2.5 mb-4">
+      {% for message in messages %}
+        <div
+          class="p-3 rounded-xl text-xs font-medium border {% if 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800{% elif 'info' in message.tags %}bg-teal-50 border-teal-200 text-teal-800{% else %}bg-red-50 border-red-200 text-red-700{% endif %}"
+          role="alert"
+        >
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
   {% endif %}
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daftar Akun Pengguna - Administrasi Publik UNTAD</title>
 
-  <!-- Google Fonts & Font Awesome -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- ===============================================================
+       VIEW 2: REGISTER FORM
+  ================================================================ -->
+  <div id="view-register" class="auth-view">
+    <header class="flex items-start justify-between gap-3 mb-4 sm:mb-5">
+      <div>
+        <h2 class="auth-heading text-[22px] sm:text-[26px] font-bold leading-tight">
+          Register
+        </h2>
+        <p class="text-xs sm:text-[13px] text-slate-500 mt-1 leading-relaxed">
+          Lengkapi data diri Anda untuk membuat akun pengguna.
+        </p>
+      </div>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+      <!-- Tombol Icon Kembali ke Website (Desktop) -->
+      <a
+        href="{% url 'home' %}"
+        class="auth-home-btn hidden lg:inline-flex bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-[#0d5c63] shrink-0"
+        data-tooltip="Kembali ke Website"
+        aria-label="Kembali ke Website"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+          <path d="M9.5 20v-6h5v6"/>
+        </svg>
+      </a>
+    </header>
+
+    <form
+      id="form-register"
+      method="POST"
+      action="{% url 'user_register' %}"
+      data-preserve-values="{% if messages or username or email %}1{% else %}0{% endif %}"
+      class="space-y-3 sm:space-y-3.5"
+      novalidate
+    >
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% elif request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <!-- 1. Nama Lengkap -->
+      <div>
+        <label for="reg-fullname" class="auth-label">
+          Nama Lengkap <span class="text-red-500">*</span>
+        </label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9 8c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8H5v-.5c0-1.33 2.67-2 4-2s4 .67 4 2v.5zm6-1h-4v-1.5h4V15zm0-3h-4v-1.5h4V12z"/>
+          </svg>
+          <input
+            type="text"
+            id="reg-fullname"
+            name="nama_lengkap"
+            value="{{ nama_lengkap|default:'' }}"
+            class="auth-input"
+            placeholder="Masukkan nama lengkap Anda"
+            autocomplete="name"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- 2. Username -->
+      <div>
+        <label for="reg-username" class="auth-label">
+          Username <span class="text-red-500">*</span>
+        </label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+          <input
+            type="text"
+            id="reg-username"
+            name="username"
+            value="{{ username|default:'' }}"
+            class="auth-input"
+            placeholder="Pilih username unik (tanpa spasi)"
+            autocomplete="off"
+            pattern="^[a-zA-Z0-9._-]+$"
+            required
+          />
+        </div>
+        <p id="hint-username" class="hidden text-[11px] text-amber-600 mt-1">
+          Spasi otomatis dihapus. Gunakan huruf, angka, titik, atau garis bawah.
+        </p>
+      </div>
+
+      <!-- 3. Alamat Email -->
+      <div>
+        <label for="reg-email" class="auth-label">
+          Alamat Email <span class="text-red-500">*</span>
+        </label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            value="{{ email|default:'' }}"
+            class="auth-input"
+            placeholder="nama@email.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- 4. Kata Sandi (Minimal 6 karakter) -->
+      <div>
+        <label for="reg-password" class="auth-label">
+          Kata Sandi (Minimal 6 karakter) <span class="text-red-500">*</span>
+        </label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            class="auth-input auth-input--with-toggle"
+            placeholder="Buat kata sandi aman"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+          <button
+            type="button"
+            class="auth-toggle-pw"
+            data-toggle-password="reg-password"
+            aria-label="Tampilkan kata sandi"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. Konfirmasi Kata Sandi -->
+      <div>
+        <label for="reg-password-confirm" class="auth-label">
+          Konfirmasi Kata Sandi <span class="text-red-500">*</span>
+        </label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5-2.28 0-4.27 1.54-4.84 3.75-.14.54.18 1.08.72 1.22.53.14 1.08-.18 1.22-.72C9.44 3.93 10.63 3 12 3c1.65 0 3 1.35 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/>
+          </svg>
+          <input
+            type="password"
+            id="reg-password-confirm"
+            name="password_confirm"
+            class="auth-input auth-input--with-toggle"
+            placeholder="Ketik ulang kata sandi"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+          <button
+            type="button"
+            class="auth-toggle-pw"
+            data-toggle-password="reg-password-confirm"
+            aria-label="Tampilkan konfirmasi kata sandi"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <p id="hint-confirm" class="hidden text-[11px] text-red-600 mt-1">
+          Konfirmasi kata sandi belum cocok.
+        </p>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="pt-1.5">
+        <button type="submit" id="reg-submit-btn" class="auth-btn-primary">
+          <span>Daftar Akun Sekarang</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <!-- Switch to Login -->
+    <p class="text-center text-xs text-slate-600 mt-4 sm:mt-5">
+      Sudah memiliki akun?
+      <a
+        href="{% url 'user_login' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}"
+        class="auth-link ml-0.5"
+      >
+        Masuk di sini
+      </a>
+    </p>
+  </div>
+{% endblock %}
+
+{% block auth_scripts %}
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-          colors: {
-            brand: {
-              teal: '#0b7285',
-              darkteal: '#084c5a',
-              deepteal: '#05313a',
-              gold: '#fab005',
-              hovergold: '#e59900',
-              accent: '#ffd43b',
-            }
-          }
+    (() => {
+      const EYE_OPEN_SVG = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>`;
+
+      const EYE_OFF_SVG = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>`;
+
+      const alertBox = document.getElementById('auth-alert');
+      const formRegister = document.getElementById('form-register');
+      const regFullName = document.getElementById('reg-fullname');
+      const regUsername = document.getElementById('reg-username');
+      const hintUsername = document.getElementById('hint-username');
+      const regEmail = document.getElementById('reg-email');
+      const regPassword = document.getElementById('reg-password');
+      const regConfirm = document.getElementById('reg-password-confirm');
+      const hintConfirm = document.getElementById('hint-confirm');
+      const submitBtn = document.getElementById('reg-submit-btn');
+
+      function showAlert(message) {
+        alertBox.textContent = message;
+        alertBox.className = 'mb-4 p-3 rounded-xl text-xs font-medium border leading-relaxed bg-red-50 text-red-700 border-red-200';
+        alertBox.classList.remove('hidden');
+      }
+
+      function clearAlert() {
+        alertBox.classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+          if (!input) return;
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+          btn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+      });
+
+      regUsername.addEventListener('input', () => {
+        if (/\s/.test(regUsername.value)) {
+          regUsername.value = regUsername.value.replace(/\s+/g, '');
+          hintUsername.classList.remove('hidden');
+        } else {
+          hintUsername.classList.add('hidden');
+        }
+      });
+
+      function validatePasswordMatch() {
+        if (!regConfirm.value) {
+          regConfirm.classList.remove('is-invalid', 'is-valid');
+          hintConfirm.classList.add('hidden');
+          return true;
+        }
+        const isMatch = regPassword.value === regConfirm.value;
+        regConfirm.classList.toggle('is-invalid', !isMatch);
+        regConfirm.classList.toggle('is-valid', isMatch);
+        hintConfirm.classList.toggle('hidden', isMatch);
+        return isMatch;
+      }
+
+      regPassword.addEventListener('input', validatePasswordMatch);
+      regConfirm.addEventListener('input', validatePasswordMatch);
+
+      formRegister.addEventListener('submit', (e) => {
+        clearAlert();
+
+        const fullName = regFullName.value.trim();
+        const username = regUsername.value.trim();
+        const email = regEmail.value.trim();
+        const password = regPassword.value;
+
+        if (!fullName || !username || !email || !password) {
+          e.preventDefault();
+          showAlert('Semua kolom bertanda bintang (*) wajib diisi.');
+          return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          e.preventDefault();
+          showAlert('Format alamat email tidak valid.');
+          regEmail.focus();
+          return;
+        }
+
+        if (password.length < 6) {
+          e.preventDefault();
+          showAlert('Kata sandi minimal terdiri dari 6 karakter.');
+          regPassword.focus();
+          return;
+        }
+
+        if (!validatePasswordMatch()) {
+          e.preventDefault();
+          showAlert('Konfirmasi kata sandi tidak sesuai.');
+          regConfirm.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          const span = submitBtn.querySelector('span');
+          if (span) span.textContent = 'Mendaftarkan...';
+        }
+      });
+
+      function clearBrowserAutofill() {
+        if (formRegister && formRegister.getAttribute('data-preserve-values') === '0') {
+          if (regUsername) regUsername.value = '';
+          if (regPassword) regPassword.value = '';
+          if (regConfirm) regConfirm.value = '';
         }
       }
-    }
+
+      window.addEventListener('DOMContentLoaded', () => setTimeout(clearBrowserAutofill, 50));
+      window.addEventListener('pageshow', clearBrowserAutofill);
+    })();
   </script>
-</head>
-
-<body
-  class="font-poppins bg-slate-100 min-h-screen flex items-center justify-center p-0 md:p-6 antialiased selection:bg-brand-gold selection:text-slate-900">
-
-  <!-- Main Container -->
-  <div
-    class="w-full max-w-5xl min-h-screen md:min-h-[660px] bg-white md:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-200/80">
-
-    <!-- SISI KIRI: Branding Visual Kampus -->
-    <div
-      class="relative hidden md:flex md:w-1/2 bg-brand-deepteal flex-col justify-between p-12 text-white overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-br from-brand-teal/90 via-brand-darkteal/95 to-brand-deepteal z-10">
-      </div>
-      <div class="absolute -top-24 -left-24 w-80 h-80 bg-brand-gold/20 rounded-full blur-3xl z-0"></div>
-      <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl z-0"></div>
-
-      <div class="relative z-20 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 text-brand-gold text-xl shadow-lg overflow-hidden shrink-0">
-          {% if site_settings.header_logo %}
-            <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}" class="w-full h-full object-contain p-1.5">
-          {% else %}
-            <i class="fas fa-graduation-cap"></i>
-          {% endif %}
-        </div>
-        <div>
-          <h2 class="text-sm font-bold tracking-wide">{{ site_settings.header_title|default:"Administrasi Publik" }}</h2>
-          <p class="text-[11px] text-slate-300">{{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}</p>
-        </div>
-      </div>
-
-      <div class="relative z-20 my-auto py-8">
-        <span
-          class="inline-block px-3 py-1 bg-brand-gold/20 border border-brand-gold/40 text-brand-accent text-[11px] font-semibold rounded-full uppercase tracking-wider mb-4">
-          Registrasi Pengguna
-        </span>
-        <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-white mb-4">
-          Bergabung dan Ikut Berdiskusi di Portal Akademik.
-        </h1>
-        <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
-          Buat akun untuk memberikan komentar, tanggapan, serta berinteraksi pada seluruh artikel warta dan kegiatan
-          prodi kami.
-        </p>
-      </div>
-
-      <div
-        class="relative z-20 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
-        <span>&copy; 2026 FISIP UNTAD</span>
-        <span class="flex items-center gap-1.5"><i class="fas fa-user-check text-brand-gold"></i> Akun Pengguna</span>
-      </div>
-    </div>
-
-    <!-- SISI KANAN: Form Registrasi -->
-    <div
-      class="w-full md:w-1/2 flex flex-col justify-between p-6 sm:p-10 md:p-14 bg-white md:overflow-y-auto md:max-h-[90vh]">
-
-      <div class="flex items-center justify-between mb-4">
-        <a href="{% url 'home' %}"
-          class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-brand-teal transition">
-          <i class="fas fa-arrow-left text-[11px]"></i>
-          <span>Kembali ke Website</span>
-        </a>
-        <span class="md:hidden text-xs font-bold text-brand-teal">FISIP UNTAD</span>
-      </div>
-
-      <div class="my-auto py-2">
-        <div class="mb-6">
-          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Daftar Akun Baru</h2>
-          <p class="text-xs text-slate-500 mt-1.5">Lengkapi data diri Anda untuk membuat akun pengguna.</p>
-        </div>
-
-        <!-- Alert Error Message -->
-        {% if messages %}
-        {% for message in messages %}
-        <div
-          class="mb-5 flex items-center gap-2.5 p-3.5 {% if message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %} border rounded-2xl text-xs">
-          <i
-            class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %} text-sm shrink-0"></i>
-          <span>{{ message }}</span>
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        <form method="POST" action="{% url 'user_register' %}" autocomplete="off" class="space-y-3.5">
-          {% csrf_token %}
-
-          <!-- Dummy input tersembunyi agar browser tidak auto-fill akun lama -->
-          <input type="text" style="display:none" aria-hidden="true" tabindex="-1">
-          <input type="password" style="display:none" aria-hidden="true" tabindex="-1">
-
-          {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
-          {% elif request.GET.next %}
-          <input type="hidden" name="next" value="{{ request.GET.next }}">
-          {% endif %}
-
-          <!-- Field Nama Lengkap -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-slate-400 text-xs">
-                <i class="fas fa-id-card"></i>
-              </span>
-              <input type="text" name="nama_lengkap" value="{{ nama_lengkap|default:'' }}" required autofocus
-                autocomplete="off" placeholder="Masukkan nama lengkap Anda"
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-            </div>
-          </div>
-
-          <!-- Field Username -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-slate-400 text-xs">
-                <i class="fas fa-user"></i>
-              </span>
-              <input type="text" name="username" value="{{ username|default:'' }}" required autocomplete="off"
-                placeholder="Pilih username unik (tanpa spasi)"
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-            </div>
-          </div>
-
-          <!-- Field Email -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email *</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-slate-400 text-xs">
-                <i class="fas fa-envelope"></i>
-              </span>
-              <input type="email" name="email" value="{{ email|default:'' }}" required autocomplete="off"
-                placeholder="nama@email.com"
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-            </div>
-          </div>
-
-          <!-- Field Password -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi (Minimal 6 karakter) *</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-slate-400 text-xs">
-                <i class="fas fa-lock"></i>
-              </span>
-              <input type="password" id="registerPassword" name="password" required autocomplete="new-password"
-                placeholder="Buat kata sandi aman"
-                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-              <button type="button" id="toggleRegPassBtn" tabindex="-1"
-                class="absolute right-3.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-                title="Lihat / Sembunyikan Kata Sandi">
-                <i class="fas fa-eye text-xs" id="regEyeIcon"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Field Konfirmasi Password -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Kata Sandi *</label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-slate-400 text-xs">
-                <i class="fas fa-lock-open"></i>
-              </span>
-              <input type="password" id="registerPasswordConfirm" name="password_confirm" required
-                autocomplete="new-password" placeholder="Ketik ulang kata sandi"
-                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:bg-white focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition duration-200">
-              <button type="button" id="toggleRegPassConfirmBtn" tabindex="-1"
-                class="absolute right-3.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-                title="Lihat / Sembunyikan Konfirmasi Kata Sandi">
-                <i class="fas fa-eye text-xs" id="regConfirmEyeIcon"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <div class="pt-2">
-            <button type="submit"
-              class="w-full py-3 px-4 bg-brand-teal hover:bg-brand-darkteal active:scale-[0.99] text-white text-xs font-semibold rounded-xl shadow-lg shadow-brand-teal/25 transition duration-200 flex items-center justify-center gap-2 cursor-pointer">
-              <span>Daftar Akun Sekarang</span>
-              <i class="fas fa-user-plus text-[11px]"></i>
-            </button>
-          </div>
-
-          <!-- Login Link -->
-          <div class="text-center pt-2">
-            <p class="text-xs text-slate-500">
-              Sudah memiliki akun?
-              <a href="{% url 'user_login' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}"
-                class="font-bold text-brand-teal hover:text-brand-darkteal hover:underline ml-1">
-                Masuk di sini
-              </a>
-            </p>
-          </div>
-        </form>
-      </div>
-
-      <div class="text-center pt-4 border-t border-slate-100">
-        <p class="text-[11px] text-slate-400">
-          Program Studi Administrasi Publik &bull; FISIP UNTAD
-        </p>
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- Toggle Show/Hide Password -->
-  <script>
-    function setupPasswordToggle(btnId, inputId, iconId) {
-      const btn = document.getElementById(btnId);
-      const input = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-
-      if (btn && input && icon) {
-        btn.addEventListener('click', () => {
-          const isPassword = input.getAttribute('type') === 'password';
-          input.setAttribute('type', isPassword ? 'text' : 'password');
-          icon.classList.toggle('fa-eye', !isPassword);
-          icon.classList.toggle('fa-eye-slash', isPassword);
-        });
-      }
-    }
-
-    setupPasswordToggle('toggleRegPassBtn', 'registerPassword', 'regEyeIcon');
-    setupPasswordToggle('toggleRegPassConfirmBtn', 'registerPasswordConfirm', 'regConfirmEyeIcon');
-
-    // Cegah browser meng-autofill username/password akun lama pada formulir pendaftaran akun baru
-    function clearBrowserAutofill() {
-      {% if not messages and not username and not email %}
-      const userInp = document.querySelector('input[name="username"]');
-      const passInp = document.getElementById('registerPassword');
-      const passConfInp = document.getElementById('registerPasswordConfirm');
-      if (userInp) userInp.value = '';
-      if (passInp) passInp.value = '';
-      if (passConfInp) passConfInp.value = '';
-      {% endif %}
-    }
-
-    window.addEventListener('DOMContentLoaded', () => setTimeout(clearBrowserAutofill, 50));
-    window.addEventListener('pageshow', clearBrowserAutofill);
-  </script>
-
-</body>
-
-</html>
+{% endblock %}
