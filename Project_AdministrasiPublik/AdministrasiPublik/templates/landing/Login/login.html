@@ -1,0 +1,68 @@
+{% extends 'landing/Login/auth_base.html' %}
+
+{% block title %}Login - {{ site_setting.header_title|default:"Administrasi Publik" }}{% endblock %}
+
+{% block form_title %}Login{% endblock %}
+
+{% block form_subtitle %}Silakan masuk menggunakan email / username dan kata sandi Anda.{% endblock %}
+
+{% block auth_form %}
+<form method="POST" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="space-y-1.5">
+        <label for="loginUsernameInput" class="block text-xs font-bold text-slate-700">
+            Alamat Email atau Username
+        </label>
+        <div class="auth-input-wrap flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl">
+            <i class="fa-solid fa-user text-slate-400 text-xs shrink-0"></i>
+            <input type="text" id="loginUsernameInput" name="username" required autocomplete="username"
+                   placeholder="nama@gmail.com atau username"
+                   class="auth-input-field w-full text-xs sm:text-[13px] text-slate-800 py-0.5">
+        </div>
+    </div>
+
+    <div class="space-y-1.5">
+        <label for="loginPasswordInput" class="block text-xs font-bold text-slate-700">
+            Kata Sandi
+        </label>
+        <div class="auth-input-wrap flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl">
+            <i class="fa-solid fa-lock text-slate-400 text-xs shrink-0"></i>
+            <input type="password" id="loginPasswordInput" name="password" required autocomplete="current-password"
+                   placeholder="Masukkan kata sandi"
+                   class="auth-input-field w-full text-xs sm:text-[13px] text-slate-800 py-0.5">
+            <button type="button" onclick="togglePasswordEye('loginPasswordInput', this)"
+                    class="p-1 text-slate-400 hover:text-[#0c5a5c] transition focus:outline-none cursor-pointer shrink-0"
+                    title="Lihat/Sembunyikan Kata Sandi" aria-label="Lihat atau sembunyikan kata sandi">
+                <i class="fa-solid fa-eye text-xs"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 text-xs pt-0.5">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+            <input type="checkbox" name="remember"
+                   class="w-4 h-4 rounded border-slate-300 text-[#0c5a5c] focus:ring-[#0c5a5c] cursor-pointer">
+            <span>Ingat sesi saya</span>
+        </label>
+        <a href="{% url 'landing:password_reset' %}" class="font-bold text-[#0c5a5c] hover:underline">
+            Lupa kata sandi?
+        </a>
+    </div>
+
+    <button type="submit"
+            class="w-full py-3.5 bg-[#0c5a5c] hover:bg-[#094749] active:scale-[0.99] text-white font-bold rounded-xl text-xs sm:text-[13px] transition shadow-md shadow-teal-900/15 flex items-center justify-center gap-2 cursor-pointer">
+        <span>Masuk Sekarang</span>
+        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+    </button>
+</form>
+
+<p class="mt-5 text-center text-xs text-slate-500">
+    Belum punya akun?
+    <a href="{% url 'landing:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}"
+       class="font-bold text-[#0c5a5c] hover:underline">
+        Daftar Akun Baru
+    </a>
+</p>
+{% endblock %}

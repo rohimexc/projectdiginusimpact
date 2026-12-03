@@ -1,0 +1,140 @@
+{% extends 'landing/admin/template/base.html' %}
+
+{% block title %}Audit Log Aktivitas - Admin Portal{% endblock %}
+{% block header_title %}Audit Log Aktivitas{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    {% url 'landing:manajemen_user' as manajemen_user_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-clock-rotate-left' page_title='Audit Log Aktivitas Admin' page_subtitle='Pantau rekam jejak perubahan data, pengelolaan akun, dan aktivitas administrator di portal.' badge_text=logs|length|stringformat:'s'|add:' Log' secondary_url=manajemen_user_url secondary_label='Kembali ke Manajemen User' secondary_icon='fa-solid fa-arrow-left' %}
+
+    <!-- DAFTAR AUDIT LOG AKTIVITAS -->
+    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <!-- Tampilan Mobile (< md): Card List Responsif -->
+        <div class="md:hidden space-y-3">
+            <input type="text" id="mobileAuditSearch" placeholder="Cari aktivitas, admin, atau IP..."
+                   class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white">
+
+            <div id="mobileAuditCards" class="divide-y divide-slate-100">
+                {% for log in logs %}
+                <div class="mobile-audit-item py-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 text-xs">{{ log.user.username|default:"Sistem" }}</span>
+                        <span class="text-[11px] text-slate-400">{{ log.waktu|date:"d M Y, H:i" }}</span>
+                    </div>
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0f6b6b] border border-teal-200 text-[10px] font-semibold">
+                            {{ log.aktivitas }}
+                        </span>
+                    </div>
+                    {% if log.keterangan %}
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ log.keterangan }}</p>
+                    {% endif %}
+                    <p class="text-[11px] text-slate-400 font-mono">IP: {{ log.ip_address|default:"-" }}</p>
+                </div>
+                {% empty %}
+                <p class="py-6 text-center text-xs text-slate-400">Belum ada audit log aktivitas tercatat.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tampilan Desktop (>= md): DataTables Versi 1 -->
+        <div class="hidden md:block overflow-x-auto">
+            <table id="auditLogTable" class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                        <th class="p-3 whitespace-nowrap">Waktu</th>
+                        <th class="p-3 whitespace-nowrap">Admin User</th>
+                        <th class="p-3">Aktivitas</th>
+                        <th class="p-3">Keterangan</th>
+                        <th class="p-3 whitespace-nowrap">Alamat IP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in logs %}
+                    <tr class="hover:bg-slate-50/60 transition">
+                        <td class="p-3 text-slate-600 whitespace-nowrap" data-order="{{ log.waktu|date:'YmdHis' }}">
+                            {{ log.waktu|date:"d M Y, H:i" }}
+                        </td>
+                        <td class="p-3 whitespace-nowrap">
+                            <div class="font-bold text-slate-800">{{ log.user.username|default:"Sistem" }}</div>
+                            {% if log.user and log.user.email %}
+                            <div class="text-[11px] text-slate-400">{{ log.user.email }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="p-3">
+                            <span class="inline-block px-2.5 py-0.5 bg-teal-50 text-[#0f6b6b] border border-teal-200 font-semibold rounded-full text-[10px]">
+                                {{ log.aktivitas }}
+                            </span>
+                        </td>
+                        <td class="p-3 text-slate-600">{{ log.keterangan|default:"-" }}</td>
+                        <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">{{ log.ip_address|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- RIWAYAT LOGIN TERBARU -->
+    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">Riwayat Login Terbaru</h2>
+            <p class="text-xs text-slate-400">30 aktivitas masuk portal terbaru beserta alamat IP pengguna.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                        <th class="p-3">Waktu Login</th>
+                        <th class="p-3">Username</th>
+                        <th class="p-3">Alamat IP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in riwayat_login %}
+                    <tr class="hover:bg-slate-50/60 transition">
+                        <td class="p-3 text-slate-600 whitespace-nowrap">{{ item.waktu_login|date:"d M Y, H:i" }}</td>
+                        <td class="p-3 font-bold text-slate-800">{{ item.user.username }}</td>
+                        <td class="p-3 font-mono text-[11px] text-slate-500">{{ item.ip_address|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="p-6 text-center text-slate-400">Belum ada riwayat login tercatat.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#auditLogTable').DataTable({
+            "language": Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+                "emptyTable": "Belum ada audit log aktivitas tercatat di database."
+            }),
+            "order": [[0, "desc"]],
+            "pageLength": 10,
+            "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "Semua"] ]
+        });
+
+        $('#mobileAuditSearch').on('input', function() {
+            const keyword = $(this).val().toLowerCase().trim();
+            $('#mobileAuditCards .mobile-audit-item').each(function() {
+                const text = $(this).text().toLowerCase();
+                $(this).toggle(text.indexOf(keyword) !== -1);
+            });
+        });
+    });
+</script>
+{% endblock %}

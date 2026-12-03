@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth overflow-x-hidden">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_settings.header_title|default:"Administrasi Publik" }} - {{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}{% endblock %}</title>
+
+    {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}">
+    {% elif site_settings.header_logo %}
+    <link rel="icon" href="{{ site_settings.header_logo.url }}">
+    {% endif %}
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- AOS Animate CSS CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <style>
+        html,
+        body {
+            overflow-x: hidden !important;
+            max-width: 100vw !important;
+            position: relative;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tealBrand: '#008080',
+                        tealDark: '#005f5f',
+                        tealHeader: '#0b6666'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-800 overflow-x-hidden relative">
+
+    <!-- Navbar Utama -->
+    <nav class="bg-[#0f6b6b] text-white shadow-md sticky top-0 z-50 py-3 sm:py-3.5 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo & Title -->
+            <a href="{% url 'landing:landing_home' %}" class="flex items-center gap-2.5 sm:gap-3 group">
+                {% if site_settings.header_logo %}
+                <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}"
+                    class="h-10 w-auto object-contain shrink-0 group-hover:scale-105 transition">
+                {% else %}
+                <div
+                    class="w-9 h-9 sm:w-10 sm:h-10 bg-white rounded-full flex items-center justify-center shadow shrink-0 group-hover:scale-105 transition">
+                    <span class="text-xs font-bold text-red-600">🏛️</span>
+                </div>
+                {% endif %}
+                <div>
+                    <span
+                        class="font-bold text-sm sm:text-base tracking-wide block leading-tight group-hover:text-amber-300 transition">
+                        {{ site_settings.header_title|default:"Administrasi Publik" }}
+                    </span>
+                    <span class="text-[9px] sm:text-[10px] text-teal-100 tracking-wider">
+                        {{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}
+                    </span>
+                </div>
+            </a>
+
+            <!-- Menu Aksi & Tombol Hamburger (Mobile & Tablet: < lg) -->
+            <div class="lg:hidden flex items-center gap-2 shrink-0">
+                {% if request.user.is_authenticated %}
+                <div class="relative">
+                    <button id="mobileHeaderUserBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition focus:outline-none cursor-pointer">
+                        <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                            {{ request.user.username|slice:":1" }}
+                        </span>
+                        <span class="max-w-[78px] truncate">{{ request.user.username }}</span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-teal-200"></i>
+                    </button>
+                    <div id="mobileHeaderUserDropdown"
+                        class="absolute right-0 top-full mt-2 w-48 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden border border-slate-100 z-50">
+                        <div class="px-3.5 py-2 border-b border-slate-100">
+                            <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
+                            <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
+                        </div>
+                        <a href="{% url 'landing:logout' %}"
+                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'landing:login' %}"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-[11px] shadow-xs transition">
+                    <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
+                    <span>Login</span>
+                </a>
+                {% endif %}
+
+                <button id="mobileNavToggleBtn" type="button" aria-label="Buka Menu"
+                    class="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition focus:outline-none shadow-2xs">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Menu Navigation Desktop (lg:flex) -->
+            <div class="hidden lg:flex items-center space-x-6 text-sm font-medium">
+                {% if has_cms_menus %}
+                    <!-- RENDERING MENU DINAMIS DARI DATABASE CMS -->
+                    {% for m in cms_navbar_menus %}
+                        {% if m.submenus %}
+                        <!-- Menu Dropdown Level 1 -->
+                        <div class="relative group cursor-pointer py-2">
+                            <a href="{{ m.get_url }}" target="{{ m.get_target }}"
+                                class="hover:text-amber-300 flex items-center gap-1 transition">
+                                <span>{{ m.title }}</span>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            </a>
+                            <!-- Kotak Dropdown -->
+                            <div class="absolute top-full left-0 min-w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                                {% for sub in m.submenus %}
+                                    {% if sub.submenus %}
+                                    <!-- Submenu Bertingkat (Flyout Level 2) -->
+                                    <div class="relative group/sub px-1">
+                                        <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
+                                            class="flex items-center justify-between px-3 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand rounded-lg transition">
+                                            <span>{{ sub.title }}</span>
+                                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+                                        </a>
+                                        <!-- Kotak Flyout Level 3 -->
+                                        <div class="absolute top-0 left-full ml-1 min-w-48 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover/sub:block border border-slate-100 z-50">
+                                            {% for subsub in sub.submenus %}
+                                            <a href="{{ subsub.get_url }}" target="{{ subsub.get_target }}"
+                                                class="block px-4 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand transition">
+                                                {{ subsub.title }}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
+                                        class="block px-4 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand transition">
+                                        {{ sub.title }}
+                                    </a>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Menu Tunggal Tanpa Dropdown -->
+                        <a href="{{ m.get_url }}" target="{{ m.get_target }}"
+                            class="hover:text-amber-300 transition py-2">{{ m.title }}</a>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <!-- FALLBACK MENU STATIS (Jika CMS belum memiliki data) -->
+                    <a href="{% url 'landing:landing_home' %}#beranda"
+                        class="hover:text-amber-300 transition py-2">Beranda</a>
+
+                    <!-- Dropdown Tentang -->
+                    <div class="relative group cursor-pointer py-2">
+                        <a href="{% url 'landing:landing_home' %}#sambutan"
+                            class="hover:text-amber-300 flex items-center gap-1">
+                            Tentang <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </a>
+                        <div
+                            class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="{% url 'landing:detail_tentang' jenis='profil' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Profil Program Studi</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Sejarah & Dasar Hukum</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='visi' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Visi, Misi & Tujuan</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Profil Lulusan</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Sertifikat Akreditasi</a>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Akademik -->
+                    <div class="relative group cursor-pointer py-2">
+                        <a href="{% url 'landing:akademik_index' %}" class="hover:text-amber-300 flex items-center gap-1">
+                            Akademik <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </a>
+                        <div
+                            class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">SIGA-8</a>
+                            <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Kurikulum</a>
+                            <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Jadwal Perkuliahan</a>
+                            <a href="{% url 'landing:detail_akademik' slug='rps' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">RPS</a>
+                            <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Panduan Akademik</a>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Staf -->
+                    <div class="relative group cursor-pointer py-2">
+                        <button class="flex items-center gap-1 hover:text-amber-300 transition">
+                            Staf <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div
+                            class="absolute left-0 top-full w-48 bg-white text-slate-800 rounded-xl shadow-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="{% url 'landing:dosen_beranda' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Tenaga Pengajar</a>
+                            <a href="{% url 'landing:tenaga_pendidik_beranda' %}"
+                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Tenaga Kependidikan</a>
+                        </div>
+                    </div>
+
+                    <!-- Menu Berita & Galeri -->
+                    <a href="{% url 'landing:berita_list' %}" class="hover:text-amber-300 transition py-2">Berita</a>
+                    <a href="{% url 'landing:galeri_list' %}" class="hover:text-amber-300 transition py-2">Galeri Kegiatan</a>
+                {% endif %}
+
+                <!-- Menu Auth Desktop (Login / Dropdown User + Logout) -->
+                <div class="pl-3 border-l border-white/20 flex items-center">
+                    {% if request.user.is_authenticated %}
+                    <div class="relative group py-1" id="desktopUserDropdownContainer">
+                        <button type="button" id="desktopUserMenuBtn"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition cursor-pointer focus:outline-none">
+                            <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                                {{ request.user.username|slice:":1" }}
+                            </span>
+                            <span class="max-w-[120px] truncate">{{ request.user.username }}</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-teal-200"></i>
+                        </button>
+                        <div id="desktopUserDropdown"
+                            class="absolute right-0 top-full pt-1.5 w-48 hidden group-hover:block z-50">
+                            <div class="bg-white text-slate-800 shadow-xl rounded-xl py-2 border border-slate-100">
+                                <div class="px-4 py-2 border-b border-slate-100">
+                                    <p class="text-[10px] text-slate-400 font-medium">Masuk sebagai</p>
+                                    <p class="text-xs font-bold text-slate-800 truncate">{{ request.user.username }}</p>
+                                </div>
+                                <a href="{% url 'landing:logout' %}"
+                                    class="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                                    <span>Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'landing:login' %}"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs shadow-sm transition">
+                        <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
+                        <span>Login</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BACKDROP OVERLAY MOBILE / TABLET -->
+    <div id="mobileNavBackdrop"
+        class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300 lg:hidden">
+    </div>
+
+    <!-- SLIDE-OVER DRAWER MOBILE / TABLET -->
+    <div id="mobileNavDrawer"
+        class="fixed top-0 right-0 w-[85vw] sm:w-80 max-w-sm h-full bg-[#0a4f4f] text-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out hidden flex-col lg:hidden">
+        <!-- Header Drawer -->
+        <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                {% if site_settings.header_logo %}
+                <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.header_title|default:'Administrasi Publik' }}"
+                    class="h-8 w-auto object-contain shrink-0">
+                {% else %}
+                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow shrink-0">
+                    <span class="text-xs font-bold text-red-600">🏛️</span>
+                </div>
+                {% endif %}
+                <div>
+                    <span class="font-bold text-xs sm:text-sm tracking-wide block leading-tight">
+                        {{ site_settings.header_title|default:"Administrasi Publik" }}
+                    </span>
+                    <span class="text-[9px] text-teal-200">
+                        {{ site_settings.header_subtitle|default:"FISIP Untad" }}
+                    </span>
+                </div>
+            </div>
+            <button id="closeMobileNavBtn" type="button" aria-label="Tutup Menu"
+                class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition focus:outline-none">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Daftar Menu (Scrollable with Accordion) -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-1.5 text-xs font-medium">
+            {% if has_cms_menus %}
+                <!-- RENDERING MENU DINAMIS MOBILE -->
+                {% for m in cms_navbar_menus %}
+                    {% if m.submenus %}
+                    <div class="rounded-xl overflow-hidden bg-white/5">
+                        <button type="button"
+                            class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                            <span>{{ m.title }}</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                        </button>
+                        <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
+                            {% for sub in m.submenus %}
+                                {% if sub.submenus %}
+                                <div class="rounded-lg overflow-hidden bg-white/5 my-1">
+                                    <button type="button"
+                                        class="mobile-accordion-btn w-full flex items-center justify-between px-3 py-1.5 text-xs text-slate-200 hover:text-amber-300 transition">
+                                        <span>{{ sub.title }}</span>
+                                        <i class="fa-solid fa-chevron-down text-[9px] text-teal-300 transition-transform duration-200"></i>
+                                    </button>
+                                    <div class="mobile-accordion-content hidden pl-3 pr-2 pb-1.5 pt-1 space-y-1 bg-[#073636]">
+                                        {% for subsub in sub.submenus %}
+                                        <a href="{{ subsub.get_url }}" target="{{ subsub.get_target }}"
+                                            class="mobile-nav-link block px-2.5 py-1 text-[11px] text-slate-300 hover:text-amber-300 transition">
+                                            ↳ {{ subsub.title }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% else %}
+                                <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
+                                    class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">
+                                    {{ sub.title }}
+                                </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ m.get_url }}" target="{{ m.get_target }}"
+                        class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                        <span>{{ m.title }}</span>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <!-- FALLBACK MENU STATIS MOBILE -->
+                <a href="{% url 'landing:landing_home' %}#beranda"
+                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>Beranda</span>
+                </a>
+
+                <div class="rounded-xl overflow-hidden bg-white/5">
+                    <button type="button"
+                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>Tentang</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                    </button>
+                    <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
+                        <a href="{% url 'landing:detail_tentang' jenis='profil' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Profil Program Studi</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Sejarah & Dasar Hukum</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='visi' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Visi, Misi & Tujuan</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Profil Lulusan</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Sertifikat Akreditasi</a>
+                    </div>
+                </div>
+
+                <div class="rounded-xl overflow-hidden bg-white/5">
+                    <button type="button"
+                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>Akademik</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                    </button>
+                    <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
+                        <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">SIGA-8</a>
+                        <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Kurikulum</a>
+                        <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Jadwal Perkuliahan</a>
+                        <a href="{% url 'landing:detail_akademik' slug='rps' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">RPS</a>
+                        <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Panduan Akademik</a>
+                    </div>
+                </div>
+
+                <div class="rounded-xl overflow-hidden bg-white/5">
+                    <button type="button"
+                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>Staf</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                    </button>
+                    <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
+                        <a href="{% url 'landing:dosen_beranda' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Tenaga Pengajar</a>
+                        <a href="{% url 'landing:tenaga_pendidik_beranda' %}"
+                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Tenaga Kependidikan</a>
+                    </div>
+                </div>
+
+                <a href="{% url 'landing:berita_list' %}"
+                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>Berita</span>
+                </a>
+
+                <a href="{% url 'landing:galeri_list' %}"
+                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>Galeri Kegiatan</span>
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Bagian Akun / Login di Bawah Mobile Drawer -->
+        <div class="p-4 border-t border-white/10 bg-[#084141] space-y-2 text-xs">
+            {% if request.user.is_authenticated %}
+            <div class="rounded-xl overflow-hidden bg-white/10">
+                <button type="button"
+                    class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
+                            {{ request.user.username|slice:":1" }}
+                        </span>
+                        <span class="font-bold truncate">{{ request.user.username }}</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
+                </button>
+                <div class="mobile-accordion-content hidden px-3 pb-2.5 pt-1 space-y-1 border-t border-white/10 bg-[#063535]">
+                    <a href="{% url 'landing:logout' %}"
+                        class="mobile-nav-link flex items-center gap-2 px-3 py-2 rounded-lg text-rose-300 hover:bg-white/10 font-semibold transition">
+                        <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{% url 'landing:login' %}"
+                class="mobile-nav-link w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold transition shadow-sm">
+                <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                <span>Login</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Konten Halaman Spesifik -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer Bawah (Dilengkapi Kartu Informasi Kontak & Maps sesuai Referensi) -->
+    <footer id="kontak" class="bg-[#074d4d] text-slate-200 pt-10 sm:pt-14 pb-6 px-4 sm:px-6 border-t border-teal-900/70">
+        <div class="max-w-7xl mx-auto space-y-12">
+
+            <!-- Kartu Informasi Kontak & Lokasi Google Maps di Bagian Atas Footer -->
+            <div class="bg-[#0b5c5c] border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+                <!-- Kolom Kiri: Detail Informasi Kontak -->
+                <div class="lg:col-span-5 flex flex-col justify-center space-y-3.5">
+                    <div class="flex items-center gap-3.5 mb-1">
+                        <span class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+                            <i class="fa-solid fa-address-book text-base"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Informasi Kontak</h3>
+                            <p class="text-xs text-teal-200/80">
+                                Program Studi {{ site_settings.footer_title|default:site_settings.header_title|default:"Administrasi Publik" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#074545] border border-white/10 rounded-xl px-4 py-3.5 flex items-center gap-3.5 text-xs sm:text-sm text-teal-50 shadow-inner">
+                        <span class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </span>
+                        <span class="leading-relaxed">{{ site_settings.contact_address|default:"Jl. Soekarno Hatta No.KM.9, Tondo, Palu" }}</span>
+                    </div>
+
+                    <div class="bg-[#074545] border border-white/10 rounded-xl px-4 py-3.5 flex items-center gap-3.5 text-xs sm:text-sm text-teal-50 shadow-inner">
+                        <span class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <span>{{ site_settings.contact_phone|default:"085330144401" }}</span>
+                    </div>
+
+                    <div class="bg-[#074545] border border-white/10 rounded-xl px-4 py-3.5 flex items-center gap-3.5 text-xs sm:text-sm text-teal-50 shadow-inner">
+                        <span class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <span class="break-all">{{ site_settings.contact_email|default:"Admpublik.FISIP@untad.ac.id" }}</span>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Peta Google Maps + Tombol Buka di Maps -->
+                <div class="lg:col-span-7">
+                    <div class="relative w-full h-64 lg:h-full min-h-[250px] rounded-2xl overflow-hidden border border-white/15 bg-slate-200 shadow-inner">
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ site_settings.contact_address|default:'FISIP Universitas Tadulako Palu'|urlencode }}"
+                            target="_blank" rel="noopener noreferrer"
+                            class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#0f6b6b] font-semibold text-xs shadow-md border border-slate-200 transition">
+                            <span>Buka di Maps</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                        <iframe
+                            src="{{ site_settings.maps_embed_url|default:'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.3082596245!2d119.8912!3d-0.8587!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zCsKuwqDCtsKqwqDCtsKqwqA!5e0!3m2!1sid!2sid!4v1600000000000!5m2!1sid!2sid' }}"
+                            width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                            title="Lokasi Program Studi"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Navigasi 4 Kolom di Bagian Bawah Footer -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/10 text-sm">
+                <!-- Kolom 1: Identitas Prodi -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="flex items-center gap-3">
+                        {% if site_settings.header_logo %}
+                        <img src="{{ site_settings.header_logo.url }}" alt="{{ site_settings.footer_title|default:'Administrasi Publik' }}"
+                            class="h-12 w-auto object-contain">
+                        {% elif site_settings.footer_logo %}
+                        <img src="{{ site_settings.footer_logo.url }}" alt="{{ site_settings.footer_title|default:'Administrasi Publik' }}"
+                            class="h-12 w-auto object-contain">
+                        {% else %}
+                        <span class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow text-lg shrink-0">🏛️</span>
+                        {% endif %}
+                        <div>
+                            <h3 class="font-bold text-white text-base leading-tight">
+                                {{ site_settings.footer_title|default:site_settings.header_title|default:"Administrasi Publik" }}
+                            </h3>
+                            <p class="text-xs text-teal-200">
+                                {{ site_settings.footer_subtitle|default:site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}
+                            </p>
+                        </div>
+                    </div>
+                    {% if site_settings.footer_description %}
+                    <p class="text-xs text-teal-100/85 leading-relaxed">
+                        {{ site_settings.footer_description }}
+                    </p>
+                    {% endif %}
+                    <p class="text-xs text-amber-300/90 flex items-center gap-2 pt-1">
+                        <i class="fa-solid fa-landmark text-amber-400"></i>
+                        <span>{{ site_settings.footer_short_address|default:"Kampus Bumi Tadulako, Palu" }}</span>
+                    </p>
+                </div>
+
+                <!-- Kolom 2: Tentang Prodi -->
+                <div class="lg:col-span-3">
+                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">Tentang Prodi</h3>
+                    <ul class="space-y-2.5 text-xs text-teal-100/90">
+                        <li>
+                            <a href="{% url 'landing:detail_tentang' jenis='profil' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                <span>Profil Program Studi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                <span>Sejarah &amp; Dasar Hukum</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'landing:detail_tentang' jenis='visi' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                <span>Visi, Misi &amp; Tujuan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                <span>Profil Lulusan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                <span>Sertifikat Akreditasi</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Kolom 3: Tautan Cepat Dinamis -->
+                <div class="lg:col-span-2">
+                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">Tautan Cepat</h3>
+                    <ul class="space-y-2.5 text-xs text-teal-100/90">
+                        {% if site_quick_links %}
+                            {% for q in site_quick_links %}
+                            <li>
+                                <a href="{{ q.get_url }}" {% if q.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                                    class="inline-flex items-center gap-2 hover:text-amber-300 transition">
+                                    {% if q.open_in_new_tab %}
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-teal-300"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
+                                    {% endif %}
+                                    <span>{{ q.title }}</span>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        {% else %}
+                            <li><a href="#" class="inline-flex items-center gap-2 hover:text-amber-300 transition"><i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i> Website FISIP</a></li>
+                            <li><a href="https://untad.ac.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-amber-300 transition"><i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-teal-300"></i> Website UNTAD</a></li>
+                            <li><a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-amber-300 transition"><i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-teal-300"></i> Portal SIGA-8</a></li>
+                            <li><a href="{% url 'landing:dosen_beranda' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition"><i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i> Dosen Prodi</a></li>
+                            <li><a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition"><i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i> Akreditasi</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Kolom 4: Follow Us & Counter Pengunjung -->
+                <div class="lg:col-span-3 space-y-4">
+                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5">Follow Us</h3>
+                    <div class="flex gap-2.5 text-base flex-wrap">
+                        {% if site_social_media %}
+                            {% for s in site_social_media %}
+                            <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer"
+                                class="w-9 h-9 bg-white/10 hover:bg-amber-400 hover:text-slate-900 text-teal-100 rounded-lg border border-white/10 flex items-center justify-center transition shadow-sm"
+                                title="{{ s.get_platform_display }}">
+                                <i class="{{ s.icon_class }}"></i>
+                            </a>
+                            {% endfor %}
+                        {% else %}
+                            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-amber-400 hover:text-slate-900 text-teal-100 rounded-lg border border-white/10 flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-amber-400 hover:text-slate-900 text-teal-100 rounded-lg border border-white/10 flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-amber-400 hover:text-slate-900 text-teal-100 rounded-lg border border-white/10 flex items-center justify-center transition"><i class="fa-brands fa-youtube"></i></a>
+                        {% endif %}
+                    </div>
+                    <div class="bg-[#063f3f] p-4 rounded-xl text-xs space-y-2.5 text-teal-100 border border-white/10 shadow-inner">
+                        <div class="flex items-center justify-between">
+                            <p class="font-bold text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-chart-simple text-amber-400"></i>
+                                <span>Pengunjung</span>
+                            </p>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Online</span>
+                        </div>
+                        <div class="flex items-center justify-between text-teal-200/90">
+                            <span>Hari ini:</span>
+                            <span class="px-2 py-0.5 rounded bg-black/25 font-mono font-bold text-white tracking-wider">{{ pengunjung_hari_ini|default:"0020" }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-teal-200/90">
+                            <span>Total:</span>
+                            <span class="px-2 py-0.5 rounded bg-black/25 font-mono font-bold text-amber-400 tracking-wider">{{ total_pengunjung|default:"006340" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright & Credits -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-teal-200/75 pt-1">
+                <p>&copy; 2026 Program Studi {{ site_settings.footer_title|default:site_settings.header_title|default:"Administrasi Publik" }} {{ site_settings.footer_subtitle|default:site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}. All rights reserved.</p>
+                <p>Crafted by <a href="https://diginus.web.id/" target="_blank" rel="noopener noreferrer" title="Diginus — Platform Digital &amp; Pelatihan Profesional" class="text-amber-400 hover:text-amber-300 hover:underline font-semibold transition">Diginus</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="{{ whatsapp_chat_url|default:'https://wa.me/6285330144401' }}" target="_blank" rel="noopener noreferrer"
+        class="fixed bottom-6 right-6 z-50 bg-emerald-500 hover:bg-emerald-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl text-2xl transition">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Floating Scroll Top Button (Hanya muncul saat discroll ke bawah) -->
+    <button id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+        class="fixed bottom-6 left-6 z-50 bg-amber-400 hover:bg-amber-500 text-slate-900 w-10 h-10 rounded-full flex items-center justify-center shadow-lg text-sm font-bold transition-all duration-300 opacity-0 pointer-events-none">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Script JavaScript untuk memunculkan tombol panah atas saat di-scroll -->
+    <script>
+        const scrollBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
+                scrollBtn.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                scrollBtn.classList.add('opacity-0', 'pointer-events-none');
+                scrollBtn.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        });
+
+        // Controller Mobile & Tablet Navigation Drawer
+        (function () {
+            const toggleBtn = document.getElementById('mobileNavToggleBtn');
+            const closeBtn = document.getElementById('closeMobileNavBtn');
+            const drawer = document.getElementById('mobileNavDrawer');
+            const backdrop = document.getElementById('mobileNavBackdrop');
+
+            if (!toggleBtn || !drawer || !backdrop) return;
+
+            function openDrawer() {
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+                backdrop.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    drawer.classList.remove('translate-x-full');
+                    backdrop.classList.remove('opacity-0');
+                    backdrop.classList.add('opacity-100');
+                }, 10);
+            }
+
+            function closeDrawer() {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.remove('opacity-100');
+                backdrop.classList.add('opacity-0');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    drawer.classList.add('hidden');
+                    drawer.classList.remove('flex');
+                    backdrop.classList.add('hidden');
+                }, 300);
+            }
+
+            toggleBtn.addEventListener('click', openDrawer);
+            if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+            if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeDrawer();
+            });
+
+            drawer.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', closeDrawer);
+            });
+
+            // Accordion dropdown di mobile drawer
+            document.querySelectorAll('.mobile-accordion-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const content = this.nextElementSibling;
+                    const chevron = this.querySelector('.fa-chevron-down');
+                    const isExpanded = !content.classList.contains('hidden');
+
+                    if (isExpanded) {
+                        content.classList.add('hidden');
+                        if (chevron) chevron.classList.remove('rotate-180');
+                    } else {
+                        content.classList.remove('hidden');
+                        if (chevron) chevron.classList.add('rotate-180');
+                    }
+                });
+            });
+        })();
+
+        // Controller Dropdown Akun User (Desktop Click Toggle & Mobile Header Dropdown)
+        (function () {
+            const desktopBtn = document.getElementById('desktopUserMenuBtn');
+            const desktopMenu = document.getElementById('desktopUserDropdown');
+            const mobileUserBtn = document.getElementById('mobileHeaderUserBtn');
+            const mobileUserMenu = document.getElementById('mobileHeaderUserDropdown');
+
+            if (desktopBtn && desktopMenu) {
+                desktopBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    desktopMenu.classList.toggle('hidden');
+                });
+            }
+
+            if (mobileUserBtn && mobileUserMenu) {
+                mobileUserBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    mobileUserMenu.classList.toggle('hidden');
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                if (desktopMenu && !desktopMenu.contains(e.target) && e.target !== desktopBtn) {
+                    desktopMenu.classList.add('hidden');
+                }
+                if (mobileUserMenu && !mobileUserMenu.contains(e.target) && e.target !== mobileUserBtn) {
+                    mobileUserMenu.classList.add('hidden');
+                }
+            });
+        })();
+    </script>
+
+    <!-- AOS Animate JS CDN & Inisialisasi -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            AOS.init({
+                duration: 700,
+                once: true,
+                offset: 50,
+                easing: 'ease-out-cubic',
+            });
+        });
+    </script>
+</body>
+
+</html>

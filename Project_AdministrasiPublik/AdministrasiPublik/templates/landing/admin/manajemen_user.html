@@ -1,0 +1,153 @@
+{% extends 'landing/admin/template/base.html' %}
+
+{% block title %}Manajemen User - Admin Portal{% endblock %}
+{% block header_title %}Manajemen User{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    {% url 'landing:user_create' as user_create_url %}
+    {% url 'landing:audit_log' as audit_log_url %}
+    {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-user-shield' page_title='Manajemen Akun Administrator' page_subtitle='Kelola hak akses, role, status, dan informasi akun yang dapat masuk ke portal admin.' badge_text=users|length|stringformat:'s'|add:' Akun' secondary_url=audit_log_url secondary_label='Audit Log' secondary_icon='fa-solid fa-clock-rotate-left' primary_url=user_create_url primary_label='Tambah User Baru' primary_icon='fa-solid fa-plus' %}
+
+    <!-- TABEL UTAMA MANAJEMEN USER & AKUN ADMINISTRATOR -->
+    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
+
+        <!-- BARIS FILTER TAMBAHAN (ROLE & STATUS) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+            <div class="space-y-1">
+                <label class="block font-semibold text-slate-600">Filter berdasarkan Role:</label>
+                <select id="filterRole" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
+                    <option value="">Semua Role</option>
+                    <option value="USER">USER</option>
+                    <option value="Admin Prodi">Admin Prodi</option>
+                    <option value="Editor">Editor</option>
+                    <option value="Contributor">Contributor</option>
+                    <option value="Super Admin">Super Admin</option>
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label class="block font-semibold text-slate-600">Filter berdasarkan Status:</label>
+                <select id="filterStatus" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
+                    <option value="">Semua Status</option>
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto pt-2">
+            <table id="userTable" class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                        <th class="p-3 text-center w-12">No</th>
+                        <th class="p-3">Username</th>
+                        <th class="p-3">Nama Lengkap</th>
+                        <th class="p-3">Email</th>
+                        <th class="p-3">Role</th>
+                        <th class="p-3">Status</th>
+                        <th class="p-3">Login Terakhir</th>
+                        <th class="p-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for u in users %}
+                    <tr class="hover:bg-slate-50/50 transition">
+                        <td class="p-3 text-center text-slate-500 font-medium">{{ forloop.counter }}</td>
+                        <td class="p-3 font-bold text-slate-800">{{ u.username }}</td>
+                        <td class="p-3 text-slate-700">{{ u.first_name }} {{ u.last_name|default:"" }}</td>
+                        <td class="p-3 text-slate-500">{{ u.email }}</td>
+                        <td class="p-3">
+                            {% if u.is_superuser %}
+                                <span class="px-2.5 py-0.5 bg-purple-50 text-purple-600 font-semibold rounded-full text-[10px] mr-1">Super Admin</span>
+                            {% endif %}
+                            
+                            {% if u.userprofile and u.userprofile.role %}
+                                {% if u.userprofile.role == 'USER' %}
+                                    <span class="px-2.5 py-0.5 bg-teal-50 text-teal-700 border border-teal-200 font-semibold rounded-full text-[10px] mr-1">USER</span>
+                                {% elif not u.is_superuser %}
+                                    <span class="px-2.5 py-0.5 bg-sky-50 text-sky-600 font-semibold rounded-full text-[10px] mr-1">{{ u.userprofile.role }}</span>
+                                {% endif %}
+                            {% endif %}
+                            
+                            {% for g in u.groups.all %}
+                                {% if not u.userprofile or g.name != u.userprofile.role and g.name != 'USER' %}
+                                    <span class="px-2.5 py-0.5 bg-sky-50 text-sky-600 font-semibold rounded-full text-[10px] mr-1 inline-block mb-0.5">{{ g.name }}</span>
+                                {% endif %}
+                            {% empty %}
+                                {% if not u.is_superuser and not u.userprofile.role %}
+                                    <span class="px-2.5 py-0.5 bg-slate-100 text-slate-500 font-semibold rounded-full text-[10px]">Tanpa Role</span>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td class="p-3">
+                            {% if u.is_active %}
+                                <span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-600 font-semibold rounded-full text-[10px]">Aktif</span>
+                            {% else %}
+                                <span class="px-2.5 py-0.5 bg-red-50 text-red-600 font-semibold rounded-full text-[10px]">Nonaktif</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 text-slate-600">
+                            {% if u.last_login %}
+                                {{ u.last_login|date:"d M Y, H:i" }}
+                            {% else %}
+                                <span class="text-slate-400 italic">Belum pernah</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <a href="{% url 'landing:user_update' u.id %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 transition shadow-2xs" title="Edit Akun">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </a>
+                                <a href="{% url 'landing:user_delete' u.id %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition shadow-2xs" title="Nonaktifkan / Hapus">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- jQuery & DataTables CDN -->
+<script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<!-- Script Inisialisasi & Custom Filter Role & Status (Tanpa regex strict) -->
+<script>
+    $(document).ready(function() {
+        var table = $('#userTable').DataTable({
+            "language": Object.assign({}, window.ADMIN_DATATABLE_LANGUAGE, {
+                "emptyTable": "Belum ada akun administrator terdaftar."
+            }),
+            "order": [[1, "asc"]],
+            "columnDefs": [
+                { "orderable": false, "targets": [7] }
+            ],
+            "pageLength": 10,
+            "lengthMenu": [ [5, 10, 25, -1], [5, 10, 25, "Semua"] ]
+        });
+
+        // Filter berdasarkan Role (Kolom indeks ke-4) menggunakan pencarian fleksibel
+        $('#filterRole').on('change', function() {
+            var val = $(this).val();
+            table.column(4).search(val).draw();
+        });
+
+        // Filter berdasarkan Status (Kolom indeks ke-5) menggunakan pencarian fleksibel
+        $('#filterStatus').on('change', function() {
+            var val = $(this).val();
+            table.column(5).search(val).draw();
+        });
+    });
+</script>
+{% endblock %}
