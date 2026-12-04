@@ -17,7 +17,8 @@ from .models import (
     Sambutan, Galeri, Hero, Berita, TenagaPendidik, AuditLog, 
     HalamanTentang, VisiMisiTujuan, MisiItem, TujuanItem, 
     HalamanAkademik, DokumenAkademik, KomentarBerita, Event,
-    SiteSetting, SocialMedia, QuickLink, SOCIAL_PLATFORM_CHOICES, PLATFORM_ICONS
+    SiteSetting, SocialMedia, QuickLink, SOCIAL_PLATFORM_CHOICES, PLATFORM_ICONS,
+    SOCIAL_PLATFORM_ALIASES,
 )
 from .forms import (
     BeritaForm, DosenForm, TendikForm, TenagaPendidikForm, UserForm, SambutanForm, 
@@ -1888,6 +1889,7 @@ def admin_kelola_pengaturan(request):
         'active_tab': active_tab,
         'social_choices': SOCIAL_PLATFORM_CHOICES,
         'platform_icons': PLATFORM_ICONS,
+        'platform_aliases': SOCIAL_PLATFORM_ALIASES,
     }
     return render(request, 'core/admin/pengaturan_form.html', context)
 

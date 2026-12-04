@@ -88,12 +88,13 @@ def site_settings_processor(request):
     """
     try:
         settings_obj = SiteSetting.get_settings()
-        socials = list(
+        socials_qs = (
             settings_obj.social_medias.filter(is_active=True)
             .exclude(url__isnull=True)
             .exclude(url='')
             .order_by('order', 'id')
         )
+        socials = [sm for sm in socials_qs if (sm.url or '').strip()]
         links = list(
             settings_obj.quick_links.filter(is_active=True)
             .order_by('order', 'id')

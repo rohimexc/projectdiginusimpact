@@ -6,7 +6,10 @@ from django.contrib.auth import get_user_model
 from django_ckeditor_5.widgets import CKEditor5Widget
 from .models import Berita, TenagaPendidik, PangkatGolongan, Sambutan, Galeri, Hero, Event
 from .models import HalamanTentang, HalamanAkademik, DokumenAkademik
-from .models import SiteSetting, SocialMedia, QuickLink
+from .models import (
+    SiteSetting, SocialMedia, QuickLink,
+    SOCIAL_PLATFORM_CHOICES, normalize_social_platform
+)
 from .validators import (
     validate_image_file,
     validate_video_file,
@@ -746,14 +749,28 @@ class SiteSettingForm(forms.ModelForm):
         return file
 
 
+class NormalizedSocialPlatformField(forms.ChoiceField):
+    """Menormalisasi input platform media sosial (trim, lowercase, alias) sebelum validasi choice."""
+
+    def prepare_value(self, value):
+        return normalize_social_platform(value)
+
+    def to_python(self, value):
+        return normalize_social_platform(super().to_python(value))
+
+
 class SocialMediaForm(forms.ModelForm):
+    platform = NormalizedSocialPlatformField(
+        choices=SOCIAL_PLATFORM_CHOICES,
+        widget=forms.Select(attrs={
+            'class': 'platform-select w-full p-2 border rounded-lg border-slate-300 text-xs bg-slate-50 font-medium'
+        })
+    )
+
     class Meta:
         model = SocialMedia
         fields = ['platform', 'url', 'order', 'is_active']
         widgets = {
-            'platform': forms.Select(attrs={
-                'class': 'platform-select w-full p-2 border rounded-lg border-slate-300 text-xs bg-slate-50 font-medium'
-            }),
             'url': forms.URLInput(attrs={
                 'class': 'w-full p-2 border rounded-lg border-slate-300 text-xs',
                 'placeholder': 'https://...'
@@ -766,6 +783,11 @@ class SocialMediaForm(forms.ModelForm):
                 'class': 'w-4 h-4 text-brand-teal rounded border-slate-300 focus:ring-teal-500 cursor-pointer'
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.platform:
+            self.initial['platform'] = normalize_social_platform(self.instance.platform)
 
 
 class QuickLinkForm(forms.ModelForm):

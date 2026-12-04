@@ -6,7 +6,12 @@ from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
 
-from .models import SiteSetting, SocialMedia, QuickLink
+from .models import (
+    SiteSetting, SocialMedia, QuickLink,
+    SOCIAL_PLATFORM_CHOICES, PLATFORM_ICONS, PLATFORM_FA_ICONS,
+    normalize_social_platform,
+)
+from .forms import SocialMediaForm
 from .validators import validate_favicon_file, validate_site_logo_file
 from .context_processors import site_settings_processor
 
@@ -489,5 +494,107 @@ class PasswordResetFlowTests(TestCase):
         complete_resp = self.client.get(reverse('password_reset_complete'))
         self.assertEqual(complete_resp.status_code, 200)
         self.assertIn('Kata Sandi Berhasil Diubah!', complete_resp.content.decode('utf-8'))
+
+
+class SocialMediaFooterRenderingTests(TestCase):
+    EXPECTED_PLATFORMS = [
+        'facebook', 'instagram', 'whatsapp', 'tiktok', 'youtube', 'x',
+        'linkedin', 'telegram', 'threads', 'pinterest', 'snapchat',
+        'discord', 'reddit', 'line', 'kaskus', 'twitch',
+    ]
+
+    def setUp(self):
+        self.setting = SiteSetting.get_settings()
+
+    def test_all_16_platforms_have_valid_mappings_and_render_in_footer(self):
+        choice_keys = [key for key, _ in SOCIAL_PLATFORM_CHOICES]
+        for key in self.EXPECTED_PLATFORMS:
+            self.assertIn(key, choice_keys)
+            self.assertIn(key, PLATFORM_ICONS)
+            self.assertIn(key, PLATFORM_FA_ICONS)
+            self.assertTrue(PLATFORM_ICONS[key])
+            self.assertTrue(PLATFORM_FA_ICONS[key])
+
+        SocialMedia.objects.filter(site_setting=self.setting).delete()
+        for idx, key in enumerate(self.EXPECTED_PLATFORMS, start=1):
+            SocialMedia.objects.create(
+                site_setting=self.setting,
+                platform=key,
+                url=f'https://example.com/{key}',
+                order=idx,
+                is_active=True,
+            )
+
+        # Baris tidak aktif atau URL kosong/spasi tidak boleh tampil
+        SocialMedia.objects.create(
+            site_setting=self.setting,
+            platform='facebook',
+            url='https://example.com/inactive-fb',
+            order=99,
+            is_active=False,
+        )
+        SocialMedia.objects.create(
+            site_setting=self.setting,
+            platform='instagram',
+            url='   ',
+            order=100,
+            is_active=True,
+        )
+
+        resp = self.client.get(reverse('home'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('font-awesome/6.5.1/css/all.min.css', html)
+
+        for key in self.EXPECTED_PLATFORMS:
+            self.assertIn(f'https://example.com/{key}', html)
+            self.assertIn(PLATFORM_FA_ICONS[key], html)
+
+        self.assertNotIn('https://example.com/inactive-fb', html)
+
+        # Pastikan urutan sesuai kolom Urut
+        positions = [html.index(f'https://example.com/{key}') for key in self.EXPECTED_PLATFORMS]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_platform_normalization_aliases_and_fallback(self):
+        self.assertEqual(normalize_social_platform('  X (Twitter)  '), 'x')
+        self.assertEqual(normalize_social_platform('Twitter'), 'x')
+        self.assertEqual(normalize_social_platform('X'), 'x')
+        self.assertEqual(normalize_social_platform('  FACEBOOK  '), 'facebook')
+        self.assertEqual(normalize_social_platform('Tik Tok'), 'tiktok')
+        self.assertEqual(normalize_social_platform('LINE Official'), 'line')
+
+        sm_alias = SocialMedia.objects.create(
+            site_setting=self.setting,
+            platform='  Twitter ',
+            url='https://x.com/untad_test',
+            order=1,
+            is_active=True,
+        )
+        self.assertEqual(sm_alias.platform, 'x')
+        self.assertEqual(sm_alias.get_fa_icon_class(), 'fab fa-x-twitter')
+        self.assertEqual(sm_alias.get_icon_class(), 'bi bi-twitter-x')
+        self.assertEqual(sm_alias.get_platform_label(), 'X (Twitter)')
+
+        form = SocialMediaForm(data={
+            'platform': '  X (Twitter) ',
+            'url': 'https://x.com/prodi',
+            'order': 2,
+            'is_active': True,
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['platform'], 'x')
+
+        sm_unknown = SocialMedia(
+            site_setting=self.setting,
+            platform='unknown_net',
+            url='https://example.com/unknown',
+            order=3,
+            is_active=True,
+        )
+        self.assertEqual(sm_unknown.get_fa_icon_class(), 'fas fa-globe')
+        self.assertEqual(sm_unknown.get_icon_class(), 'bi bi-globe')
+        self.assertEqual(sm_unknown.get_platform_label(), 'Unknown_Net')
+
 
 

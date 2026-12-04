@@ -644,6 +644,9 @@ SOCIAL_PLATFORM_CHOICES = [
     ('twitch', 'Twitch'),
 ]
 
+DEFAULT_SOCIAL_BI_ICON = 'bi bi-globe'
+DEFAULT_SOCIAL_FA_ICON = 'fas fa-globe'
+
 PLATFORM_ICONS = {
     'facebook': 'bi bi-facebook',
     'instagram': 'bi bi-instagram',
@@ -673,14 +676,54 @@ PLATFORM_FA_ICONS = {
     'linkedin': 'fab fa-linkedin-in',
     'telegram': 'fab fa-telegram-plane',
     'threads': 'fab fa-threads',
-    'pinterest': 'fab fa-pinterest',
+    'pinterest': 'fab fa-pinterest-p',
     'snapchat': 'fab fa-snapchat',
     'discord': 'fab fa-discord',
-    'reddit': 'fab fa-reddit',
+    'reddit': 'fab fa-reddit-alien',
     'line': 'fab fa-line',
     'kaskus': 'fas fa-comments',
     'twitch': 'fab fa-twitch',
 }
+
+SOCIAL_PLATFORM_ALIASES = {
+    'fb': 'facebook',
+    'face book': 'facebook',
+    'ig': 'instagram',
+    'insta': 'instagram',
+    'wa': 'whatsapp',
+    'whats app': 'whatsapp',
+    'tik tok': 'tiktok',
+    'tik-tok': 'tiktok',
+    'yt': 'youtube',
+    'you tube': 'youtube',
+    'x': 'x',
+    'twitter': 'x',
+    'x (twitter)': 'x',
+    'x(twitter)': 'x',
+    'x-twitter': 'x',
+    'x_twitter': 'x',
+    'twitter (x)': 'x',
+    'twitter/x': 'x',
+    'x / twitter': 'x',
+    'linked in': 'linkedin',
+    'linked-in': 'linkedin',
+    'tg': 'telegram',
+    'thread': 'threads',
+    'line official': 'line',
+    'line@': 'line',
+    'kaskus.co.id': 'kaskus',
+}
+
+
+def normalize_social_platform(value):
+    """Normalisasi key/alias platform sosial media (trim, lowercase, dan pemetaan alias)."""
+    raw = str(value or '').strip().lower()
+    if not raw:
+        return ''
+    collapsed = ' '.join(raw.split())
+    if collapsed in PLATFORM_FA_ICONS or collapsed in PLATFORM_ICONS:
+        return collapsed
+    return SOCIAL_PLATFORM_ALIASES.get(collapsed, collapsed)
 
 
 def _resize_site_image(image_field, max_size=(800, 300), quality=90):
@@ -902,16 +945,36 @@ class SocialMedia(models.Model):
         verbose_name = "Sosial Media"
         verbose_name_plural = "Sosial Media"
 
+    def save(self, *args, **kwargs):
+        normalized = normalize_social_platform(self.platform)
+        if normalized:
+            self.platform = normalized
+        if self.url is not None:
+            self.url = self.url.strip()
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.get_platform_display()} ({self.url or 'Tanpa URL'})"
+        return f"{self.get_platform_label()} ({self.url or 'Tanpa URL'})"
+
+    def get_normalized_platform(self):
+        return normalize_social_platform(self.platform)
+
+    def get_platform_label(self):
+        """Label platform yang tetap rapi meskipun nilai lama berbentuk alias/kapital."""
+        key = self.get_normalized_platform()
+        labels = dict(SOCIAL_PLATFORM_CHOICES)
+        if key in labels:
+            return labels[key]
+        raw = (self.platform or '').strip()
+        return raw.title() if raw else 'Media Sosial'
 
     def get_icon_class(self):
-        """Ikon Bootstrap Icons bawaan sistem."""
-        return PLATFORM_ICONS.get(self.platform, 'bi bi-globe')
+        """Ikon Bootstrap Icons bawaan sistem dengan fallback default yang jelas."""
+        return PLATFORM_ICONS.get(self.get_normalized_platform(), DEFAULT_SOCIAL_BI_ICON)
 
     def get_fa_icon_class(self):
-        """Ikon Font Awesome bawaan sistem."""
-        return PLATFORM_FA_ICONS.get(self.platform, 'fas fa-globe')
+        """Ikon Font Awesome bawaan sistem dengan fallback default yang jelas."""
+        return PLATFORM_FA_ICONS.get(self.get_normalized_platform(), DEFAULT_SOCIAL_FA_ICON)
 
 
 class QuickLink(models.Model):

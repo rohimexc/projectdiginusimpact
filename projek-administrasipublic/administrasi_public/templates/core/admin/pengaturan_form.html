@@ -559,10 +559,9 @@
 
 </div>
 
-<!-- Mapping Ikon Sosial Media untuk JS -->
-<div id="platform-icon-data" class="hidden" 
-     data-icons='{"facebook":"bi bi-facebook","instagram":"bi bi-instagram","whatsapp":"bi bi-whatsapp","tiktok":"bi bi-tiktok","youtube":"bi bi-youtube","x":"bi bi-twitter-x","linkedin":"bi bi-linkedin","telegram":"bi bi-telegram","threads":"bi bi-threads","pinterest":"bi bi-pinterest","snapchat":"bi bi-snapchat","discord":"bi bi-discord","reddit":"bi bi-reddit","line":"bi bi-line","kaskus":"bi bi-chat-quote-fill","twitch":"bi bi-twitch"}'>
-</div>
+<!-- Mapping Ikon Sosial Media Dinamis untuk JS -->
+{{ platform_icons|json_script:"platform-icon-data" }}
+{{ platform_aliases|json_script:"platform-alias-data" }}
 
 <!-- ================= JAVASCRIPT LIVE PREVIEW & FORMSET ================= -->
 <script>
@@ -861,17 +860,26 @@
     });
   }
 
-  // 4. Update Ikon Platform Sosmed Secara Dinamis
+  // 4. Update Ikon Platform Sosmed Secara Dinamis (dengan Normalisasi & Alias)
   const iconDataEl = document.getElementById('platform-icon-data');
-  const platformIcons = iconDataEl ? JSON.parse(iconDataEl.getAttribute('data-icons')) : {};
+  const aliasDataEl = document.getElementById('platform-alias-data');
+  const platformIcons = iconDataEl ? JSON.parse(iconDataEl.textContent || '{}') : {};
+  const platformAliases = aliasDataEl ? JSON.parse(aliasDataEl.textContent || '{}') : {};
+
+  function normalizePlatformKey(raw) {
+    const cleaned = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!cleaned) return '';
+    if (platformIcons[cleaned]) return cleaned;
+    return platformAliases[cleaned] || cleaned;
+  }
 
   function updateSocialRowIcon(selectEl) {
     const row = selectEl.closest('.social-form-row');
     if (!row) return;
     const badge = row.querySelector('.platform-icon-badge');
     if (!badge) return;
-    const platform = selectEl.value;
-    const iconClass = platformIcons[platform] || 'bi bi-share';
+    const normalized = normalizePlatformKey(selectEl.value);
+    const iconClass = platformIcons[normalized] || 'bi bi-globe';
     badge.innerHTML = `<i class="${iconClass}"></i>`;
   }
 
@@ -909,7 +917,9 @@
         input.setAttribute('id', id.replace(new RegExp(`id_${prefix}-\\d+-`), `id_${prefix}-${currentCount}-`));
       }
 
-      if (input.type === 'checkbox') {
+      if (input.tagName === 'SELECT') {
+        input.selectedIndex = 0;
+      } else if (input.type === 'checkbox') {
         input.checked = input.name.includes('is_active') || input.name.includes('open_in_new_tab');
       } else if (input.type === 'number') {
         input.value = currentCount + 1;

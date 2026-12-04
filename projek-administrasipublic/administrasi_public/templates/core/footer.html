@@ -194,16 +194,17 @@
             <a href="{{ sm.url }}" 
                target="_blank" 
                rel="noopener noreferrer" 
-               title="{{ sm.get_platform_display }}" 
+               title="{{ sm.get_platform_label }}" 
+               aria-label="{{ sm.get_platform_label }}"
                class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition shadow-sm">
-              <i class="{{ sm.get_fa_icon_class|default:sm.get_icon_class }}"></i>
+              <i class="{{ sm.get_fa_icon_class|default:'fas fa-globe' }}" aria-hidden="true"></i>
             </a>
           {% endfor %}
         {% else %}
-          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition"><i class="fab fa-instagram"></i></a>
-          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition"><i class="fab fa-youtube"></i></a>
-          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white hover:bg-brand-gold hover:text-slate-900 transition" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
         {% endif %}
       </div>
 
