@@ -1,0 +1,399 @@
+{% extends 'core/admin/base_admin.html' %}
+{% load static %}
+
+{% block title %}Manajemen Menu & Navigasi (CMS) - Admin Portal{% endblock %}
+
+{% block page_header %}
+  <div class="flex items-center gap-2.5 min-w-0">
+    <i class="bi bi-list-nested text-[#0b7285] text-xl shrink-0"></i>
+    <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">Manajemen Menu &amp; Navigasi (CMS)</h1>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-5">
+
+  <!-- Header Card -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h2 class="text-base sm:text-lg font-bold text-slate-800">Struktur Menu &amp; Submenu Navigasi</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Atur nama, urutan, induk dropdown bertingkat, dan tujuan halaman pada navbar website.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+      <a href="{% url 'cms_admin_page_list' %}"
+         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition shadow-2xs">
+        <i class="bi bi-file-earmark-text text-[#0b7285]"></i>
+        <span>Kelola Halaman (Pages)</span>
+      </a>
+      <a href="{% url 'cms_admin_menu_create' %}"
+         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-semibold transition shadow-xs">
+        <i class="bi bi-plus-lg"></i>
+        <span>Tambah Menu Baru</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+          Daftar Menu di Navbar <span class="text-slate-400 font-medium">(Total: {{ total_menus }} • Aktif: {{ active_menus_count }})</span>
+        </h3>
+      </div>
+      <div class="hidden md:flex items-center gap-1.5 text-[11px] text-[#084c5a] bg-teal-50 border border-teal-200/70 px-3 py-1 rounded-full font-medium">
+        <i class="bi bi-arrows-move text-[#0b7285]"></i>
+        <span>Seret baris untuk atur urutan (Drag &amp; Drop) atau klik Ubah</span>
+      </div>
+    </div>
+
+    <!-- TAMPILAN MOBILE (< 768px): Kartu Hierarki Responsif -->
+    <div class="block md:hidden p-4 space-y-2.5">
+      {% for row in menu_rows %}
+        {% with menu=row.menu %}
+        <div class="rounded-xl border border-slate-200 p-3 space-y-2.5 {% if row.depth > 0 %}ml-3 bg-white border-l-4 border-l-[#0b7285]/40{% else %}bg-slate-50/70{% endif %}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-[#084c5a] border border-teal-200 font-mono">
+                  #{{ row.numbering }}
+                </span>
+                {% if row.child_count > 0 %}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                    {{ row.child_count }} Submenu
+                  </span>
+                {% endif %}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-mono">
+                  {{ menu.get_target }}
+                </span>
+              </div>
+              <p class="text-xs {% if row.depth == 0 %}font-bold text-slate-800{% else %}font-semibold text-slate-700{% endif %} break-words">
+                {% if row.depth > 0 %}<i class="bi bi-arrow-return-right text-slate-400 mr-1"></i>{% endif %}
+                {{ menu.title }}
+              </p>
+              <div class="mt-1">
+                {% if menu.url_override %}
+                  <code class="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 break-all inline-block">
+                    {{ menu.url_override }}
+                  </code>
+                {% elif menu.page %}
+                  <span class="text-[11px] text-slate-600">{{ menu.page.title }}</span>
+                  <span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-teal-50 text-[#0b7285] border border-teal-200 whitespace-nowrap">
+                    {{ menu.page.get_content_type_display }}
+                  </span>
+                {% else %}
+                  <span class="text-[10px] font-mono text-slate-400"># (Dropdown)</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <form method="POST" action="{% url 'cms_admin_menu_toggle' menu.pk %}" class="shrink-0">
+              {% csrf_token %}
+              <button type="submit"
+                      class="px-2.5 py-1 rounded-full text-[10px] font-bold transition cursor-pointer whitespace-nowrap {% if menu.is_active %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-slate-100 text-slate-500 border border-slate-200{% endif %}">
+                {% if menu.is_active %}Aktif{% else %}Nonaktif{% endif %}
+              </button>
+            </form>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/70 grid grid-cols-3 gap-2">
+            <a href="{% url 'cms_admin_menu_create' %}?parent={{ menu.pk }}"
+               class="py-1.5 px-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#0b7285] border border-teal-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition">
+              <i class="bi bi-plus-lg"></i> Submenu
+            </a>
+            <a href="{% url 'cms_admin_menu_update' menu.pk %}"
+               class="py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition">
+              <i class="bi bi-pencil-fill text-[10px]"></i> Edit
+            </a>
+            <form method="POST" action="{% url 'cms_admin_menu_delete' menu.pk %}" class="cms-delete-form" data-item-name="{{ menu.title }}">
+              {% csrf_token %}
+              <button type="button" onclick="confirmCmsDelete(this)"
+                      class="w-full py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition cursor-pointer">
+                <i class="bi bi-trash-fill text-[10px]"></i> Hapus
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endwith %}
+      {% empty %}
+        <div class="py-10 text-center text-slate-400">
+          <i class="bi bi-list-nested text-3xl block mb-2 text-slate-300"></i>
+          <p class="font-medium text-slate-500 text-xs">Belum ada menu navigasi CMS.</p>
+          <a href="{% url 'cms_admin_menu_create' %}" class="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-xl bg-[#0b7285] text-white text-xs font-semibold hover:bg-[#084c5a] transition">
+            <i class="bi bi-plus-lg"></i> Tambah Menu Pertama
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="hidden md:block w-full overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600" id="cms-portal-menu-table">
+        <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider border-b border-slate-100">
+          <tr>
+            <th class="py-3.5 px-4 w-24 text-center">Urutan</th>
+            <th class="py-3.5 px-4">Nama Menu (Hierarki)</th>
+            <th class="py-3.5 px-4">Tujuan Halaman / Link</th>
+            <th class="py-3.5 px-4 text-center w-24">Target</th>
+            <th class="py-3.5 px-4 text-center w-28">Status</th>
+            <th class="py-3.5 px-4 text-center w-36">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100" id="cms-menu-sortable-body">
+          {% for row in menu_rows %}
+            {% with menu=row.menu %}
+            <tr class="hover:bg-slate-50/80 transition group" draggable="true" data-menu-id="{{ menu.pk }}">
+              <!-- Urutan & Drag Handle -->
+              <td class="py-3 px-4 text-center align-middle">
+                <div class="inline-flex items-center gap-1.5">
+                  <span class="cms-drag-grip cursor-grab text-slate-300 hover:text-[#0b7285] px-1 select-none" title="Seret untuk mengubah urutan">
+                    <i class="bi bi-grip-vertical text-sm"></i>
+                  </span>
+                  {% if row.depth == 0 %}
+                    <span class="w-6 h-6 rounded-full bg-teal-50 text-[#084c5a] border border-teal-200 font-bold text-[11px] inline-flex items-center justify-center">
+                      {{ row.numbering }}
+                    </span>
+                  {% else %}
+                    <span class="text-[11px] font-semibold text-slate-400 font-mono">
+                      {{ row.numbering }}
+                    </span>
+                  {% endif %}
+                </div>
+              </td>
+
+              <!-- Nama Menu (Hierarki) -->
+              <td class="py-3 px-4 align-middle">
+                <div class="flex items-center gap-2" style="padding-left: {{ row.indent_px }}px;">
+                  {% if row.depth > 0 %}
+                    <i class="bi bi-arrow-return-right text-slate-300 text-xs shrink-0"></i>
+                  {% endif %}
+
+                  {% if row.child_count > 0 %}
+                    <i class="bi bi-folder-fill text-[#fab005] text-sm shrink-0"></i>
+                  {% elif row.depth == 0 %}
+                    <i class="bi bi-link-45deg text-[#0b7285] text-sm shrink-0"></i>
+                  {% else %}
+                    <i class="bi bi-dot text-slate-400 text-base shrink-0"></i>
+                  {% endif %}
+
+                  <span class="{% if row.depth == 0 %}font-bold text-slate-800{% else %}font-medium text-slate-700{% endif %}">
+                    {{ menu.title }}
+                  </span>
+
+                  {% if row.child_count > 0 %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      {{ row.child_count }} Submenu
+                    </span>
+                  {% endif %}
+                </div>
+              </td>
+
+              <!-- Tujuan Halaman / Link -->
+              <td class="py-3 px-4 align-middle">
+                {% if menu.url_override %}
+                  <code class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-mono border border-slate-200/70">
+                    {{ menu.url_override }}
+                  </code>
+                {% elif menu.page %}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-700">{{ menu.page.title }}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-[#0b7285] border border-teal-200">
+                      {{ menu.page.get_content_type_display }}
+                    </span>
+                    {% if menu.page.status == 'draft' %}
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        Draft
+                      </span>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <code class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-mono"># (Dropdown)</code>
+                {% endif %}
+              </td>
+
+              <!-- Target -->
+              <td class="py-3 px-4 text-center align-middle">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-mono">
+                  {{ menu.get_target }}
+                </span>
+              </td>
+
+              <!-- Status Toggle -->
+              <td class="py-3 px-4 text-center align-middle">
+                <form method="POST" action="{% url 'cms_admin_menu_toggle' menu.pk %}" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" title="Klik untuk mengubah status aktif/nonaktif"
+                          class="px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer {% if menu.is_active %}bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100{% else %}bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200{% endif %}">
+                    {% if menu.is_active %}Aktif{% else %}Nonaktif{% endif %}
+                  </button>
+                </form>
+              </td>
+
+              <!-- Aksi -->
+              <td class="py-3 px-4 text-center align-middle">
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="{% url 'cms_admin_menu_create' %}?parent={{ menu.pk }}"
+                     title="Tambah Submenu di bawah {{ menu.title }}"
+                     class="w-7 h-7 rounded-lg bg-teal-50 hover:bg-[#0b7285] text-[#0b7285] hover:text-white border border-teal-200/70 inline-flex items-center justify-center transition">
+                    <i class="bi bi-plus-lg text-xs"></i>
+                  </a>
+                  <a href="{% url 'cms_admin_menu_update' menu.pk %}"
+                     title="Edit Menu"
+                     class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-[#fab005] text-amber-700 hover:text-slate-900 border border-amber-200/70 inline-flex items-center justify-center transition">
+                    <i class="bi bi-pencil-fill text-[11px]"></i>
+                  </a>
+                  <form method="POST" action="{% url 'cms_admin_menu_delete' menu.pk %}" class="inline cms-delete-form" data-item-name="{{ menu.title }}">
+                    {% csrf_token %}
+                    <button type="button" onclick="confirmCmsDelete(this)"
+                            title="Hapus Menu"
+                            class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200/70 inline-flex items-center justify-center transition cursor-pointer">
+                      <i class="bi bi-trash-fill text-[11px]"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+          {% empty %}
+            <tr>
+              <td colspan="6" class="py-14 text-center text-slate-400">
+                <i class="bi bi-list-nested text-4xl block mb-2 text-slate-300"></i>
+                <p class="font-medium text-slate-500">Belum ada menu navigasi CMS.</p>
+                <a href="{% url 'cms_admin_menu_create' %}" class="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-xl bg-[#0b7285] text-white text-xs font-semibold hover:bg-[#084c5a] transition">
+                  <i class="bi bi-plus-lg"></i> Tambah Menu Pertama
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmCmsDelete(btn) {
+    const form = btn.closest('form');
+    const name = form.getAttribute('data-item-name') || 'item ini';
+    Swal.fire({
+      title: 'Hapus Menu?',
+      text: `Menu "${name}" (beserta submenu di bawahnya jika ada) akan dihapus permanen.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
+  }
+
+  // Drag & Drop Reordering Realtime ke /cms/api/reorder-menus/
+  document.addEventListener('DOMContentLoaded', function() {
+    const tbody = document.getElementById('cms-menu-sortable-body');
+    if (!tbody) return;
+
+    let draggedRow = null;
+    let canDrag = false;
+
+    function getCsrfToken() {
+      const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+      return input ? input.value : '';
+    }
+
+    tbody.querySelectorAll('tr[data-menu-id]').forEach(row => {
+      row.addEventListener('mousedown', function(e) {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (['input', 'select', 'button', 'a'].includes(tag) || e.target.closest('a, button, form')) {
+          canDrag = false;
+          row.setAttribute('draggable', 'false');
+        } else {
+          canDrag = true;
+          row.setAttribute('draggable', 'true');
+        }
+      });
+
+      row.addEventListener('mouseup', () => row.setAttribute('draggable', 'true'));
+
+      row.addEventListener('dragstart', function(e) {
+        if (!canDrag) {
+          e.preventDefault();
+          return;
+        }
+        draggedRow = this;
+        this.classList.add('opacity-50', 'bg-teal-50');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+
+      row.addEventListener('dragend', function() {
+        this.classList.remove('opacity-50', 'bg-teal-50');
+        draggedRow = null;
+        canDrag = false;
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-[#0b7285]'));
+      });
+
+      row.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        if (draggedRow && draggedRow !== this) {
+          this.classList.add('border-t-2', 'border-[#0b7285]');
+        }
+      });
+
+      row.addEventListener('dragleave', function() {
+        this.classList.remove('border-t-2', 'border-[#0b7285]');
+      });
+
+      row.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('border-t-2', 'border-[#0b7285]');
+        if (draggedRow && draggedRow !== this) {
+          tbody.insertBefore(draggedRow, this);
+          savePortalMenuOrder();
+        }
+      });
+    });
+
+    function savePortalMenuOrder() {
+      const items = [];
+      tbody.querySelectorAll('tr[data-menu-id]').forEach((r, idx) => {
+        const id = parseInt(r.getAttribute('data-menu-id'), 10);
+        if (id) {
+          items.push({ id: id, order: idx + 1 });
+        }
+      });
+      if (!items.length) return;
+
+      fetch("{% url 'cms_reorder_menus' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify({ items: items })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          Swal.fire({
+            toast: true,
+            position: 'bottom-end',
+            icon: 'success',
+            title: 'Urutan menu berhasil diperbarui!',
+            showConfirmButton: false,
+            timer: 2000
+          });
+        } else {
+          Swal.fire('Gagal', data.message || 'Tidak dapat menyimpan urutan.', 'error');
+        }
+      })
+      .catch(() => {
+        Swal.fire('Error', 'Koneksi bermasalah saat menyimpan urutan menu.', 'error');
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'core/auth/base_auth.html' %}
+
+{% block auth_title %}Masuk Portal{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .auth-checkbox {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--brand-primary);
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+  </style>
+{% endblock %}
+
+{% block auth_content %}
+  <div class="auth-view">
+    <!-- Tautan Kembali ke Website -->
+    <div class="mb-4">
+      <a
+        href="{% url 'home' %}"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0d5c63] transition-colors"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Kembali ke Website</span>
+      </a>
+    </div>
+
+    <header class="mb-5">
+      <h2 class="text-[24px] sm:text-[26px] font-bold leading-tight text-slate-900 tracking-tight">
+        Selamat Datang
+      </h2>
+      <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5 leading-relaxed">
+        Silakan masuk menggunakan email / username dan kata sandi Anda.
+      </p>
+    </header>
+
+    <!-- Alert Message (Success / Info / Error) -->
+    {% if messages %}
+      <div class="space-y-2.5 mb-4">
+        {% for message in messages %}
+          <div
+            class="p-3 rounded-xl text-xs font-medium border {% if 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800{% elif 'info' in message.tags %}bg-teal-50 border-teal-200 text-teal-800{% else %}bg-red-50 border-red-200 text-red-700{% endif %}"
+            role="alert"
+          >
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form id="form-login" method="POST" action="{% url 'user_login' %}" class="space-y-3.5 sm:space-y-4">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% elif request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <!-- Email / Username -->
+      <div>
+        <label for="login-identity" class="auth-label">Alamat Email atau Username</label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+          <input
+            type="text"
+            id="login-identity"
+            name="email"
+            class="auth-input"
+            placeholder="nama@gmail.com atau username"
+            autocomplete="username"
+            autofocus
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Kata Sandi -->
+      <div>
+        <label for="login-password" class="auth-label">Kata Sandi</label>
+        <div class="auth-input-group">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            class="auth-input auth-input--with-toggle"
+            placeholder="Masukkan kata sandi"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            id="togglePassBtn"
+            class="auth-toggle-pw"
+            aria-label="Tampilkan kata sandi"
+          >
+            <svg id="eyeIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ingat Sesi & Lupa Kata Sandi -->
+      <div class="flex items-center justify-between pt-0.5 text-xs">
+        <label class="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer select-none">
+          <input type="checkbox" name="remember" class="auth-checkbox" />
+          <span>Ingat sesi saya</span>
+        </label>
+        <a href="{% url 'password_reset' %}" class="auth-link">
+          Lupa kata sandi?
+        </a>
+      </div>
+
+      <!-- Tombol Submit -->
+      <div class="pt-1">
+        <button id="loginSubmitBtn" type="submit" class="auth-btn-primary">
+          <span>Masuk Sekarang</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <!-- Link Daftar Akun Baru -->
+    <p class="text-center text-xs text-slate-600 mt-5">
+      Belum punya akun?
+      <a
+        href="{% url 'user_register' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}"
+        class="auth-link ml-0.5"
+      >
+        Daftar Akun Baru
+      </a>
+    </p>
+  </div>
+{% endblock %}
+
+{% block auth_scripts %}
+  <script>
+    (() => {
+      const togglePassBtn = document.getElementById('togglePassBtn');
+      const loginPassword = document.getElementById('login-password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const loginForm = document.getElementById('form-login');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+      const EYE_OPEN_SVG = `
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      `;
+
+      const EYE_OFF_SVG = `
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+      `;
+
+      if (togglePassBtn && loginPassword && eyeIcon) {
+        togglePassBtn.addEventListener('click', () => {
+          const isHidden = loginPassword.type === 'password';
+          loginPassword.type = isHidden ? 'text' : 'password';
+          eyeIcon.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+          togglePassBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+      }
+
+      if (loginForm && loginSubmitBtn) {
+        loginForm.addEventListener('submit', () => {
+          const span = loginSubmitBtn.querySelector('span');
+          if (span) span.textContent = 'Memproses...';
+          loginSubmitBtn.disabled = true;
+        });
+      }
+    })();
+  </script>
+{% endblock %}

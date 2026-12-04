@@ -1,0 +1,255 @@
+{% extends 'core/admin/base_admin.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Admin Portal{% endblock %}
+
+{% block extra_head %}
+  {{ form.media }}
+{% endblock %}
+
+{% block page_header %}
+  <div class="flex items-center gap-2.5 min-w-0">
+    <a href="{% url 'cms_admin_page_list' %}" class="hidden sm:inline-flex text-xs font-semibold text-[#0b7285] hover:underline items-center gap-1 shrink-0">
+      <i class="bi bi-arrow-left"></i> Halaman Dinamis
+    </a>
+    <span class="hidden sm:inline text-slate-300 shrink-0">/</span>
+    <h1 class="text-sm sm:text-base font-bold text-slate-800 truncate">{{ title }}</h1>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-5">
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden p-4 sm:p-6 md:p-7">
+    <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">{{ title }}</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Field formulir otomatis menyesuaikan jenis konten yang Anda pilih.</p>
+      </div>
+      {% if is_edit and page.pk %}
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="{% url 'cms_page_detail' page.slug %}?preview=1" target="_blank"
+             class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-[#fab005] text-amber-800 hover:text-slate-900 border border-amber-200 text-xs font-bold transition shadow-2xs">
+            <i class="bi bi-eye-fill"></i>
+            <span>Pratinjau Sebelum Publish</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="mb-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs space-y-1">
+        {% for err in form.non_field_errors %}
+          <p><i class="bi bi-exclamation-triangle-fill mr-1"></i> {{ err }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Informasi Umum -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Judul Halaman <span class="text-rose-500">*</span>
+          </label>
+          {{ form.title }}
+          {% for err in form.title.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.slug.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Slug URL <span class="text-rose-500">*</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2.5 py-2.5 rounded-xl border border-slate-200 shrink-0">/page/</span>
+            {{ form.slug }}
+          </div>
+          {% for err in form.slug.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.content_type.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Jenis Konten <span class="text-rose-500">*</span>
+          </label>
+          {{ form.content_type }}
+          {% for err in form.content_type.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.status.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Status Publikasi
+          </label>
+          {{ form.status }}
+          {% for err in form.status.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <!-- Petunjuk Kontekstual Jenis Konten -->
+      <div id="portal-content-type-hint" class="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 text-xs text-[#084c5a] flex items-start gap-2.5">
+        <i class="bi bi-info-circle-fill text-[#0b7285] text-sm mt-0.5 shrink-0"></i>
+        <span id="portal-content-type-hint-text"></span>
+      </div>
+
+      <!-- Subjudul & Banner (Adaptif untuk HTML / PDF) -->
+      <div id="section-meta-banner" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div id="field-meta-description">
+          <label for="{{ form.meta_description.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Subjudul / Ringkasan Halaman
+          </label>
+          {{ form.meta_description }}
+          {% for err in form.meta_description.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+
+        <div id="field-banner-image">
+          <label for="{{ form.banner_image.id_for_label }}" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Gambar Banner / Sampul (Opsional, maks. 5 MB)
+          </label>
+          {{ form.banner_image }}
+          {% for err in form.banner_image.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 1: HTML Content (CKEditor 5) -->
+      <div id="cms-portal-section-html" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="bi bi-file-richtext text-[#0b7285]"></i> Konten HTML Halaman (CKEditor 5)
+        </h3>
+        <div>
+          {{ form.html_content }}
+          {% for err in form.html_content.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 2: PDF Preview -->
+      <div id="cms-portal-section-pdf" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 hidden">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="bi bi-file-earmark-pdf-fill text-rose-600"></i> File Dokumen PDF (PDF Preview)
+        </h3>
+        {{ form.pdf_file }}
+        <p class="text-[11px] text-slate-500">Unggah berkas .pdf (maks. 20 MB) untuk dipratinjau langsung dengan fitur zoom &amp; unduh di website.</p>
+        {% for err in form.pdf_file.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+      </div>
+
+      <!-- Section 3: File Download -->
+      <div id="cms-portal-section-download" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 hidden">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="bi bi-cloud-arrow-down-fill text-[#0b7285]"></i> Berkas Unduhan Langsung (File Download)
+        </h3>
+        {{ form.file_download }}
+        <p class="text-[11px] text-slate-500">Format didukung: PDF, Word, Excel, PowerPoint, ZIP/RAR, CSV, TXT, atau Gambar (maks. 25 MB).</p>
+        {% for err in form.file_download.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+      </div>
+
+      <!-- Section 4: External Link -->
+      <div id="cms-portal-section-external" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 hidden">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="bi bi-box-arrow-up-right text-[#0b7285]"></i> URL Eksternal (Redirect)
+        </h3>
+        {{ form.external_url }}
+        <p class="text-[11px] text-slate-500">Wajib diawali <code class="bg-white px-1 rounded">http://</code> atau <code class="bg-white px-1 rounded">https://</code>.</p>
+        {% for err in form.external_url.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+      </div>
+
+      <!-- Section 5: Internal Link -->
+      <div id="cms-portal-section-internal" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 hidden">
+        <h3 class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
+          <i class="bi bi-signpost-split text-[#0b7285]"></i> URL Internal Sistem
+        </h3>
+        {{ form.internal_url }}
+        <p class="text-[11px] text-slate-500">Wajib diawali garis miring <code class="bg-white px-1 rounded">/</code> (contoh: <code class="bg-white px-1 rounded">/berita/</code>, <code class="bg-white px-1 rounded">/dosen/</code>).</p>
+        {% for err in form.internal_url.errors %}<p class="text-xs text-rose-600 font-medium mt-1">{{ err }}</p>{% endfor %}
+      </div>
+
+      <!-- Tombol Simpan -->
+      <div class="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
+        <a href="{% url 'cms_admin_page_list' %}"
+           class="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          Batal
+        </a>
+        <button type="submit" name="action" value="save_and_edit"
+                class="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl border border-[#0b7285] bg-teal-50 hover:bg-teal-100 text-[#084c5a] text-xs font-bold transition cursor-pointer">
+          Simpan &amp; Lanjut Pratinjau
+        </button>
+        <button type="submit" name="action" value="save"
+                class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
+          <i class="bi bi-check2-circle text-sm"></i>
+          <span>{% if is_edit %}Simpan Perubahan{% else %}Simpan Halaman{% endif %}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const titleInput = document.getElementById('{{ form.title.id_for_label }}');
+    const slugInput = document.getElementById('{{ form.slug.id_for_label }}');
+    const isEditMode = {{ is_edit|yesno:"true,false" }};
+    let slugEditedManually = isEditMode || (slugInput && slugInput.value.trim() !== '');
+
+    if (slugInput) {
+      slugInput.addEventListener('input', function() {
+        slugEditedManually = this.value.trim() !== '';
+      });
+    }
+
+    if (titleInput && slugInput && !isEditMode) {
+      titleInput.addEventListener('input', function() {
+        if (slugEditedManually) return;
+        const generated = this.value
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+        slugInput.value = generated;
+      });
+    }
+
+    const typeSelect = document.getElementById('{{ form.content_type.id_for_label }}');
+    const sections = {
+      html: document.getElementById('cms-portal-section-html'),
+      pdf: document.getElementById('cms-portal-section-pdf'),
+      file_download: document.getElementById('cms-portal-section-download'),
+      external_link: document.getElementById('cms-portal-section-external'),
+      internal_link: document.getElementById('cms-portal-section-internal')
+    };
+    const metaBannerWrap = document.getElementById('section-meta-banner');
+    const fieldBanner = document.getElementById('field-banner-image');
+    const hintText = document.getElementById('portal-content-type-hint-text');
+
+    const hints = {
+      html: 'HTML Content: Buat artikel atau halaman informatif lengkap menggunakan CKEditor 5, subjudul, dan gambar banner opsional.',
+      pdf: 'PDF Preview: Unggah dokumen .pdf untuk ditampilkan langsung di dalam Document Viewer website (Zoom & Download).',
+      external_link: 'External Link: Pengunjung yang mengakses halaman atau menu ini akan diarahkan ke situs luar (http/https).',
+      internal_link: 'Internal Link: Pengunjung akan diarahkan ke rute internal website (misalnya /berita/, /event/, atau /dosen/).',
+      file_download: 'File Download: Pengunjung langsung mengunduh berkas ketika tautan menu atau halaman diklik.',
+      dropdown_only: 'Dropdown Only: Hanya bertindak sebagai menu induk penampung submenu pada navbar tanpa konten halaman.'
+    };
+
+    function syncPortalFields() {
+      if (!typeSelect) return;
+      const val = typeSelect.value;
+
+      Object.keys(sections).forEach(k => {
+        if (sections[k]) sections[k].classList.toggle('hidden', k !== val);
+      });
+
+      const showMeta = (val === 'html' || val === 'pdf');
+      if (metaBannerWrap) metaBannerWrap.classList.toggle('hidden', !showMeta);
+      if (fieldBanner) fieldBanner.classList.toggle('hidden', val !== 'html');
+      if (hintText) hintText.textContent = hints[val] || '';
+    }
+
+    if (typeSelect) {
+      typeSelect.addEventListener('change', syncPortalFields);
+      syncPortalFields();
+    }
+  });
+</script>
+{% endblock %}
