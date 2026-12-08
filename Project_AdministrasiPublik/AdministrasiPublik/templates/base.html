@@ -43,7 +43,7 @@
 <body class="bg-slate-50 font-sans text-slate-800 overflow-x-hidden relative">
 
     <!-- Navbar Utama -->
-    <nav class="bg-[#0f6b6b] text-white shadow-md sticky top-0 z-50 py-3 sm:py-3.5 px-4 sm:px-6">
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#046c80]/80 backdrop-blur-md text-white shadow-md py-3 sm:py-3.5 px-4 sm:px-6">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <!-- Logo & Title -->
             <a href="{% url 'landing:landing_home' %}" class="flex items-center gap-2.5 sm:gap-3 group">
@@ -445,7 +445,7 @@
     </div>
 
     <!-- Konten Halaman Spesifik -->
-    <main>
+    <main class="{% block main_padding %}pt-16 sm:pt-[68px]{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 
