@@ -100,10 +100,8 @@
   <!-- Unified Dynamic Navbar Component (CMS) -->
   {% include 'components/navbar.html' %}
 
-  
-
   <!-- Hero Section dengan Background Video & Foto Dinamis Responsif -->
-  <section class="relative w-full min-h-[100dvh] overflow-hidden flex items-center justify-center text-center pt-[70px] pb-10 bg-slate-950" id="hero">
+  <section class="relative w-full min-h-[100dvh] overflow-hidden rounded-b-[32px] md:rounded-b-[32px] shadow-xl flex items-center justify-center text-center pt-[70px] pb-10 bg-slate-950" id="hero">
     {% if hero %}
       {% if hero.foto %}
         <img src="{{ hero.foto.url }}" alt="{{ hero.judul }}" class="absolute inset-0 w-full h-full object-cover z-0">

@@ -202,16 +202,16 @@
                 <div class="swiper-slide">
                   <!-- Card Container (Responsif 1 slide penuh di HP, rapi di tablet & desktop) -->
                   <div
-                    class="tendik-card group relative w-full h-[380px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
+                    class="tendik-card group relative w-full h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
                     data-nama="{{ tendik.nama|lower }}"
                     data-nip="{{ tendik.nip|default:''|lower }}"
                     data-bidang="{{ tendik.bidang_ilmu|default:''|lower }} {{ tendik.unit_kerja|default:''|lower }}"
                   >
                     <!-- ================= SISI DEPAN KARTU ================= -->
                     <div class="w-full h-full p-4 flex flex-col justify-between">
-                      <!-- Frame Foto Asli (Rasio Asli h-[270px]) -->
+                      <!-- Frame Foto Rasio 4:5 -->
                       <div
-                        class="w-full h-[270px] rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-100 relative">
+                        class="w-full aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-100 relative">
                         {% if tendik.foto %}
                           <img src="{{ tendik.foto.url }}" alt="{{ tendik.nama }}" class="w-full h-full object-cover">
                         {% else %}
@@ -316,12 +316,8 @@
               slidesPerView: 2,
               spaceBetween: 20,
             },
-            768: {
-              slidesPerView: 3,
-              spaceBetween: 20,
-            },
             1024: {
-              slidesPerView: 4,
+              slidesPerView: 3,
               spaceBetween: 24,
             },
           },
