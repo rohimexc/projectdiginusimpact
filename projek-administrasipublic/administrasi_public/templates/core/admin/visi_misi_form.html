@@ -587,15 +587,20 @@
 
   <!-- SweetAlert Flash Notifications -->
   {% if messages %}
-    <script>
+    <div id="flash-messages" class="hidden">
       {% for message in messages %}
+        <span data-icon="{% if message.tags == 'error' %}error{% elif message.tags == 'info' %}info{% else %}success{% endif %}" data-title="{{ message }}"></span>
+      {% endfor %}
+    </div>
+    <script>
+      document.querySelectorAll('#flash-messages span').forEach((el) => {
         Swal.fire({
-          icon: "{% if message.tags == 'error' %}error{% elif message.tags == 'info' %}info{% else %}success{% endif %}",
-          title: "{{ message }}",
+          icon: el.dataset.icon,
+          title: el.dataset.title,
           timer: 2500,
           showConfirmButton: false
         });
-      {% endfor %}
+      });
     </script>
   {% endif %}
 
