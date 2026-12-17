@@ -1,5 +1,4 @@
 from django import template
-from core.models import ContentTranslation
 
 register = template.Library()
 
@@ -15,13 +14,17 @@ def tr_field(context, obj, field_name):
     if lang != 'en':
         return original
 
-    trans = ContentTranslation.objects.filter(
-        model_name=obj.__class__.__name__,
-        object_id=obj.pk,
-        field_name=field_name,
-    ).first()
-    if trans and trans.translated_text:
-        return trans.translated_text
+    try:
+        from core.models import ContentTranslation
+        trans = ContentTranslation.objects.filter(
+            model_name=obj.__class__.__name__,
+            object_id=obj.pk,
+            field_name=field_name,
+        ).first()
+        if trans and trans.translated_text:
+            return trans.translated_text
+    except Exception:
+        pass
     return original
 
 
