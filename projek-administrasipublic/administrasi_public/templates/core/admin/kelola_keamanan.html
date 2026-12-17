@@ -1,0 +1,134 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Keamanan &amp; Pemantauan Keamanan{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Keamanan &amp; Pemantauan</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Kelola Autentikasi Multifaktor (MFA) dan pantau log aktivitas keamanan.</p>
+    </div>
+  </div>
+
+  <!-- Pengaturan MFA -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 dark:text-white">Autentikasi Multifaktor (MFA)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Aktif: Login &rarr; Verifikasi Authenticator &rarr; Dashboard. Nonaktif: Login &rarr; Langsung ke Dashboard.
+          </p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold {% if site_setting.mfa_enabled %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300{% else %}bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300{% endif %}">
+          {% if site_setting.mfa_enabled %}Aktif{% else %}Nonaktif{% endif %}
+        </span>
+      </div>
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_mfa">
+        <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+          <input type="checkbox" name="mfa_enabled" {% if site_setting.mfa_enabled %}checked{% endif %} class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500">
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Wajibkan MFA Authenticator untuk seluruh akun Manajemen &amp; Admin</span>
+        </label>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          Simpan Pengaturan MFA
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-white mb-2">Status MFA Akun Anda</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+        Status Authenticator:
+        {% if request.user.mfa_is_confirmed %}
+          <span class="font-semibold text-emerald-600 dark:text-emerald-400">Terhubung</span>
+        {% else %}
+          <span class="font-semibold text-amber-600 dark:text-amber-400">Belum Terhubung</span>
+        {% endif %}
+        &bull; Sisa kode pemulihan: <strong>{{ remaining_recovery }}</strong>
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="{% url 'mfa_setup' %}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+          <i class="fas fa-qrcode mr-1.5"></i> Atur Ulang QR Authenticator
+        </a>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="regenerate_recovery">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-sm font-medium transition">
+            <i class="fas fa-rotate mr-1.5"></i> Buat Ulang Kode Pemulihan
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pemantauan Keamanan -->
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800 dark:text-white">Pemantauan Keamanan</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Log login gagal, perubahan MFA, perubahan hak akses, serta aktivitas import &amp; export.</p>
+      </div>
+      <form method="get" class="flex flex-wrap items-center gap-2">
+        <select name="kategori" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200">
+          <option value="">Semua Aktivitas</option>
+          <option value="login_gagal" {% if kategori == 'login_gagal' %}selected{% endif %}>Login Gagal</option>
+          <option value="mfa" {% if kategori == 'mfa' %}selected{% endif %}>Perubahan MFA</option>
+          <option value="hak_akses" {% if kategori == 'hak_akses' %}selected{% endif %}>Perubahan Hak Akses</option>
+          <option value="excel" {% if kategori == 'excel' %}selected{% endif %}>Import &amp; Export Excel</option>
+        </select>
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari log..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">Filter</button>
+      </form>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+            <th class="py-3 px-3 font-semibold">Waktu</th>
+            <th class="py-3 px-3 font-semibold">Pengguna</th>
+            <th class="py-3 px-3 font-semibold">Aksi</th>
+            <th class="py-3 px-3 font-semibold">Deskripsi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+          {% for log in page_obj %}
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+              <td class="py-3 px-3 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ log.waktu|date:"d M Y H:i" }}</td>
+              <td class="py-3 px-3 whitespace-nowrap font-medium text-slate-800 dark:text-white">{{ log.user.username|default:"Anonim" }}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold {% if 'Gagal' in log.aksi %}bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300{% elif 'MFA' in log.aksi %}bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300{% else %}bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300{% endif %}">
+                  {{ log.aksi }}
+                </span>
+              </td>
+              <td class="py-3 px-3 text-slate-600 dark:text-slate-300">{{ log.deskripsi_aman }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="py-8 text-center text-slate-400">Belum ada catatan aktivitas keamanan.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+        <div class="flex gap-2">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&kategori={{ kategori }}&q={{ q }}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700">Sebelumnya</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&kategori={{ kategori }}&q={{ q }}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700">Berikutnya</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

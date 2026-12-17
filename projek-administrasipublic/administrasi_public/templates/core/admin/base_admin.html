@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n_extras %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -58,9 +58,13 @@
 
       <!-- Profil & Username Kanan Atas -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
+          <a href="{% url 'set_language_pref' %}?lang=id" class="px-2 py-1 rounded-md transition {% if request.session.site_lang|default:'id' == 'id' %}bg-[#0b7285] text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">ID</a>
+          <a href="{% url 'set_language_pref' %}?lang=en" class="px-2 py-1 rounded-md transition {% if request.session.site_lang == 'en' %}bg-[#0b7285] text-white shadow-xs{% else %}text-slate-600 hover:text-slate-900{% endif %}">EN</a>
+        </div>
         <a href="{% url 'home' %}" target="_blank" class="text-xs text-teal-700 hover:underline flex items-center gap-1 font-medium mr-1 sm:mr-2 whitespace-nowrap">
           <i class="bi bi-box-arrow-up-right text-[10px]"></i>
-          <span class="hidden sm:inline">Lihat Web</span>
+          <span class="hidden sm:inline">{% lang_text "Lihat Web" "View Site" %}</span>
           <span class="sm:hidden">Web</span>
         </a>
         <div class="w-8 h-8 rounded-full bg-amber-400 text-slate-900 font-bold flex items-center justify-center text-xs shrink-0">
@@ -105,6 +109,29 @@
     </script>
   {% endif %}
 
+  <link rel="stylesheet" href="{% static 'css/theme-dark.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
   {% block extra_js %}{% endblock %}
+  {% if request.session.site_lang == 'en' %}
+    <div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px;visibility:hidden;"></div>
+    <style>
+      .goog-te-banner-frame.skiptranslate, .skiptranslate > iframe { display: none !important; }
+      body { top: 0px !important; }
+    </style>
+    <script>
+      document.cookie = "googtrans=/id/en; path=/";
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement({ pageLanguage: 'id', includedLanguages: 'en,id', autoDisplay: false }, 'google_translate_element');
+        setTimeout(function() {
+          var sel = document.querySelector('.goog-te-combo');
+          if (sel && sel.value !== 'en') {
+            sel.value = 'en';
+            sel.dispatchEvent(new Event('change'));
+          }
+        }, 600);
+      }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  {% endif %}
 </body>
 </html>

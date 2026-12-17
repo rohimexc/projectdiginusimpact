@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n_extras %}
 {% with url_name=request.resolver_match.url_name|default:'' %}
 <!-- OVERLAY BACKDROP UNTUK MOBILE & TABLET -->
 <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-300" onclick="toggleAdminSidebar()"></div>
@@ -33,14 +33,14 @@
       <a href="{% url 'admin_dashboard' %}"
          class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if url_name == 'admin_dashboard' %}bg-brand-gold text-slate-900 font-bold shadow-md{% else %}text-teal-100/90 hover:bg-brand-gold hover:text-slate-900 hover:font-bold hover:shadow-md{% endif %}">
         <i class="bi bi-speedometer2 text-base transition-colors duration-200 {% if url_name == 'admin_dashboard' %}text-slate-900{% else %}text-brand-gold group-hover:text-slate-900{% endif %}"></i>
-        <span>Ringkasan Dashboard</span>
+        <span>{% lang_text "Ringkasan Dashboard" "Dashboard Overview" %}</span>
       </a>
 
       <!-- 1b. Manajemen Hero (Link Video & Foto) -->
       <a href="{% url 'admin_kelola_hero' %}"
          class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if 'hero' in url_name %}bg-brand-gold text-slate-900 font-bold shadow-md{% else %}text-teal-100/90 hover:bg-brand-gold hover:text-slate-900 hover:font-bold hover:shadow-md{% endif %}">
         <i class="bi bi-camera-reels text-base transition-colors duration-200 {% if 'hero' in url_name %}text-slate-900{% else %}text-brand-gold group-hover:text-slate-900{% endif %}"></i>
-        <span>Manajemen Hero</span>
+        <span>{% lang_text "Manajemen Hero" "Hero Management" %}</span>
       </a>
 
       <!-- 2. Kelola Halaman Tentang (Profil, Sejarah, dsb) -->
@@ -132,6 +132,23 @@
           <i class="bi bi-sliders2 text-base transition-colors duration-200 {% if url_name == 'admin_kelola_pengaturan' %}text-slate-900{% else %}text-brand-gold group-hover:text-slate-900{% endif %}"></i>
           <span>Pengaturan Situs</span>
         </a>
+        <a href="{% url 'admin_kelola_keamanan' %}"
+           class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if url_name == 'admin_kelola_keamanan' or url_name == 'manajemen_keamanan' %}bg-brand-gold text-slate-900 font-bold shadow-md{% else %}text-teal-100/90 hover:bg-brand-gold hover:text-slate-900 hover:font-bold hover:shadow-md{% endif %}">
+          <i class="bi bi-shield-lock text-base transition-colors duration-200 {% if url_name == 'admin_kelola_keamanan' or url_name == 'manajemen_keamanan' %}text-slate-900{% else %}text-brand-gold group-hover:text-slate-900{% endif %}"></i>
+          <span>Keamanan &amp; MFA</span>
+        </a>
+        <a href="{% url 'admin_kelola_ai' %}"
+           class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 {% if url_name == 'admin_kelola_ai' %}bg-brand-gold text-slate-900 font-bold shadow-md{% else %}text-teal-100/90 hover:bg-brand-gold hover:text-slate-900 hover:font-bold hover:shadow-md{% endif %}">
+          <i class="bi bi-robot text-base transition-colors duration-200 {% if url_name == 'admin_kelola_ai' %}text-slate-900{% else %}text-brand-gold group-hover:text-slate-900{% endif %}"></i>
+          <span>AI &amp; Gemini</span>
+        </a>
+        <div class="px-4 py-2">
+          <select data-theme-select aria-label="Pilih Tema" class="w-full px-3 py-2 rounded-xl bg-teal-900/60 text-teal-100 text-xs border border-teal-700/60">
+            <option value="system">Tema: Ikuti Perangkat</option>
+            <option value="light">Tema: Terang</option>
+            <option value="dark">Tema: Gelap</option>
+          </select>
+        </div>
       </div>
 
       <!-- 7. Manajemen User -->

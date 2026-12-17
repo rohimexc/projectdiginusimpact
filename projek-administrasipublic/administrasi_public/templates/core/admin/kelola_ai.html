@@ -1,0 +1,187 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Pengaturan AI Assistant & Gemini{% endblock %}
+
+{% block content %}
+<style>
+  .ai-settings-page {
+    color: #1e293b;
+  }
+
+  .ai-settings-card {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .ai-settings-card .ai-subbox {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .ai-settings-card input:not([type="checkbox"]),
+  .ai-settings-card textarea {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .ai-settings-card input::placeholder,
+  .ai-settings-card textarea::placeholder {
+    color: #64748b !important;
+    opacity: 1;
+  }
+
+  .ai-btn-primary {
+    background-color: #0f6b72 !important;
+    color: #ffffff !important;
+  }
+
+  .ai-btn-primary:hover {
+    background-color: #0c565c !important;
+  }
+
+  .ai-btn-secondary {
+    background-color: #ffffff !important;
+    color: #0f6b72 !important;
+    border: 1px solid #0f6b72 !important;
+  }
+
+  .ai-btn-secondary:hover {
+    background-color: #f0fdfa !important;
+  }
+</style>
+
+<div class="ai-settings-page max-w-5xl space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="text-xs text-slate-500">
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-[#0f6b72] transition">← Dashboard</a>
+        <span class="mx-1.5">/</span>
+        <span class="font-semibold text-slate-700">AI Assistant & Gemini</span>
+      </p>
+    </div>
+  </div>
+
+  <form method="post" class="ai-settings-card rounded-xl shadow-sm p-6 space-y-5">
+    {% csrf_token %}
+
+    <div class="pb-4 border-b border-slate-200">
+      <h1 class="text-lg font-bold text-slate-800">AI Assistant & Gemini</h1>
+      <p class="text-xs text-slate-500 mt-1">Konfigurasi satu API key Gemini untuk AI Assistant dan terjemahan konten
+        ID/EN.</p>
+    </div>
+
+    <div class="ai-subbox flex items-center justify-between gap-4 p-4 rounded-lg">
+      <div>
+        <p class="text-sm font-semibold text-slate-800">Aktifkan AI Assistant Gemini</p>
+        <p class="text-xs text-slate-500 mt-0.5">Jika aktif, tombol WhatsApp melayang menampilkan pilihan Tanya AI &
+          Hubungi via WhatsApp.</p>
+      </div>
+      <input type="checkbox" name="ai_assistant_enabled" {% if site_setting.ai_assistant_enabled %}checked{% endif %}
+        class="w-5 h-5 rounded border-slate-300 accent-[#0f6b72] cursor-pointer">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="geminiApiKey" class="block text-sm font-semibold text-slate-700 mb-1.5">Gemini API Key (Disimpan di
+          Server)</label>
+        <input type="password" id="geminiApiKey" name="gemini_api_key"
+          placeholder="{% if has_api_key %}•••••••••••• (sudah tersimpan){% else %}Masukkan API Key Gemini{% endif %}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+      <div>
+        <label for="geminiModel" class="block text-sm font-semibold text-slate-700 mb-1.5">Model Gemini</label>
+        <input type="text" id="geminiModel" name="gemini_model" value="{{ site_setting.gemini_model }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" id="testGeminiBtn"
+        class="ai-btn-secondary px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+        <i class="fas fa-plug mr-1.5"></i> Uji Koneksi Gemini
+      </button>
+      <span id="testGeminiResult" class="text-xs font-medium"></span>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1.5">Instruksi AI</label>
+      <textarea name="ai_instructions" rows="3"
+        class="w-full px-3.5 py-2.5 rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">{{ site_setting.ai_instructions }}</textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1.5">Sumber Informasi Tambahan</label>
+      <textarea name="ai_knowledge_sources" rows="4"
+        placeholder="Tambahkan info pendaftaran, akreditasi, jam layanan, dll."
+        class="w-full px-3.5 py-2.5 rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">{{ site_setting.ai_knowledge_sources }}</textarea>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Sapaan AI (Indonesia)</label>
+        <input type="text" name="ai_greeting_id" value="{{ site_setting.ai_greeting_id }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Sapaan AI (English)</label>
+        <input type="text" name="ai_greeting_en" value="{{ site_setting.ai_greeting_en }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
+        <input type="text" name="contact_whatsapp" value="{{ site_setting.contact_whatsapp }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Batas Harian AI ({{ site_setting.ai_daily_usage }}/{{ site_setting.ai_daily_limit }})</label>
+        <input type="number" name="ai_daily_limit" min="1" value="{{ site_setting.ai_daily_limit }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Batas Harian Terjemahan ({{ site_setting.translation_daily_usage }}/{{ site_setting.translation_daily_limit }})</label>
+        <input type="number" name="translation_daily_limit" min="1" value="{{ site_setting.translation_daily_limit }}"
+          class="w-full px-3.5 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f6b72]/30">
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 flex justify-end">
+      <button type="submit"
+        class="ai-btn-primary px-5 py-2.5 rounded-lg font-semibold text-sm transition cursor-pointer">
+        <i class="fas fa-check-circle mr-1.5"></i> Simpan Pengaturan AI
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.getElementById('testGeminiBtn')?.addEventListener('click', async function () {
+    const resEl = document.getElementById('testGeminiResult');
+    resEl.textContent = 'Menguji koneksi...';
+    resEl.className = 'text-xs font-medium text-slate-500';
+    try {
+      const resp = await fetch('{% url "api_ai_test" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+          gemini_api_key: document.getElementById('geminiApiKey').value,
+          gemini_model: document.getElementById('geminiModel').value
+        })
+      });
+      const data = await resp.json();
+      resEl.textContent = data.ok ? 'Koneksi berhasil: ' + data.message : 'Gagal: ' + data.message;
+      resEl.className = 'text-xs font-medium ' + (data.ok ? 'text-emerald-600' : 'text-red-600');
+    } catch (e) {
+      resEl.textContent = 'Terjadi kesalahan jaringan.';
+      resEl.className = 'text-xs font-medium text-red-600';
+    }
+  });
+</script>
+{% endblock %}

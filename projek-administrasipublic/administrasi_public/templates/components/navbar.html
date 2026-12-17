@@ -1,4 +1,6 @@
-{% load static %}
+{% load static i18n_extras %}
+<link rel="stylesheet" href="{% static 'css/theme-dark.css' %}">
+<script src="{% static 'js/theme.js' %}"></script>
 <!-- ========================================================================= -->
 <!-- UNIFIED DYNAMIC NAVBAR COMPONENT (CMS POWERED)                            -->
 <!-- Mendukung menu dinamis dari database CMS, dropdown & submenu bertingkat,  -->
@@ -31,7 +33,7 @@
                target="{{ menu.get_target }}" 
                {% if menu.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
                class="text-xs font-medium py-2 px-3 rounded-md transition flex items-center gap-1.5 {% if menu.is_active_link %}bg-white/15 text-[#ffd43b] font-semibold{% else %}text-white hover:bg-white/15 hover:text-[#ffd43b]{% endif %}">
-              <span>{{ menu.title }}</span>
+              <span>{% tr_nav menu.title %}</span>
               {% if menu.page and menu.page.status == 'draft' %}
                 <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
               {% endif %}
@@ -47,7 +49,7 @@
                     onclick="toggleDesktopDropdown(this, event)"
                     aria-expanded="false"
                     class="text-xs font-medium py-2 px-3 rounded-md transition flex items-center gap-1.5 focus:outline-none cursor-pointer {% if menu.is_active_link %}bg-white/15 text-[#ffd43b] font-semibold{% else %}text-white hover:bg-white/15 hover:text-[#ffd43b]{% endif %}">
-              <span>{{ menu.title }}</span>
+              <span>{% tr_nav menu.title %}</span>
               {% if menu.page and menu.page.status == 'draft' %}
                 <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
               {% endif %}
@@ -62,7 +64,7 @@
                      target="{{ menu.get_target }}"
                      {% if menu.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
                      class="flex items-center justify-between px-4 py-2 text-xs font-semibold text-[#0b7285] border-b border-slate-100 hover:bg-teal-50 transition">
-                    <span>{{ menu.title }}</span>
+                    <span>{% tr_nav menu.title %}</span>
                     <i class="fas fa-arrow-right text-[9px]"></i>
                   </a>
                 {% endif %}
@@ -112,7 +114,15 @@
       </li>
     {% else %}
       <li class="flex items-center gap-2 ml-1">
-        <a href="{% url 'user_login' %}?next={{ request.path }}" class="text-slate-900 bg-[#ffd43b] hover:bg-[#fcc419] font-bold text-xs py-1.5 px-3.5 rounded-full transition shadow-xs">
+        <!-- Tema (Desktop) -->
+<div class="hidden md:flex items-center gap-1.5 mr-2">
+  <select data-theme-select aria-label="Pilih Tema" class="px-2 py-1 rounded-lg bg-white/10 text-white text-xs border border-white/20 focus:outline-none">
+    <option value="system" class="text-slate-900">Ikuti Perangkat</option>
+    <option value="light" class="text-slate-900">Terang</option>
+    <option value="dark" class="text-slate-900">Gelap</option>
+  </select>
+</div>
+<a href="{% url 'user_login' %}?next={{ request.path }}" class="text-slate-900 bg-[#ffd43b] hover:bg-[#fcc419] font-bold text-xs py-1.5 px-3.5 rounded-full transition shadow-xs">
           Masuk
         </a>
         <a href="{% url 'user_register' %}?next={{ request.path }}" class="text-white border border-white/30 hover:bg-white/10 font-semibold text-xs py-1.5 px-3.5 rounded-full transition">
@@ -120,17 +130,30 @@
         </a>
       </li>
     {% endif %}
+    <!-- Bahasa ID/EN (Desktop - selalu tampil) -->
+    <li class="hidden md:flex items-center ml-1">
+      <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
+        <a href="{% url 'set_language_pref' %}?lang=id" class="px-2 py-1 rounded-md {% if request.session.site_lang|default:'id' == 'id' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80 hover:text-white{% endif %}">ID</a>
+        <a href="{% url 'set_language_pref' %}?lang=en" class="px-2 py-1 rounded-md {% if request.session.site_lang == 'en' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80 hover:text-white{% endif %}">EN</a>
+      </div>
+    </li>
   </ul>
 
-  <!-- ================= TOMBOL HAMBURGER MOBILE ================= -->
-  <button type="button" 
-          id="mobile-menu-toggle" 
-          onclick="toggleMobileNavbar()" 
-          class="lg:hidden text-white p-2 rounded-lg hover:bg-white/10 focus:outline-none transition cursor-pointer" 
-          aria-label="Toggle Menu Mobile">
-    <i class="fas fa-bars text-xl" id="menu-icon-bars"></i>
-    <i class="fas fa-times text-xl hidden" id="menu-icon-close"></i>
-  </button>
+  <!-- ================= BAHASA & HAMBURGER MOBILE/TABLET ================= -->
+  <div class="flex items-center gap-2 lg:hidden">
+    <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
+      <a href="{% url 'set_language_pref' %}?lang=id" class="px-2 py-1 rounded-md {% if request.session.site_lang|default:'id' == 'id' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80 hover:text-white{% endif %}">ID</a>
+      <a href="{% url 'set_language_pref' %}?lang=en" class="px-2 py-1 rounded-md {% if request.session.site_lang == 'en' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80 hover:text-white{% endif %}">EN</a>
+    </div>
+    <button type="button" 
+            id="mobile-menu-toggle" 
+            onclick="toggleMobileNavbar()" 
+            class="text-white p-2 rounded-lg hover:bg-white/10 focus:outline-none transition cursor-pointer" 
+            aria-label="Toggle Menu Mobile">
+      <i class="fas fa-bars text-xl" id="menu-icon-bars"></i>
+      <i class="fas fa-times text-xl hidden" id="menu-icon-close"></i>
+    </button>
+  </div>
 </nav>
 
 <!-- Overlay Backdrop Mobile & Tablet -->
@@ -155,7 +178,7 @@
              class="flex items-center justify-between py-2.5 px-3 rounded-lg font-semibold {% if menu.is_active_link %}bg-white/20 text-[#ffd43b]{% else %}hover:bg-white/15 text-white{% endif %}">
             <span class="flex items-center gap-2.5">
               <i class="{% if menu.icon_class %}{{ menu.icon_class }}{% else %}fas fa-link text-[11px]{% endif %} w-5 text-[#fab005]"></i>
-              <span>{{ menu.title }}</span>
+              <span>{% tr_nav menu.title %}</span>
               {% if menu.page and menu.page.status == 'draft' %}
                 <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
               {% endif %}
@@ -172,7 +195,7 @@
                     class="w-full flex items-center justify-between py-2 px-3 rounded-lg hover:bg-white/15 font-semibold text-left focus:outline-none cursor-pointer {% if menu.is_active_link %}text-[#ffd43b]{% else %}text-white{% endif %}">
               <span class="flex items-center gap-2.5">
                 <i class="{% if menu.icon_class %}{{ menu.icon_class }}{% else %}fas fa-layer-group text-[11px]{% endif %} w-5 text-[#fab005]"></i>
-                <span>{{ menu.title }}</span>
+                <span>{% tr_nav menu.title %}</span>
                 {% if menu.page and menu.page.status == 'draft' %}
                   <span class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-300 text-slate-900 rounded">Draft</span>
                 {% endif %}
@@ -187,7 +210,7 @@
                    target="{{ menu.get_target }}"
                    {% if menu.get_target == '_blank' %}rel="noopener noreferrer"{% endif %}
                    class="block py-1.5 px-2 font-semibold text-[#ffd43b] border-b border-white/10 mb-1 hover:underline">
-                  Buka {{ menu.title }} &rarr;
+                  Buka {% tr_nav menu.title %} &rarr;
                 </a>
               {% endif %}
               {% for child in menu.children_list %}
@@ -227,7 +250,19 @@
         </div>
       {% else %}
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <a href="{% url 'user_login' %}?next={{ request.path }}" class="block text-center py-2.5 bg-[#ffd43b] text-slate-900 font-bold rounded-xl shadow-sm">
+          <!-- Bahasa ID/EN & Tema (Mobile) -->
+<div class="flex items-center justify-between gap-2 py-2 px-1 border-t border-white/10 mt-2">
+  <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-xs font-semibold">
+    <a href="{% url 'set_language_pref' %}?lang=id" class="px-2.5 py-1 rounded-md {% if request.session.site_lang|default:'id' == 'id' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80{% endif %}">ID</a>
+    <a href="{% url 'set_language_pref' %}?lang=en" class="px-2.5 py-1 rounded-md {% if request.session.site_lang == 'en' %}bg-[#ffd43b] text-slate-900{% else %}text-white/80{% endif %}">EN</a>
+  </div>
+  <select data-theme-select aria-label="Pilih Tema" class="px-2.5 py-1 rounded-lg bg-white/10 text-white text-xs border border-white/20">
+    <option value="system" class="text-slate-900">Ikuti Perangkat</option>
+    <option value="light" class="text-slate-900">Terang</option>
+    <option value="dark" class="text-slate-900">Gelap</option>
+  </select>
+</div>
+<a href="{% url 'user_login' %}?next={{ request.path }}" class="block text-center py-2.5 bg-[#ffd43b] text-slate-900 font-bold rounded-xl shadow-sm">
             Masuk
           </a>
           <a href="{% url 'user_register' %}?next={{ request.path }}" class="block text-center py-2.5 bg-white/15 text-white font-semibold rounded-xl border border-white/20">
@@ -315,3 +350,24 @@
     }
   });
 </script>
+{% if request.session.site_lang == 'en' %}
+  <div id="google_translate_element" style="position:fixed;left:-9999px;top:-9999px;visibility:hidden;"></div>
+  <style>
+    .goog-te-banner-frame.skiptranslate, .skiptranslate > iframe { display: none !important; }
+    body { top: 0px !important; }
+  </style>
+  <script>
+    document.cookie = "googtrans=/id/en; path=/";
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'id', includedLanguages: 'en,id', autoDisplay: false }, 'google_translate_element');
+      setTimeout(function() {
+        var sel = document.querySelector('.goog-te-combo');
+        if (sel && sel.value !== 'en') {
+          sel.value = 'en';
+          sel.dispatchEvent(new Event('change'));
+        }
+      }, 600);
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+{% endif %}

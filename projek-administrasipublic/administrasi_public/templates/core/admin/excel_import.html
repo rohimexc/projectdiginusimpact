@@ -1,0 +1,68 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Import Excel - {{ cfg.label }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Import Excel: {{ cfg.label }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Unggah file .xlsx untuk pratinjau data baru, pembaruan, dan validasi per baris.</p>
+    </div>
+    <a href="{% url 'excel_template' entity %}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium">
+      <i class="fas fa-download mr-1.5"></i> Unduh Template
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Pilih File Excel (.xlsx)</label>
+      <input type="file" name="file" accept=".xlsx" required class="block w-full text-sm text-slate-600 dark:text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+    </div>
+    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+      Pratinjau Data
+    </button>
+  </form>
+
+  {% if preview %}
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-white">Hasil Pratinjau</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+          <div class="text-2xl font-bold">{{ preview.new_count }}</div>
+          <div class="text-xs font-medium">Data Baru</div>
+        </div>
+        <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+          <div class="text-2xl font-bold">{{ preview.update_count }}</div>
+          <div class="text-xs font-medium">Akan Diperbarui</div>
+        </div>
+        <div class="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+          <div class="text-2xl font-bold">{{ preview.errors|length }}</div>
+          <div class="text-xs font-medium">Kesalahan</div>
+        </div>
+      </div>
+
+      {% if preview.errors %}
+        <div class="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300 space-y-1">
+          <p class="font-semibold">Import dibatalkan karena terdapat kesalahan validasi:</p>
+          <ul class="list-disc list-inside text-xs">
+            {% for err in preview.errors %}
+              <li>Baris {{ err.row }}: {{ err.message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="confirm_import" value="1">
+          <input type="hidden" name="rows_json" value="{{ preview.rows_json }}">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            Konfirmasi &amp; Jalankan Import
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

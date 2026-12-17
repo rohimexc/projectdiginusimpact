@@ -1,0 +1,57 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Manajemen Terjemahan ID/EN{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Terjemahan Konten (ID &rarr; EN)</h1>
+    <p class="text-sm text-slate-500">Pantau status terjemahan Gemini, edit manual, atau terjemahkan ulang konten publik.</p>
+  </div>
+
+  <div class="space-y-4">
+    {% for item in items %}
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#0b7285]">{{ item.model_name }} #{{ item.object_id }}</span>
+            <h2 class="text-base font-bold text-slate-800">{{ item.title|truncatechars:80 }}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold {% if item.overall_status == 'translated' %}bg-emerald-100 text-emerald-700{% elif item.overall_status == 'manual' %}bg-teal-100 text-[#0b7285]{% elif item.overall_status == 'failed' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+              {% if item.overall_status == 'translated' %}Otomatis{% elif item.overall_status == 'manual' %}Manual{% elif item.overall_status == 'failed' %}Gagal{% else %}Belum Diterjemahkan{% endif %}
+            </span>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="retranslate">
+              <input type="hidden" name="model_name" value="{{ item.model_name }}">
+              <input type="hidden" name="object_id" value="{{ item.object_id }}">
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition">
+                <i class="fas fa-language mr-1"></i> Terjemahkan Ulang
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <form method="post" class="space-y-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="manual_save">
+          <input type="hidden" name="model_name" value="{{ item.model_name }}">
+          <input type="hidden" name="object_id" value="{{ item.object_id }}">
+          {% for f in item.fields %}
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">{{ f.name }} (EN)</label>
+              <textarea name="field_{{ f.name }}" rows="{% if f.name == 'judul' or f.name == 'title' %}2{% else %}4{% endif %}" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b7285]/20 focus:border-[#0b7285]">{{ f.translated }}</textarea>
+            </div>
+          {% endfor %}
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#0b7285] hover:bg-[#084c5a] text-white text-xs font-semibold transition shadow-sm">
+            Simpan Edit Manual
+          </button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">Belum ada konten untuk diterjemahkan.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
