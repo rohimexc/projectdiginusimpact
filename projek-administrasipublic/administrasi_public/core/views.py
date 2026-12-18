@@ -700,8 +700,20 @@ def user_register(request):
     return render(request, 'core/register.html', {'next': next_url})
 
 
+def _get_safe_next_url(request, next_url):
+    """Memastikan URL redirect aman dan berasal dari host yang sama."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+    return ''
+
+
 def user_login(request):
-    next_url = request.GET.get('next') or request.POST.get('next') or ''
+    next_url = _get_safe_next_url(request, request.GET.get('next') or request.POST.get('next') or '')
 
     if request.user.is_authenticated:
         user_role = getattr(request.user, 'role', '').lower() if hasattr(request.user, 'role') and request.user.role else ''
@@ -725,10 +737,21 @@ def user_login(request):
 
         if user is not None:
             if not user.is_active:
+                catat_audit(request, 'Login Gagal', f"Percobaan login ke akun nonaktif: {auth_username}.")
                 messages.error(request, 'Akun Anda dinonaktifkan. Silakan hubungi admin.')
                 return render(request, 'core/login.html', {'next': next_url})
 
             login(request, user)
+            site_setting = SiteSetting.get_settings()
+            if site_setting.mfa_enabled:
+                request.session['mfa_verified'] = False
+                from urllib.parse import quote
+                next_q = f"?next={quote(next_url, safe='')}" if next_url else ""
+                if not getattr(user, 'mfa_is_confirmed', False):
+                    return redirect(f"{reverse('mfa_setup')}{next_q}")
+                return redirect(f"{reverse('mfa_verify')}{next_q}")
+
+            request.session['mfa_verified'] = True
             catat_audit(request, 'Login Berhasil', f"User {user.username} ({user.email}) masuk ke sistem.")
             messages.success(request, f"Selamat datang kembali, {user.first_name or user.username}!")
 
@@ -741,13 +764,19 @@ def user_login(request):
                 return redirect('admin_dashboard')
             return redirect('home')
         else:
+            from users.models import AuditLog as UsersAuditLog
+            UsersAuditLog.objects.create(
+                user=user_obj,
+                aksi='Login Gagal',
+                deskripsi=f"Percobaan login gagal untuk username/email: {email_or_user}.",
+            )
             messages.error(request, 'Email/Username atau kata sandi yang dimasukkan salah.')
 
     return render(request, 'core/login.html', {'next': next_url})
 
 
 def user_logout(request):
-    next_url = request.GET.get('next') or ''
+    next_url = _get_safe_next_url(request, request.GET.get('next') or '')
     if request.user.is_authenticated:
         catat_audit(request, 'Logout', f"User {request.user.email} keluar.")
     logout(request)

@@ -7,11 +7,15 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-(zkh-_e$5m3((@8wiy$1%j3ql%z9hn&^z4608^xw**!+d=y54+'
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-(zkh-_e$5m3((@8wiy$1%j3ql%z9hn&^z4608^xw**!+d=y54+'
+)
 
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = ['*']
+_allowed_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '*')
+ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts.split(',') if h.strip()]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.pythonanywhere.com',
@@ -41,6 +45,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'core.middleware.MFARequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -101,7 +106,21 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 AUTH_USER_MODEL = 'users.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+LOGIN_URL = '/login/'
 LOGOUT_REDIRECT_URL = '/login/'
+
+# Pengaturan Keamanan Cookie & Header
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # ==========================================
 # KONFIGURASI EMAIL ASLI (GMAIL SMTP)
@@ -110,8 +129,8 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'gitaxs82@gmail.com'
-EMAIL_HOST_PASSWORD = 'qmam pxso jjef oqpt'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'gitaxs82@gmail.com')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', 'qmam pxso jjef oqpt')
 DEFAULT_FROM_EMAIL = 'Admin Portal UNTAD <gitaxs82@gmail.com>'
 # Konfigurasi CKEditor 5
 CKEDITOR_5_ALLOW_ALL_FILE_TYPES = False

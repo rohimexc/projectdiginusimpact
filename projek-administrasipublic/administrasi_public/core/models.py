@@ -864,6 +864,36 @@ class SiteSetting(models.Model):
             digits = '628' + digits[1:]
         return digits or "6285330144401"
 
+    # 4. Keamanan & MFA
+    mfa_enabled = models.BooleanField(default=False, verbose_name="Aktifkan MFA")
+
+    # 5. Konfigurasi Gemini AI & Terjemahan
+    gemini_api_key = models.CharField(max_length=255, blank=True, default='', verbose_name="Gemini API Key")
+    gemini_model = models.CharField(max_length=100, default='gemini-2.5-flash', verbose_name="Model Gemini")
+    ai_assistant_enabled = models.BooleanField(default=False, verbose_name="Aktifkan AI Assistant")
+    ai_instructions = models.TextField(
+        blank=True,
+        default='Anda adalah asisten virtual resmi Program Studi Administrasi Publik FISIP Universitas Tadulako. Jawablah pertanyaan secara sopan, akurat, dan ringkas berdasarkan informasi publik program studi.',
+        verbose_name="Instruksi AI"
+    )
+    ai_knowledge_sources = models.TextField(blank=True, default='', verbose_name="Sumber Informasi Tambahan AI")
+    ai_greeting_id = models.CharField(
+        max_length=300,
+        default='Halo! Ada yang bisa saya bantu seputar Prodi Administrasi Publik?',
+        verbose_name="Sapaan AI (ID)"
+    )
+    ai_greeting_en = models.CharField(
+        max_length=300,
+        default='Hello! How can I help you regarding the Public Administration Study Program?',
+        verbose_name="Sapaan AI (EN)"
+    )
+    ai_daily_limit = models.PositiveIntegerField(default=100, verbose_name="Batas Pemakaian Harian AI Assistant")
+    ai_daily_usage = models.PositiveIntegerField(default=0, verbose_name="Pemakaian AI Assistant Hari Ini")
+    ai_usage_date = models.DateField(blank=True, null=True, verbose_name="Tanggal Reset Pemakaian AI")
+    translation_daily_limit = models.PositiveIntegerField(default=200, verbose_name="Batas Pemakaian Harian Terjemahan")
+    translation_daily_usage = models.PositiveIntegerField(default=0, verbose_name="Pemakaian Terjemahan Hari Ini")
+    translation_usage_date = models.DateField(blank=True, null=True, verbose_name="Tanggal Reset Pemakaian Terjemahan")
+
     def save(self, *args, **kwargs):
         # Pola Singleton: Memastikan hanya ada 1 record konfigurasi dengan pk=1
         self.pk = 1
@@ -1041,3 +1071,27 @@ class QuickLink(models.Model):
     def is_file(self):
         return bool(self.file)
 
+
+
+
+class ContentTranslation(models.Model):
+    """Menyimpan hasil terjemahan Bahasa Inggris (otomatis Gemini / edit manual) untuk konten publik."""
+    STATUS_CHOICES = [
+        ('pending', 'Belum Diterjemahkan'),
+        ('translated', 'Terjemahan Otomatis'),
+        ('manual', 'Diedit Manual'),
+        ('failed', 'Gagal'),
+    ]
+    model_name = models.CharField(max_length=50, db_index=True)
+    object_id = models.PositiveIntegerField(db_index=True)
+    field_name = models.CharField(max_length=50)
+    translated_text = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('model_name', 'object_id', 'field_name')
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return f"{self.model_name}#{self.object_id}.{self.field_name} ({self.status})"
