@@ -6,43 +6,45 @@
 <div id="prodi-floating-assistant" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
   {% if site_settings.ai_assistant_enabled %}
     <!-- Panel Chat AI (Model ADPIA) -->
-    <div id="aiChatPanel" class="hidden w-[340px] sm:w-[375px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[80vh]">
+    <div id="aiChatPanel" style="width: min(395px, calc(100vw - 2.5rem)); height: min(580px, 82vh);" class="hidden bg-white rounded-2xl shadow-[0_20px_50px_rgba(8,76,90,0.22)] border border-slate-200/90 overflow-hidden flex flex-col">
       <!-- Header -->
-      <div class="px-4 py-3 bg-[#0b7285] text-white flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <i class="fas fa-sparkles text-[#ffd43b] text-base"></i>
+      <div class="px-4 py-3.5 bg-[#0b7285] text-white flex items-center justify-between gap-2 border-b-2 border-[#fab005]/80">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="relative w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-4 h-4 text-[#ffd43b]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.09 6.26L20.35 10l-6.26 1.74L12 18l-2.09-6.26L3.65 10l6.26-1.74L12 2zm7 12l1.18 3.53L23.7 18.7l-3.52 1.18L19 23.4l-1.18-3.52L14.3 18.7l3.52-1.17L19 14z"/>
+            </svg>
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0b7285] absolute -bottom-0.5 -right-0.5"></span>
           </div>
-          <div class="min-w-0">
-            <p class="font-bold text-sm tracking-wide leading-tight">ADPIA</p>
-            <p class="text-[11px] text-teal-100/90 flex items-center gap-1.5 truncate">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-sm tracking-wide leading-snug">ADPIA</p>
+            <p class="text-[10px] leading-tight text-teal-100/95 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0"></span>
-              Public Administration Intelligent Assistant
+              <span>Public Administration Intelligent Assistant</span>
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="resetAiChatBtn" title="Reset percakapan" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs flex items-center justify-center transition">
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="resetAiChatBtn" title="Reset percakapan" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs flex items-center justify-center transition duration-150 cursor-pointer">
             <i class="fas fa-redo-alt"></i>
           </button>
-          <button type="button" id="minAiChatBtn" title="Perkecil" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs flex items-center justify-center transition">
+          <button type="button" id="minAiChatBtn" title="Perkecil" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs flex items-center justify-center transition duration-150 cursor-pointer">
             <i class="fas fa-minus"></i>
           </button>
-          <button type="button" id="closeAiChatBtn" title="Tutup" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs flex items-center justify-center transition">
+          <button type="button" id="closeAiChatBtn" title="Tutup" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs flex items-center justify-center transition duration-150 cursor-pointer">
             <i class="fas fa-times"></i>
           </button>
         </div>
       </div>
 
       <!-- Area Pesan -->
-      <div id="aiChatMessages" class="p-4 space-y-3 overflow-y-auto text-sm flex-1 bg-[#f8f9fa]">
+      <div id="aiChatMessages" class="p-4 space-y-3.5 overflow-y-auto text-sm flex-1 bg-slate-50/80">
         <div class="flex justify-center">
-          <span class="px-3 py-1 rounded-full bg-white text-slate-500 text-[11px] font-medium border border-slate-200 shadow-2xs">Hari ini</span>
+          <span class="px-3.5 py-1 rounded-full bg-white text-slate-500 text-[11px] font-medium border border-slate-200/80 shadow-xs">Hari ini</span>
         </div>
 
-        <div class="p-3.5 rounded-2xl rounded-tl-sm bg-white text-slate-700 shadow-xs border border-slate-200/80 max-w-[90%]">
-          <p class="font-medium text-slate-800 mb-1">Halo! Saya ADPIA 👋</p>
+        <div class="p-4 rounded-2xl rounded-tl-sm bg-white text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.05)] border border-slate-200/70 max-w-[90%]">
+          <p class="font-semibold text-slate-800 text-[13px] mb-1.5">Halo! Saya ADPIA 👋</p>
           <p class="text-xs leading-relaxed text-slate-600">
             {% if request.session.site_lang == 'en' %}
               {{ site_settings.ai_greeting_en|default:"Virtual assistant of Public Administration Study Program, FISIP Tadulako University. How can I help you today?" }}
@@ -50,28 +52,28 @@
               {{ site_settings.ai_greeting_id|default:"Asisten virtual Program Studi Administrasi Publik FISIP Universitas Tadulako. Ada yang bisa saya bantu hari ini?" }}
             {% endif %}
           </p>
-          <p class="text-[10px] text-slate-400 text-right mt-1.5" id="aiInitTime"></p>
+          <p class="text-[10px] text-slate-400 text-right mt-2" id="aiInitTime"></p>
         </div>
 
         <!-- Quick Replies -->
-        <div id="aiQuickReplies" class="flex flex-col items-start gap-1.5 pt-1">
-          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0b7285] border border-teal-200 text-xs font-medium shadow-2xs transition text-left">Apa saja informasi terbaru?</button>
-          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0b7285] border border-teal-200 text-xs font-medium shadow-2xs transition text-left">Bagaimana cara menghubungi kami?</button>
-          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0b7285] border border-teal-200 text-xs font-medium shadow-2xs transition text-left">Tampilkan berita terbaru.</button>
-          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0b7285] border border-teal-200 text-xs font-medium shadow-2xs transition text-left">Saya ingin mencari informasi tertentu.</button>
-          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-[#0b7285] border border-teal-200 text-xs font-medium shadow-2xs transition text-left">Apa saja layanan yang tersedia?</button>
+        <div id="aiQuickReplies" class="flex flex-col items-start gap-2 pt-1">
+          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b7285] hover:text-white hover:border-[#0b7285] text-[#0b7285] border border-teal-200/90 text-xs font-medium shadow-xs hover:shadow-sm transition-all duration-150 text-left cursor-pointer">Apa saja informasi terbaru?</button>
+          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b7285] hover:text-white hover:border-[#0b7285] text-[#0b7285] border border-teal-200/90 text-xs font-medium shadow-xs hover:shadow-sm transition-all duration-150 text-left cursor-pointer">Bagaimana cara menghubungi kami?</button>
+          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b7285] hover:text-white hover:border-[#0b7285] text-[#0b7285] border border-teal-200/90 text-xs font-medium shadow-xs hover:shadow-sm transition-all duration-150 text-left cursor-pointer">Tampilkan berita terbaru.</button>
+          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b7285] hover:text-white hover:border-[#0b7285] text-[#0b7285] border border-teal-200/90 text-xs font-medium shadow-xs hover:shadow-sm transition-all duration-150 text-left cursor-pointer">Saya ingin mencari informasi tertentu.</button>
+          <button type="button" class="ai-quick-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0b7285] hover:text-white hover:border-[#0b7285] text-[#0b7285] border border-teal-200/90 text-xs font-medium shadow-xs hover:shadow-sm transition-all duration-150 text-left cursor-pointer">Apa saja layanan yang tersedia?</button>
         </div>
       </div>
 
       <!-- Input & Footer -->
-      <div class="bg-white border-t border-slate-200 p-3">
+      <div class="bg-white border-t border-slate-200/90 px-3.5 pt-3 pb-2.5">
         <form id="aiChatForm" class="flex items-center gap-2">
-          <input type="text" id="aiChatInput" placeholder="Ketik pertanyaan Anda di sini..." required class="flex-1 px-4 py-2.5 rounded-full bg-slate-100 text-slate-800 text-xs border border-slate-200 focus:outline-none focus:border-[#0b7285]">
-          <button type="submit" aria-label="Kirim" class="w-10 h-10 rounded-full bg-[#0b7285] hover:bg-[#084c5a] text-white flex items-center justify-center text-sm shadow-sm transition shrink-0">
+          <input type="text" id="aiChatInput" placeholder="Ketik pertanyaan Anda di sini..." required class="flex-1 px-4 py-2.5 rounded-full bg-slate-100/90 text-slate-800 text-xs border border-slate-200 focus:outline-none focus:bg-white focus:border-[#0b7285] focus:ring-2 focus:ring-[#0b7285]/20 transition">
+          <button type="submit" aria-label="Kirim" class="w-10 h-10 rounded-full bg-[#0b7285] hover:bg-[#084c5a] active:scale-95 text-white flex items-center justify-center text-sm shadow-sm hover:shadow transition duration-150 shrink-0 cursor-pointer">
             <i class="fas fa-paper-plane"></i>
           </button>
         </form>
-        <p class="text-[10px] text-slate-400 mt-2 pl-2">Didukung Google Gemini AI</p>
+        <p class="text-[10px] text-slate-400 mt-1.5 pl-3 leading-none">Didukung Google Gemini AI</p>
       </div>
     </div>
 
@@ -85,8 +87,9 @@
       </a>
     </div>
 
-    <button type="button" id="floatingMainBtn" aria-label="Tanya AI atau WhatsApp" class="w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-105">
+    <button type="button" id="floatingMainBtn" title="Tanya ADPIA" aria-label="Tanya ADPIA" class="relative w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-105">
       <i class="fab fa-whatsapp"></i>
+      <span class="w-3.5 h-3.5 rounded-full bg-[#fab005] border-2 border-white absolute top-0 right-0"></span>
     </button>
 
     <script>
@@ -110,11 +113,10 @@
         }
 
         mainBtn?.addEventListener('click', function () {
+          chatPanel.classList.toggle('hidden');
           if (!chatPanel.classList.contains('hidden')) {
-            chatPanel.classList.add('hidden');
-            return;
+            chatInput?.focus();
           }
-          choiceMenu.classList.toggle('hidden');
         });
 
         openChatBtn?.addEventListener('click', function () {
@@ -155,11 +157,19 @@
           const q = chatInput.value.trim();
           if (!q) return;
 
+          const userWrap = document.createElement('div');
+          userWrap.className = 'flex justify-end';
           const userDiv = document.createElement('div');
-          userDiv.className = 'p-3 rounded-xl bg-[#0f4c4c] text-white ml-6 text-xs';
+          userDiv.className = 'px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-[#0b7285] text-white text-xs max-w-[82%] w-fit shadow-xs break-words';
           userDiv.textContent = q;
-          messagesBox.appendChild(userDiv);
+          userWrap.appendChild(userDiv);
+          messagesBox.appendChild(userWrap);
           chatInput.value = '';
+
+          const typingDiv = document.createElement('div');
+          typingDiv.className = 'px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white text-slate-500 shadow-[0_2px_8px_rgba(15,23,42,0.05)] border border-slate-200/70 w-fit text-xs italic';
+          typingDiv.textContent = 'Sedang mencari informasi & mengetik...';
+          messagesBox.appendChild(typingDiv);
           messagesBox.scrollTop = messagesBox.scrollHeight;
 
           try {
@@ -172,18 +182,31 @@
               body: JSON.stringify({ question: q, lang: '{{ request.session.site_lang|default:"id" }}' })
             });
             const data = await resp.json();
+            typingDiv.remove();
+
             const botDiv = document.createElement('div');
-            botDiv.className = 'p-3 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm border border-slate-100 dark:border-slate-700 mr-6 text-xs';
+            botDiv.className = 'p-3.5 rounded-2xl rounded-tl-sm bg-white text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.05)] border border-slate-200/70 max-w-[90%] text-xs leading-relaxed';
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
             if (data.ok) {
-              botDiv.textContent = data.answer;
+              const textP = document.createElement('p');
+              textP.className = 'whitespace-pre-line';
+              textP.textContent = data.answer;
+              const timeP = document.createElement('p');
+              timeP.className = 'text-[10px] text-slate-400 text-right mt-1.5';
+              timeP.textContent = timeStr;
+              botDiv.appendChild(textP);
+              botDiv.appendChild(timeP);
             } else {
-              botDiv.innerHTML = 'Maaf, informasi belum tersedia atau layanan sedang sibuk. <a href="' + (data.whatsapp_url || 'https://wa.me/{{ site_settings.contact_whatsapp|default:"6285330144401" }}') + '" target="_blank" class="text-emerald-600 font-semibold underline">Hubungi via WhatsApp</a>';
+              botDiv.innerHTML = 'Maaf, layanan AI sedang mengalami gangguan. <a href="' + (data.whatsapp_url || 'https://wa.me/{{ site_settings.contact_whatsapp|default:"6285330144401" }}') + '" target="_blank" class="text-[#0b7285] font-semibold underline">Hubungi via WhatsApp</a><p class="text-[10px] text-slate-400 text-right mt-1.5">' + timeStr + '</p>';
             }
             messagesBox.appendChild(botDiv);
           } catch (err) {
+            typingDiv.remove();
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             const errDiv = document.createElement('div');
-            errDiv.className = 'p-3 rounded-xl bg-red-50 text-red-700 text-xs';
-            errDiv.innerHTML = 'Koneksi gagal. <a href="https://wa.me/{{ site_settings.contact_whatsapp|default:"6285330144401" }}" target="_blank" class="underline font-semibold">Hubungi via WhatsApp</a>';
+            errDiv.className = 'p-3.5 rounded-2xl rounded-tl-sm bg-red-50 text-red-700 border border-red-200 max-w-[90%] text-xs';
+            errDiv.innerHTML = 'Koneksi gagal. <a href="https://wa.me/{{ site_settings.contact_whatsapp|default:"6285330144401" }}" target="_blank" class="underline font-semibold">Hubungi via WhatsApp</a><p class="text-[10px] text-red-400 text-right mt-1.5">' + timeStr + '</p>';
             messagesBox.appendChild(errDiv);
           }
           messagesBox.scrollTop = messagesBox.scrollHeight;

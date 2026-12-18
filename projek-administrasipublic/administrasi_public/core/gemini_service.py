@@ -1,9 +1,12 @@
 import json
+import logging
 import urllib.error
 import urllib.request
 from datetime import date
 
 from core.models import Berita, Event, SiteSetting, TenagaPendidik
+
+logger = logging.getLogger(__name__)
 
 
 def call_gemini_api(api_key, model, prompt, system_instruction=None, timeout=15):
@@ -39,8 +42,15 @@ def call_gemini_api(api_key, model, prompt, system_instruction=None, timeout=15)
                 return False, "Respons Gemini kosong."
             return True, text
     except urllib.error.HTTPError as e:
-        return False, f"HTTP Error {e.code} dari Gemini API."
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        logger.error("Gemini API HTTPError %s: %s", e.code, err_body)
+        return False, f"HTTP Error {e.code} dari Gemini API: {err_body[:180]}"
     except Exception as e:
+        logger.exception("Gagal menghubungi Gemini API: %s", e)
         return False, f"Gagal menghubungi Gemini API: {e}"
 
 
@@ -101,9 +111,10 @@ def ask_ai_assistant(question, lang="id"):
     lang_note = "Jawab dalam bahasa Indonesia." if lang != "en" else "Answer in English."
     system_prompt = (
         f"{site_setting.ai_instructions}\n\n"
+        "Kamu adalah ADPIA, asisten virtual resmi Program Studi Administrasi Publik FISIP Universitas Tadulako yang ramah, natural, dan membantu. "
+        "Jawablah sapaan (seperti hi, halo, selamat pagi), pertanyaan umum seputar perkuliahan/administrasi publik, maupun pertanyaan spesifik prodi dengan sopan dan informatif. "
         f"{lang_note}\n"
-        "Jika informasi tidak tersedia di data publik berikut, katakan dengan jujur bahwa informasi belum tersedia "
-        "dan sarankan menghubungi admin melalui WhatsApp.\n\n"
+        "Jika pengguna menanyakan data spesifik internal yang tidak ada di data publik berikut, sampaikan dengan ramah dan sarankan menghubungi admin melalui WhatsApp.\n\n"
         f"DATA PUBLIK PRODI:\n{context}"
     )
 

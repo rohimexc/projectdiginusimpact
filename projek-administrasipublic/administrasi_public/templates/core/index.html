@@ -102,37 +102,54 @@
 
   <!-- Hero Section dengan Background Video & Foto Dinamis Responsif -->
   <section class="relative w-full min-h-[100dvh] overflow-hidden rounded-b-[32px] md:rounded-b-[32px] shadow-xl flex items-center justify-center text-center pt-[70px] pb-10 bg-slate-950" id="hero">
-    {% if hero %}
-      {% if hero.foto %}
-        <img src="{{ hero.foto.url }}" alt="{{ hero.judul }}" class="absolute inset-0 w-full h-full object-cover z-0">
-      {% endif %}
+    <!-- Gambar Hero Instan (Poster / Fallback) selalu tampil sejak detik pertama agar tidak ada layar hitam -->
+    <img src="{% if hero and hero.foto %}{{ hero.foto.url }}{% else %}{% static 'images/foto1.jpg' %}{% endif %}"
+         alt="{{ hero.judul|default:'Program Studi Administrasi Publik' }}"
+         fetchpriority="high"
+         loading="eager"
+         decoding="async"
+         class="absolute inset-0 w-full h-full object-cover z-0">
 
+    {% if hero %}
       {% if hero.video_file %}
-        <video class="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover z-0" autoplay loop muted playsinline {% if hero.foto %}poster="{{ hero.foto.url }}"{% endif %}>
+        <video class="hero-media-fade absolute inset-0 w-full h-full object-cover z-0 opacity-0 transition-opacity duration-700"
+               autoplay loop muted playsinline preload="auto"
+               poster="{% if hero.foto %}{{ hero.foto.url }}{% else %}{% static 'images/foto1.jpg' %}{% endif %}"
+               oncanplay="this.classList.remove('opacity-0'); this.classList.add('opacity-100');">
           <source src="{{ hero.video_file.url }}" type="video/mp4">
         </video>
       {% elif hero.youtube_embed_url %}
         <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
-          <iframe class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350%] h-[350%] sm:w-[177.77vh] sm:h-[56.25vw] min-w-full min-h-full pointer-events-none"
+          <iframe class="hero-media-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350%] h-[350%] sm:w-[177.77vh] sm:h-[56.25vw] min-w-full min-h-full pointer-events-none opacity-0 transition-opacity duration-700"
                   src="{{ hero.youtube_embed_url }}"
                   title="{{ hero.judul|default:'Hero Video' }}"
                   frameborder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerpolicy="strict-origin-when-cross-origin"
+                  onload="this.classList.remove('opacity-0'); this.classList.add('opacity-100');"
                   allowfullscreen>
           </iframe>
         </div>
       {% elif hero.link_video %}
-        <video class="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover z-0" autoplay loop muted playsinline {% if hero.foto %}poster="{{ hero.foto.url }}"{% endif %}>
+        <video class="hero-media-fade absolute inset-0 w-full h-full object-cover z-0 opacity-0 transition-opacity duration-700"
+               autoplay loop muted playsinline preload="auto"
+               poster="{% if hero.foto %}{{ hero.foto.url }}{% else %}{% static 'images/foto1.jpg' %}{% endif %}"
+               oncanplay="this.classList.remove('opacity-0'); this.classList.add('opacity-100');">
           <source src="{{ hero.link_video }}" type="video/mp4">
         </video>
       {% elif not hero.foto %}
-        <video class="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover z-0" autoplay loop muted playsinline>
+        <video class="hero-media-fade absolute inset-0 w-full h-full object-cover z-0 opacity-0 transition-opacity duration-700"
+               autoplay loop muted playsinline preload="auto"
+               poster="{% static 'images/foto1.jpg' %}"
+               oncanplay="this.classList.remove('opacity-0'); this.classList.add('opacity-100');">
           <source src="{% static 'vidio/vidio1.mp4' %}" type="video/mp4">
         </video>
       {% endif %}
     {% else %}
-      <video class="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover z-0" autoplay loop muted playsinline>
+      <video class="hero-media-fade absolute inset-0 w-full h-full object-cover z-0 opacity-0 transition-opacity duration-700"
+             autoplay loop muted playsinline preload="auto"
+             poster="{% static 'images/foto1.jpg' %}"
+             oncanplay="this.classList.remove('opacity-0'); this.classList.add('opacity-100');">
         <source src="{% static 'vidio/vidio1.mp4' %}" type="video/mp4">
       </video>
     {% endif %}
@@ -140,7 +157,43 @@
     <!-- Overlay Gelap Gradasi untuk Menjamin Keterbacaan Teks -->
     <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-black/70 to-slate-950/90 z-10 pointer-events-none"></div>
 
-    <div class="relative z-20 max-w-3xl px-4 sm:px-6 text-white py-10" data-aos="fade-up" data-aos-duration="1000">
+    <!-- Transisi Tirai Foto Hero Buka Atas-Bawah dari Tengah -->
+    <style>
+      @keyframes heroCurtainUp {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(-100%); opacity: 0; }
+      }
+      @keyframes heroCurtainDown {
+        0% { transform: translateY(0); opacity: 1; }
+        100% { transform: translateY(100%); opacity: 0; }
+      }
+      .hero-curtain-top {
+        clip-path: inset(0 0 50% 0);
+        animation: heroCurtainUp 1.8s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
+      }
+      .hero-curtain-bottom {
+        clip-path: inset(50% 0 0 0);
+        animation: heroCurtainDown 1.8s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
+      }
+      @keyframes heroTextIn {
+        0% { opacity: 0; transform: translateY(16px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .hero-text-delayed {
+        opacity: 0;
+        animation: heroTextIn 0.6s ease-out 0.9s forwards;
+      }
+    </style>
+    <img src="{% if hero and hero.foto %}{{ hero.foto.url }}{% else %}{% static 'images/foto1.jpg' %}{% endif %}"
+         alt=""
+         aria-hidden="true"
+         class="hero-curtain-top absolute inset-0 w-full h-full object-cover z-[5] pointer-events-none">
+    <img src="{% if hero and hero.foto %}{{ hero.foto.url }}{% else %}{% static 'images/foto1.jpg' %}{% endif %}"
+         alt=""
+         aria-hidden="true"
+         class="hero-curtain-bottom absolute inset-0 w-full h-full object-cover z-[5] pointer-events-none">
+
+    <div class="hero-text-delayed relative z-20 max-w-3xl px-4 sm:px-6 text-white py-10">
       <h3 class="text-base sm:text-xl md:text-3xl font-semibold mb-2 sm:mb-3 tracking-wide drop-shadow-md" data-aos="fade-up" data-aos-delay="100">{{ hero.subjudul|default:"Welcome to" }}</h3>
       <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-brand-gold mb-3 sm:mb-4 leading-snug sm:leading-tight drop-shadow-lg" data-aos="fade-up" data-aos-delay="200">{{ hero.judul|default:"Program Studi Administrasi Publik" }}</h1>
       <p class="text-xs sm:text-base md:text-lg font-normal text-slate-200 mb-6 sm:mb-7 leading-relaxed max-w-xl mx-auto drop-shadow-md" data-aos="fade-up" data-aos-delay="300">{% if hero and hero.deskripsi %}{{ hero.deskripsi|linebreaksbr }}{% else %}Fakultas Ilmu Sosial dan Ilmu Politik<br>Universitas Tadulako{% endif %}</p>
