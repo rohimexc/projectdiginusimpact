@@ -65,6 +65,25 @@ from core.views import (
     event_toggle_status,
     admin_kelola_pengaturan,
 )
+from core.security_views import (
+    mfa_setup,
+    mfa_verify,
+    admin_kelola_keamanan,
+)
+from core.ai_views import (
+    api_ai_chat,
+    api_ai_test,
+    admin_kelola_ai,
+)
+from core.translation_views import (
+    set_language_pref,
+    admin_kelola_terjemahan,
+)
+from core.excel_views import (
+    excel_template,
+    excel_export,
+    excel_import,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -179,6 +198,24 @@ urlpatterns = [
 
     # 10. Admin Pengaturan Situs (Site Settings, Footer, Kontak, Sosmed, Tautan Cepat)
     path('dashboard/pengaturan/', admin_kelola_pengaturan, name='admin_kelola_pengaturan'),
+
+    # 11. MFA & Keamanan
+    path('mfa/setup/', mfa_setup, name='mfa_setup'),
+    path('mfa/verify/', mfa_verify, name='mfa_verify'),
+    path('dashboard/keamanan/', admin_kelola_keamanan, name='admin_kelola_keamanan'),
+    path('manajemen/keamanan/', admin_kelola_keamanan, name='manajemen_keamanan'),
+
+    # 12. AI Assistant Gemini & Terjemahan ID/EN
+    path('api/ai/chat/', api_ai_chat, name='api_ai_chat'),
+    path('api/ai/test/', api_ai_test, name='api_ai_test'),
+    path('dashboard/ai/', admin_kelola_ai, name='admin_kelola_ai'),
+    path('lang/set/', set_language_pref, name='set_language_pref'),
+    path('dashboard/terjemahan/', admin_kelola_terjemahan, name='admin_kelola_terjemahan'),
+
+    # 13. Excel Import/Export/Template
+    path('dashboard/excel/<str:entity>/template/', excel_template, name='excel_template'),
+    path('dashboard/excel/<str:entity>/export/', excel_export, name='excel_export'),
+    path('dashboard/excel/<str:entity>/import/', excel_import, name='excel_import'),
 ]
 
 # Static & Media URL
