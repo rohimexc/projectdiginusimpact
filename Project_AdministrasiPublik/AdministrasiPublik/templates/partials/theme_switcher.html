@@ -1,0 +1,11 @@
+{% comment %}
+Mode Terang & Gelap (default Terang saat pertama dibuka).
+{% endcomment %}
+<div class="inline-flex items-center p-0.5 rounded-xl {% if variant == 'navbar' %}bg-black/20 border border-white/15{% else %}bg-slate-100 border border-slate-200{% endif %} gap-0.5" role="group" aria-label="{% if current_lang == 'en' %}Theme switcher{% else %}Pilih tema tampilan{% endif %}">
+    <button type="button" data-theme-option="light" onclick="PORTAL_THEME.setMode('light')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer {% if variant == 'navbar' %}text-teal-100 hover:bg-white/10{% else %}text-slate-600 hover:bg-white{% endif %}" title="{% if current_lang == 'en' %}Light Mode{% else %}Mode Terang{% endif %}">
+        <i class="fa-solid fa-sun text-[10px]"></i>{% if full_labels %}<span>{% if current_lang == 'en' %}Light{% else %}Terang{% endif %}</span>{% endif %}
+    </button>
+    <button type="button" data-theme-option="dark" onclick="PORTAL_THEME.setMode('dark')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer {% if variant == 'navbar' %}text-teal-100 hover:bg-white/10{% else %}text-slate-600 hover:bg-white{% endif %}" title="{% if current_lang == 'en' %}Dark Mode{% else %}Mode Gelap{% endif %}">
+        <i class="fa-solid fa-moon text-[10px]"></i>{% if full_labels %}<span>{% if current_lang == 'en' %}Dark{% else %}Gelap{% endif %}</span>{% endif %}
+    </button>
+</div>

@@ -617,7 +617,7 @@ class AdminUserCreateForm(forms.ModelForm):
             user.save()
             user.groups.set(self.cleaned_data['groups'])
             profile, _ = UserProfile.objects.get_or_create(user=user)
-            profile.raw_password = self.cleaned_data['password']
+            profile.raw_password = ""
             if user.is_superuser:
                 profile.role = 'Admin'
             elif self.cleaned_data.get('groups') and self.cleaned_data['groups'].exists():

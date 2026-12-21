@@ -1,40 +1,57 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static portal_extras %}
 
-{% block title %}{{ page.title }} - {{ site_settings.header_title|default:"Administrasi Publik" }}{% endblock %}
+{% block title %}{% tr page 'title' %} - {{ site_settings.header_title|default:"Administrasi Publik" }}{% endblock %}
 
 {% block content %}
 <style>
-    .ck-content h1, .ck-content h2, .ck-content h3, .ck-content h4 {
+    .ck-content h1,
+    .ck-content h2,
+    .ck-content h3,
+    .ck-content h4 {
         font-weight: 700;
         color: #0f6b6b;
         margin-top: 1.5rem;
         margin-bottom: 0.75rem;
     }
-    .ck-content h1 { font-size: 1.5rem; }
-    .ck-content h2 { font-size: 1.25rem; }
-    .ck-content h3 { font-size: 1.1rem; }
+
+    .ck-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .ck-content h2 {
+        font-size: 1.25rem;
+    }
+
+    .ck-content h3 {
+        font-size: 1.1rem;
+    }
+
     .ck-content p {
         margin-bottom: 0.875rem;
         line-height: 1.7;
         color: #334155;
     }
+
     .ck-content ul {
         list-style-type: disc;
         margin-left: 1.5rem;
         margin-bottom: 1rem;
         color: #334155;
     }
+
     .ck-content ol {
         list-style-type: decimal;
         margin-left: 1.5rem;
         margin-bottom: 1rem;
         color: #334155;
     }
+
     .ck-content li {
         margin-bottom: 0.35rem;
         line-height: 1.6;
     }
+
     .ck-content blockquote {
         border-left: 4px solid #008080;
         padding-left: 1rem;
@@ -46,21 +63,26 @@
         padding-bottom: 0.5rem;
         border-radius: 0 0.5rem 0.5rem 0;
     }
+
     .ck-content table {
         width: 100%;
         border-collapse: collapse;
         margin: 1.25rem 0;
     }
-    .ck-content table th, .ck-content table td {
+
+    .ck-content table th,
+    .ck-content table td {
         border: 1px solid #cbd5e1;
         padding: 0.75rem;
         text-align: left;
     }
+
     .ck-content table th {
         background-color: #f1f5f9;
         font-weight: 600;
         color: #1e293b;
     }
+
     .ck-content img {
         max-width: 100%;
         height: auto;
@@ -73,34 +95,41 @@
 
     <!-- Banner Status Halaman untuk Staff / Mode Preview -->
     {% if page.status == 'draft' %}
-    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-xs flex items-center justify-between gap-3 text-amber-900 text-xs sm:text-sm animate-pulse">
+    <div
+        class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-xs flex items-center justify-between gap-3 text-amber-900 text-xs sm:text-sm animate-pulse">
         <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
             <div>
                 <span class="font-bold">Mode Pratinjau (Draft)</span>
-                <p class="text-[11px] text-amber-700">Halaman ini masih berstatus Konsep (Draft) dan belum dipublikasikan ke publik. Hanya terlihat oleh administrator.</p>
+                <p class="text-[11px] text-amber-700">Halaman ini masih berstatus Konsep (Draft) dan belum
+                    dipublikasikan ke publik. Hanya terlihat oleh administrator.</p>
             </div>
         </div>
         {% if is_staff %}
-        <a href="{% url 'cms:dashboard_page_edit' page.pk %}" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs transition shrink-0">
+        <a href="{% url 'cms:dashboard_page_edit' page.pk %}"
+            class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs transition shrink-0">
             Edit Halaman &rarr;
         </a>
         {% endif %}
     </div>
     {% elif is_preview and is_staff %}
-    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3.5 rounded-xl shadow-xs flex items-center justify-between gap-3 text-emerald-900 text-xs sm:text-sm">
+    <div
+        class="bg-emerald-50 border-l-4 border-emerald-500 p-3.5 rounded-xl shadow-xs flex items-center justify-between gap-3 text-emerald-900 text-xs sm:text-sm">
         <div class="flex items-center gap-2.5">
             <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
             <div>
                 <span class="font-bold">Halaman Terpublikasi (Published)</span>
-                <p class="text-[11px] text-emerald-700">Halaman ini sudah dipublikasikan secara live dan dapat diakses oleh seluruh pengunjung website.</p>
+                <p class="text-[11px] text-emerald-700">Halaman ini sudah dipublikasikan secara live dan dapat diakses
+                    oleh seluruh pengunjung website.</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <a href="{% url 'cms:page_detail' page.slug %}" class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-lg text-xs transition">
+            <a href="{% url 'cms:page_detail' page.slug %}"
+                class="px-3 py-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-lg text-xs transition">
                 Buka Link Publik &rarr;
             </a>
-            <a href="{% url 'cms:dashboard_page_edit' page.pk %}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs transition">
+            <a href="{% url 'cms:dashboard_page_edit' page.pk %}"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs transition">
                 Edit Halaman
             </a>
         </div>
@@ -110,7 +139,8 @@
     <!-- Breadcrumbs Navigation -->
     <div data-aos="fade-right" data-aos-duration="600">
         <nav class="flex items-center gap-2 text-xs text-slate-500 flex-wrap" aria-label="Breadcrumb">
-            <a href="{% url 'landing:landing_home' %}" class="flex items-center gap-1.5 hover:text-teal-700 font-medium transition text-slate-600">
+            <a href="{% url 'landing:landing_home' %}"
+                class="flex items-center gap-1.5 hover:text-teal-700 font-medium transition text-slate-600">
                 <i class="fa-solid fa-house text-amber-500 text-[11px]"></i>
                 <span>Beranda</span>
             </a>
@@ -127,27 +157,29 @@
     <div class="space-y-3" data-aos="fade-down" data-aos-duration="700">
         <div>
             <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0f6b6b] tracking-tight">
-                {{ page.title }}
+                {% tr page 'title' %}
             </h1>
             {% if page.meta_description %}
-            <p class="text-slate-500 text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">{{ page.meta_description }}</p>
+            <p class="text-slate-500 text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">{% tr page 'meta_description' %}</p>
             {% endif %}
         </div>
         <div class="h-1 w-20 bg-amber-400 rounded-full"></div>
+        {% needs_en_fallback page 'title' 'html_content' as page_fallback %}
+        {% if page_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
     </div>
 
     <!-- KONTEN HTML (JIKA ADA ATAU MEMILIH TIPE HTML) -->
     {% if page.html_content %}
     <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm" data-aos="fade-up">
         <div class="ck-content leading-relaxed text-slate-700 text-sm sm:text-base">
-            {{ page.html_content|safe }}
+            {% tr_html page 'html_content' %}
         </div>
     </div>
     {% endif %}
 
     <!-- KONTEN PDF PREVIEW (KONSISTEN DENGAN PREVIEW PDF SERTIFIKAT) -->
     {% if page.file %}
-        {% include 'partials/pdf_viewer.html' with file_url=page.file.url doc_title=page.title viewer_id="cmspage" %}
+    {% include 'partials/pdf_viewer.html' with file_url=page.file.url doc_title=page.title viewer_id="cmspage" %}
     {% endif %}
 
 </div>

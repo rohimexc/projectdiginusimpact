@@ -14,6 +14,10 @@
 
     <!-- DAFTAR AUDIT LOG AKTIVITAS -->
     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-slate-100">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Riwayat Aktivitas Administrator</h2>
+            {% include 'partials/excel_actions.html' with entity_key='audit_log' readonly=True datatable_id='auditLogTable' %}
+        </div>
         <!-- Tampilan Mobile (< md): Card List Responsif -->
         <div class="md:hidden space-y-3">
             <input type="text" id="mobileAuditSearch" placeholder="Cari aktivitas, admin, atau IP..."

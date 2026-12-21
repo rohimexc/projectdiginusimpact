@@ -41,6 +41,10 @@
         {% include 'partials/admin_page_header.html' with icon_class='fa-solid fa-chalkboard-user' page_title='Manajemen Data Dosen' page_subtitle='Kelola data tenaga pendidik, informasi kepegawaian, dan profil dosen program studi.' badge_text=dosen_list|length|stringformat:'s'|add:' Dosen' secondary_url=dosen_public_url secondary_label='Lihat di Website' secondary_icon='fa-solid fa-arrow-up-right-from-square' secondary_new_tab=True primary_url=dosen_create_url primary_label='Tambah Dosen Baru' primary_icon='fa-solid fa-plus' %}
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Direktori Data Dosen</h2>
+                {% include 'partials/excel_actions.html' with entity_key='dosen' datatable_id='myTable' %}
+            </div>
 
         <!-- TAMPILAN MOBILE (< md): CARD LIST RAPI & RESPONSIF -->
         <div class="md:hidden p-4 space-y-3">

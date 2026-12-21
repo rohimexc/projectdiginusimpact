@@ -8,6 +8,8 @@ from django.urls import reverse
 
 from .models import Page, Menu, SiteSetting, SocialMedia, QuickLink, SOCIAL_ICON_MAP
 from .forms import PageForm, MenuForm, SiteSettingForm, SocialMediaForm, QuickLinkForm
+from akun.security import is_safe_http_or_relative_url, log_security_event
+from cms.gemini_service import auto_translate_instance
 
 
 def staff_required(view_func):
@@ -41,15 +43,15 @@ def page_detail(request, slug):
 
     # Redirect jika jenisnya tautan eksternal
     if page.content_type == 'external_link':
-        if page.external_url:
+        if page.external_url and is_safe_http_or_relative_url(page.external_url):
             return redirect(page.external_url)
-        raise Http404("Tautan eksternal belum ditentukan.")
+        raise Http404("Tautan eksternal tidak valid atau belum ditentukan.")
 
     # Redirect jika jenisnya tautan internal
     if page.content_type == 'internal_link':
-        if page.internal_url:
+        if page.internal_url and is_safe_http_or_relative_url(page.internal_url):
             return redirect(page.internal_url)
-        raise Http404("Tautan internal belum ditentukan.")
+        raise Http404("Tautan internal tidak valid atau belum ditentukan.")
 
     # Unduh berkas jika jenisnya file_download
     if page.content_type == 'file_download':
@@ -112,6 +114,7 @@ def dashboard_menu_create(request):
         form = MenuForm(request.POST)
         if form.is_valid():
             menu = form.save()
+            auto_translate_instance(menu, ['title'])
             messages.success(request, f"Menu '{menu.title}' berhasil ditambahkan.")
             return redirect('cms:dashboard_menu_list')
     else:
@@ -133,7 +136,8 @@ def dashboard_menu_edit(request, pk):
     if request.method == 'POST':
         form = MenuForm(request.POST, instance=menu)
         if form.is_valid():
-            form.save()
+            menu = form.save()
+            auto_translate_instance(menu, ['title'])
             messages.success(request, f"Menu '{menu.title}' berhasil diperbarui.")
             return redirect('cms:dashboard_menu_list')
     else:
@@ -162,12 +166,14 @@ def dashboard_menu_reorder(request):
     """Endpoint AJAX untuk drag & drop ordering menu"""
     try:
         data = json.loads(request.body)
-        order_list = data.get('order', [])  # list of id: order
+        order_list = data.get('order', [])
+        if not isinstance(order_list, list):
+            return JsonResponse({'status': 'error', 'message': 'Format urutan tidak valid.'}, status=400)
         for idx, item_id in enumerate(order_list, start=1):
-            Menu.objects.filter(id=item_id).update(order=idx)
+            Menu.objects.filter(id=int(item_id)).update(order=idx)
         return JsonResponse({'status': 'success', 'message': 'Urutan menu berhasil disimpan.'})
-    except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return JsonResponse({'status': 'error', 'message': 'Data urutan menu tidak valid.'}, status=400)
 
 
 # ==========================================
@@ -209,6 +215,8 @@ def dashboard_page_create(request):
         form = PageForm(request.POST, request.FILES)
         if form.is_valid():
             page = form.save()
+            if page.status == 'published':
+                auto_translate_instance(page, ['title', 'meta_description', 'html_content'], html_keys={'html_content'})
             messages.success(request, f"Halaman '{page.title}' berhasil dibuat.")
             return redirect('cms:dashboard_page_list')
     else:
@@ -225,7 +233,9 @@ def dashboard_page_edit(request, pk):
     if request.method == 'POST':
         form = PageForm(request.POST, request.FILES, instance=page)
         if form.is_valid():
-            form.save()
+            page = form.save()
+            if page.status == 'published':
+                auto_translate_instance(page, ['title', 'meta_description', 'html_content'], html_keys={'html_content'})
             messages.success(request, f"Halaman '{page.title}' berhasil diperbarui.")
             return redirect('cms:dashboard_page_list')
     else:
@@ -265,7 +275,9 @@ def dashboard_site_settings(request):
         active_tab = request.POST.get('current_tab', active_tab)
         form = SiteSettingForm(request.POST, request.FILES, instance=settings_obj)
         if form.is_valid():
-            form.save()
+            saved_setting = form.save()
+            auto_translate_instance(saved_setting, ['header_subtitle', 'footer_description', 'contact_title', 'contact_subtitle'])
+            log_security_event(request, 'settings_changed', f"Pengaturan situs tab '{active_tab}' diperbarui oleh '{request.user.username}'", severity='info')
             messages.success(request, "Pengaturan identitas dan kontak situs berhasil disimpan.")
             return redirect(reverse('cms:dashboard_site_settings') + f"?tab={active_tab}")
         else:
@@ -333,6 +345,7 @@ def dashboard_quicklink_create(request):
             link.order = settings_obj.quick_links.count() + 1
             link.is_active = True
             link.save()
+            auto_translate_instance(link, ['title'])
             messages.success(request, f"Tautan cepat '{link.title}' berhasil ditambahkan.")
         else:
             err_msg = next((str(e[0]) for e in form.errors.values() if e), "Data tautan cepat tidak valid.")

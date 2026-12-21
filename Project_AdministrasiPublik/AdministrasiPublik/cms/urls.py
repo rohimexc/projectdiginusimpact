@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, views_features
 
 app_name = 'cms'
 
@@ -26,4 +26,14 @@ urlpatterns = [
     path('admin-portal/cms/social/<int:pk>/hapus/', views.dashboard_social_delete, name='dashboard_social_delete'),
     path('admin-portal/cms/quicklink/tambah/', views.dashboard_quicklink_create, name='dashboard_quicklink_create'),
     path('admin-portal/cms/quicklink/<int:pk>/hapus/', views.dashboard_quicklink_delete, name='dashboard_quicklink_delete'),
+
+    # Fitur Preferensi Bahasa/Tema, AI Assistant Gemini & Manajemen Terjemahan
+    path('set-language/', views_features.set_language_view, name='set_language'),
+    path('set-theme/', views_features.set_theme_view, name='set_theme'),
+    path('api/ai/chat/', views_features.ai_chat_api_view, name='ai_chat_api'),
+    path('admin-portal/ai-pengaturan/', views_features.dashboard_ai_settings_view, name='dashboard_ai_settings'),
+    path('admin-portal/ai-pengaturan/uji-koneksi/', views_features.dashboard_ai_test_view, name='dashboard_ai_test'),
+    path('admin-portal/terjemahan/', views_features.dashboard_terjemahan_list, name='dashboard_terjemahan_list'),
+    path('admin-portal/terjemahan/<str:model_key>/<int:pk>/edit/', views_features.dashboard_terjemahan_edit, name='dashboard_terjemahan_edit'),
+    path('admin-portal/terjemahan/<str:model_key>/<int:pk>/auto/', views_features.dashboard_terjemahan_auto, name='dashboard_terjemahan_auto'),
 ]

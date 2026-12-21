@@ -189,9 +189,12 @@
     <!-- TABEL MANAJEMEN GALERI -->
     <!-- Kolom: Foto, Urutan, Aksi (Preview, Edit, Hapus) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-aos="fade-up">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-800">Daftar Foto Galeri</h2>
-            <span class="text-xs text-slate-500 font-medium">Total: {{ galeri_list|length }} foto</span>
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5">
+                <h2 class="text-sm font-bold text-slate-800">Daftar Foto Galeri</h2>
+                <span class="text-xs text-slate-500 font-medium">({{ galeri_list|length }} foto)</span>
+            </div>
+            {% include 'partials/excel_actions.html' with entity_key='galeri' datatable_id='myTable' %}
         </div>
 
         <div class="overflow-x-auto p-4 sm:p-6">

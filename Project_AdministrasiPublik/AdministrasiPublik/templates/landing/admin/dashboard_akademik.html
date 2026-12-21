@@ -27,6 +27,10 @@
 
     <!-- BAGIAN 1: TABEL RINGKASAN SUB-MENU AKADEMIK -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Sub-Menu Akademik</h2>
+            {% include 'partials/excel_actions.html' with entity_key='akademik' %}
+        </div>
 
         <!-- TAMPILAN MOBILE (< md): CARD LIST AGAR TOMBOL EDIT LANGSUNG TERLIHAT -->
         <div class="md:hidden divide-y divide-slate-100">

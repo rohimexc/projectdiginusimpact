@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static portal_extras %}
 
 {% block title %}
 {{ current_title }} - Tentang Administrasi Publik FISIP Untad
@@ -99,12 +99,13 @@
     <!-- Breadcrumbs Navigation -->
     <div data-aos="fade-right" data-aos-duration="600">
         <nav class="flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
-            <a href="{% url 'landing:landing_home' %}" class="flex items-center gap-1.5 hover:text-teal-700 font-medium transition text-slate-600">
+            <a href="{% url 'landing:landing_home' %}"
+                class="flex items-center gap-1.5 hover:text-teal-700 font-medium transition text-slate-600">
                 <i class="fa-solid fa-house text-amber-500 text-[11px]"></i>
-                <span>Beranda</span>
+                <span>{% t 'Beranda' 'Home' %}</span>
             </a>
             <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
-            <span class="text-slate-500 font-medium">Tentang</span>
+            <span class="text-slate-500 font-medium">{% t 'Tentang' 'About' %}</span>
             <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
             <span class="text-teal-800 font-semibold">{{ current_title }}</span>
         </nav>
@@ -138,36 +139,45 @@
     <div class="space-y-6">
 
         <!-- KARTU VISI -->
-        <div id="visi" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-3" data-aos="fade-up">
+        <div id="visi"
+            class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-3"
+            data-aos="fade-up">
             <div class="flex items-center gap-2 text-teal-800">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#005f5f]"></span>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">VISI PROGRAM STUDI</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{% t 'VISI PROGRAM STUDI' 'STUDY PROGRAM VISION' %}</p>
             </div>
-            <blockquote class="text-slate-800 text-base sm:text-lg leading-relaxed font-medium italic border-l-3 border-[#005f5f] pl-4">
-                "{{ visi_misi_obj.visi }}"
+            {% needs_en_fallback visi_misi_obj 'visi' as vm_fallback %}
+            {% if vm_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
+            <blockquote
+                class="text-slate-800 text-base sm:text-lg leading-relaxed font-medium italic border-l-3 border-[#005f5f] pl-4">
+                "{% tr visi_misi_obj 'visi' %}"
             </blockquote>
         </div>
 
         <!-- SEKSI MISI -->
-        <div id="misi" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4" data-aos="fade-up">
+        <div id="misi"
+            class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4"
+            data-aos="fade-up">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#005f5f]"></span>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">MISI PROGRAM STUDI</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{% t 'MISI PROGRAM STUDI' 'STUDY PROGRAM MISSION' %}</p>
             </div>
             {% if visi_misi_obj.pengantar_misi %}
             <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                {{ visi_misi_obj.pengantar_misi }}
+                {% tr visi_misi_obj 'pengantar_misi' %}
             </p>
             {% endif %}
 
             <div class="space-y-3 pt-2">
                 {% for misi in misi_list %}
-                <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-100/90 hover:bg-teal-50/30 transition">
-                    <span class="w-7 h-7 rounded-lg bg-[#005f5f] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <div
+                    class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-100/90 hover:bg-teal-50/30 transition">
+                    <span
+                        class="w-7 h-7 rounded-lg bg-[#005f5f] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                         {{ misi.urutan|default:forloop.counter }}
                     </span>
                     <div class="text-slate-700 text-xs sm:text-sm leading-relaxed pt-0.5">
-                        {{ misi.deskripsi }}
+                        {% tr misi 'deskripsi' %}
                     </div>
                 </div>
                 {% empty %}
@@ -177,39 +187,44 @@
         </div>
 
         <!-- SEKSI TUJUAN -->
-        <div id="tujuan" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4" data-aos="fade-up">
+        <div id="tujuan"
+            class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4"
+            data-aos="fade-up">
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#005f5f]"></span>
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">TUJUAN PROGRAM STUDI</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{% t 'TUJUAN PROGRAM STUDI' 'PROGRAM OBJECTIVES' %}</p>
             </div>
             {% if visi_misi_obj.pengantar_tujuan %}
             <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                {{ visi_misi_obj.pengantar_tujuan }}
+                {% tr visi_misi_obj 'pengantar_tujuan' %}
             </p>
             {% endif %}
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 {% for tujuan in tujuan_list %}
-                <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100/90 hover:bg-teal-50/30 transition flex items-start gap-3.5">
-                    <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-900 text-xs font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <div
+                    class="p-4 rounded-xl bg-slate-50/80 border border-slate-100/90 hover:bg-teal-50/30 transition flex items-start gap-3.5">
+                    <span
+                        class="w-7 h-7 rounded-lg bg-amber-400 text-slate-900 text-xs font-black flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                         {{ tujuan.urutan|default:forloop.counter }}
                     </span>
                     <div class="space-y-1">
                         <h4 class="font-bold text-slate-800 text-xs sm:text-sm">
-                            {{ tujuan.judul }}
+                            {% tr tujuan 'judul' %}
                         </h4>
                         {% if tujuan.subjudul %}
                         <p class="italic text-slate-400 text-[11px]">
-                            {{ tujuan.subjudul }}
+                            {% tr tujuan 'subjudul' %}
                         </p>
                         {% endif %}
                         <p class="text-slate-600 text-xs leading-relaxed pt-0.5">
-                            {{ tujuan.deskripsi }}
+                            {% tr tujuan 'deskripsi' %}
                         </p>
                     </div>
                 </div>
                 {% empty %}
-                <p class="text-slate-400 text-xs italic py-4 text-center col-span-2">Belum ada data tujuan yang diisi.</p>
+                <p class="text-slate-400 text-xs italic py-4 text-center col-span-2">Belum ada data tujuan yang diisi.
+                </p>
                 {% endfor %}
             </div>
         </div>
@@ -239,7 +254,7 @@
 
         {% if akreditasi or konten_obj.file_dokumen %}
         {% with cert_url=akreditasi.sertifikat.url|default:konten_obj.file_dokumen.url %}
-        
+
         <!-- 4 Kotak Info Akreditasi Minimalis (Sesuai Contoh Gambar) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-aos="fade-up">
             <!-- Kotak 1: Akreditasi -->
@@ -254,7 +269,9 @@
             <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">NOMOR SK BAN-PT</p>
-                    <button type="button" onclick="copySkNumber()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-teal-700 transition" id="copySkBtn" title="Salin Nomor SK">
+                    <button type="button" onclick="copySkNumber()"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-teal-700 transition"
+                        id="copySkBtn" title="Salin Nomor SK">
                         <i class="fa-regular fa-copy"></i>
                         <span id="copySkBtnText">Salin</span>
                     </button>
@@ -283,7 +300,7 @@
 
         <!-- Viewer Dokumen Sertifikat dengan Toolbar Minimalis di Atas (Sesuai Contoh Gambar) -->
         {% if cert_url %}
-            {% include 'partials/pdf_viewer.html' with file_url=cert_url doc_title="Dokumen Sertifikat Akreditasi" viewer_id="sertifikat" %}
+        {% include 'partials/pdf_viewer.html' with file_url=cert_url doc_title="Dokumen Sertifikat Akreditasi" viewer_id="sertifikat" %}
         {% endif %}
 
         {% endwith %}
@@ -299,7 +316,9 @@
             </div>
             <div class="ck-content text-slate-700 text-sm leading-relaxed">
                 {% if konten_obj and konten_obj.konten %}
-                {{ konten_obj.konten|safe }}
+                {% needs_en_fallback konten_obj 'konten' as t_fallback %}
+                {% if t_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
+                {% tr_html konten_obj 'konten' %}
                 {% else %}
                 <p class="text-slate-500">Program Studi Sarjana Administrasi Publik Fakultas Ilmu Sosial dan Ilmu
                     Politik Universitas Tadulako senantiasa menjaga penjaminan mutu akademik dan kurikulum sesuai dengan
@@ -324,7 +343,9 @@
             </div>
             <div class="ck-content text-slate-700 text-sm leading-relaxed">
                 {% if konten_obj and konten_obj.konten %}
-                {{ konten_obj.konten|safe }}
+                {% needs_en_fallback konten_obj 'konten' as t_fallback %}
+                {% if t_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
+                {% tr_html konten_obj 'konten' %}
                 {% else %}
                 <p class="text-slate-400 italic">Konten untuk sub-menu ini belum diisi oleh admin.</p>
                 {% endif %}
@@ -347,7 +368,9 @@
             </div>
             <div class="ck-content text-slate-700 text-sm leading-relaxed">
                 {% if konten_obj and konten_obj.konten %}
-                {{ konten_obj.konten|safe }}
+                {% needs_en_fallback konten_obj 'konten' as t_fallback %}
+                {% if t_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
+                {% tr_html konten_obj 'konten' %}
                 {% else %}
                 <p class="text-slate-400 italic">Konten untuk sub-menu ini belum diisi oleh admin.</p>
                 {% endif %}
@@ -367,14 +390,16 @@
         </div>
         <div class="ck-content text-slate-700 text-sm leading-relaxed">
             {% if konten_obj and konten_obj.konten %}
-            {{ konten_obj.konten|safe }}
+            {% needs_en_fallback konten_obj 'konten' as t_ot_fallback %}
+            {% if t_ot_fallback %}{% include 'partials/en_fallback_notice.html' %}{% endif %}
+            {% tr_html konten_obj 'konten' %}
             {% else %}
             <p class="text-slate-400 italic">Konten untuk sub-menu ini belum diisi oleh admin.</p>
             {% endif %}
         </div>
     </div>
     {% if konten_obj and konten_obj.file_dokumen %}
-        {% include 'partials/pdf_viewer.html' with file_url=konten_obj.file_dokumen.url doc_title=current_title viewer_id="tentang_dok" %}
+    {% include 'partials/pdf_viewer.html' with file_url=konten_obj.file_dokumen.url doc_title=current_title viewer_id="tentang_dok" %}
     {% endif %}
     {% endif %}
 
@@ -388,14 +413,14 @@
         if (!skEl) return;
         const text = skEl.innerText.trim();
         const btnText = document.getElementById('copySkBtnText');
-        
+
         if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(text).then(function() {
+            navigator.clipboard.writeText(text).then(function () {
                 if (btnText) {
                     btnText.innerText = 'Tersalin!';
                     setTimeout(() => { btnText.innerText = 'Salin'; }, 2000);
                 }
-            }).catch(function() {
+            }).catch(function () {
                 fallbackCopy(text, btnText);
             });
         } else {

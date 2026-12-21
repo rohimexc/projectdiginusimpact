@@ -1,32 +1,34 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static portal_extras %}
 
-{% block title %}Program Studi Administrasi Publik - FISIP Untad{% endblock %}
+{% block title %}{% t 'Program Studi Administrasi Publik - FISIP Untad' 'Public Administration Study Program - FISIP Untad' %}{% endblock %}
 
 {% block main_padding %}{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
 <header id="beranda"
-    class="relative text-white pt-28 pb-20 sm:pt-36 sm:pb-24 px-4 sm:px-6 text-center overflow-hidden min-h-[450px] sm:min-h-[500px] flex items-center justify-center bg-slate-950 rounded-b-[32px] md:rounded-b-[32px] shadow-xl">
-    
+    class="relative text-white pt-28 pb-20 sm:pt-36 sm:pb-24 px-4 sm:px-6 text-center overflow-hidden min-h-screen flex items-center justify-center bg-slate-950 rounded-b-[32px] md:rounded-b-[32px] shadow-xl">
+
     <!-- 1. Background Gambar Hero: Tampil langsung pertama kali sepersekian detik selama video masih di-load -->
     {% if hero and hero.foto %}
-        <img id="heroImageFallback" src="{{ hero.foto.url }}" alt="{{ hero.judul }}" class="absolute inset-0 w-full h-full object-cover z-0">
+    <img id="heroImageFallback" src="{{ hero.foto.url }}" alt="{{ hero.judul }}"
+        class="absolute inset-0 w-full h-full object-cover z-0">
     {% else %}
-        <div id="heroImageFallback" class="absolute inset-0 w-full h-full bg-gradient-to-br from-teal-950 via-slate-900 to-teal-900 z-0"></div>
+    <div id="heroImageFallback"
+        class="absolute inset-0 w-full h-full bg-gradient-to-br from-teal-950 via-slate-900 to-teal-900 z-0"></div>
     {% endif %}
 
     <!-- 2. Video Background: Awalnya transparan (opacity-0), transisi mulus (fade-in) ke opacity-100 saat video mulai berputar -->
     <video id="heroVideo" autoplay muted loop playsinline
         class="absolute inset-0 w-full h-full object-cover z-0 opacity-0 transition-opacity duration-1000 ease-in-out"
-        {% if hero and hero.foto %}poster="{{ hero.foto.url }}"{% endif %}>
+        {% if hero and hero.foto %}poster="{{ hero.foto.url }}" {% endif %}>
         {% if hero and hero.video_file %}
-            <source src="{{ hero.video_file.url }}" type="video/mp4">
+        <source src="{{ hero.video_file.url }}" type="video/mp4">
         {% elif hero and hero.video_url %}
-            <source src="{{ hero.video_url }}" type="video/mp4">
+        <source src="{{ hero.video_url }}" type="video/mp4">
         {% else %}
-            <source src="{% static 'video/banner.mp4' %}" type="video/mp4">
+        <source src="{% static 'video/banner.mp4' %}" type="video/mp4">
         {% endif %}
     </video>
 
@@ -35,31 +37,34 @@
 
     <!-- 4. Konten Teks Hero -->
     <div class="relative z-20 max-w-4xl mx-auto space-y-4 px-2">
-        <h3 class="text-sm sm:text-xl font-medium tracking-wide text-slate-200" data-aos="fade-down" data-aos-duration="700">
-            {{ hero.subjudul|default:"Welcome to" }}
+        <h3 class="text-sm sm:text-xl font-medium tracking-wide text-slate-200" data-aos="fade-down"
+            data-aos-duration="700">
+            {% if hero %}{% tr hero 'subjudul' %}{% else %}Welcome to{% endif %}
         </h3>
-        <h1 class="text-2xl sm:text-5xl font-extrabold tracking-tight text-amber-400 drop-shadow-md leading-tight" data-aos="zoom-in" data-aos-delay="150" data-aos-duration="800">
-            {{ hero.judul|default:"Administrasi Publik" }}
+        <h1 class="text-2xl sm:text-5xl font-extrabold tracking-tight text-amber-400 drop-shadow-md leading-tight"
+            data-aos="zoom-in" data-aos-delay="150" data-aos-duration="800">
+            {% if hero %}{% tr hero 'judul' %}{% else %}{% t 'Administrasi Publik' 'Public Administration' %}{% endif %}
         </h1>
-        <p class="text-slate-200 text-sm sm:text-lg font-medium leading-relaxed" data-aos="fade-up" data-aos-delay="250" data-aos-duration="800">
+        <p class="text-slate-200 text-sm sm:text-lg font-medium leading-relaxed" data-aos="fade-up" data-aos-delay="250"
+            data-aos-duration="800">
             {% if hero and hero.deskripsi %}
-                {{ hero.deskripsi|linebreaksbr }}
+            {% tr hero 'deskripsi' as hero_desc_txt %}{{ hero_desc_txt|linebreaksbr }}
             {% else %}
-                Fakultas Ilmu Sosial dan Ilmu Politik<br>Universitas Tadulako
+            {% t 'Fakultas Ilmu Sosial dan Ilmu Politik' 'Faculty of Social and Political Sciences' %}<br>Universitas
+            Tadulako
             {% endif %}
         </p>
         <div class="pt-4" data-aos="fade-up" data-aos-delay="350" data-aos-duration="800">
             <a href="#sambutan"
-                class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 rounded-full shadow-lg transition text-xs sm:text-sm inline-block">Jelajahi
-                Lebih Lanjut</a>
+                class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 rounded-full shadow-lg transition text-xs sm:text-sm inline-block">{% t 'Jelajahi Lebih Lanjut' 'Explore More' %}</a>
         </div>
     </div>
 </header>
 
 <!-- Sambutan Koorprodi -->
 <section id="sambutan" class="max-w-6xl mx-auto py-12 sm:py-20 px-4 sm:px-6">
-    <div
-        class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 grid md:grid-cols-12 gap-6 sm:gap-8 items-center" data-aos="fade-up" data-aos-duration="800">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 grid md:grid-cols-12 gap-6 sm:gap-8 items-center"
+        data-aos="fade-up" data-aos-duration="800">
         <div class="md:col-span-4 flex justify-center md:justify-start" data-aos="fade-right" data-aos-delay="150">
             <div
                 class="w-full max-w-[280px] md:max-w-none aspect-[4/5] bg-slate-200 rounded-2xl overflow-hidden shadow-inner border border-slate-300">
@@ -70,16 +75,16 @@
         <div class="md:col-span-8 space-y-4 text-center md:text-left" data-aos="fade-left" data-aos-delay="150">
             <div>
                 <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                    {{ sambutan.judul|default:"Sambutan Koordinator Program Studi" }}
+                    {% if sambutan %}{% tr sambutan 'judul' %}{% else %}{% t 'Sambutan Koordinator Program Studi' 'Welcome Address from Study Program Coordinator' %}{% endif %}
                 </h2>
                 <div class="h-1 w-20 sm:w-28 bg-amber-400 rounded-full mt-2 mb-3 mx-auto md:mx-0"></div>
             </div>
             <p class="text-slate-600 text-xs sm:text-sm leading-relaxed text-justify">
-                {{ sambutan.isi_sambutan|default:"Selamat datang di website resmi Program Studi Administrasi Publik FISIP Universitas Tadulako..." }}
+                {% if sambutan %}{% tr sambutan 'isi_sambutan' %}{% else %}{% t 'Selamat datang di website resmi Program Studi Administrasi Publik FISIP Universitas Tadulako...' 'Welcome to the official website of the Public Administration Study Program, FISIP Universitas Tadulako...' %}{% endif %}
             </p>
             <div class="pt-2 flex justify-center md:justify-start">
                 <p class="font-semibold text-amber-600 italic text-xs sm:text-sm border-l-4 border-amber-500 pl-3">
-                    {{sambutan.nama_koor|default:"Koordinator Prodi" }}</p>
+                    {{ sambutan.nama_koor|default:"Koordinator Prodi" }}</p>
             </div>
         </div>
     </div>
@@ -92,10 +97,10 @@
 <section id="event-terdekat" class="relative max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6">
     <!-- Header Section Terpusat di Tengah -->
     <div class="text-center mb-8 sm:mb-10" data-aos="fade-up">
-        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Event Terdekat</h2>
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">{% t 'Event Terdekat' 'Upcoming Events' %}</h2>
         <div class="h-1 w-20 sm:w-28 bg-amber-400 rounded-full mx-auto mt-2"></div>
         <p class="text-slate-500 text-xs sm:text-sm mt-1.5 max-w-xl mx-auto leading-relaxed">
-            Jadwal ujian komprehensif, seminar proposal, seminar hasil & kegiatan prodi terkini.
+            {% t 'Jadwal ujian komprehensif, seminar proposal, seminar hasil & kegiatan prodi terkini.' 'Schedule of comprehensive exams, proposal seminars, result seminars & latest study program activities.' %}
         </p>
     </div>
 
@@ -109,60 +114,68 @@
 
         <!-- Tombol Panah Kiri -->
         <button type="button" id="eventPrevBtn" aria-label="Event Sebelumnya"
-                class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
             <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
         </button>
 
         <!-- Tombol Panah Kanan -->
         <button type="button" id="eventNextBtn" aria-label="Event Selanjutnya"
-                class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#005f5f] hover:bg-[#004d4d] text-white shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#005f5f] hover:bg-[#004d4d] text-white shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
             <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
         </button>
 
         <!-- Track Slider Responsif: 3 Card di Laptop, 2 Card di Tab, 1 Card di Mobile -->
-        <div id="eventSlider"
-             class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
-             style="scrollbar-width: none; -ms-overflow-style: none;">
+        <div id="eventSlider" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
+            style="scrollbar-width: none; -ms-overflow-style: none;">
             {% for item in event_list %}
-            <div class="event-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 hover:border-teal-500 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group/card">
+            <div
+                class="event-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 hover:border-teal-500 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group/card">
                 <div>
                     <!-- Header Card: Kategori & Tanggal -->
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
+                        <span
+                            class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
                             <i class="fa-solid fa-graduation-cap text-amber-500"></i>
-                            {{ item.kategori }}
+                            {% tr item 'kategori' %}
                         </span>
-                        <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500">
+                        <span
+                            class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500">
                             <i class="fa-regular fa-calendar text-teal-600"></i>
-                            {{ item.display_tanggal }}
+                            {% if current_lang == 'en' %}{{ item.display_tanggal_en }}{% else %}{{ item.display_tanggal }}{% endif %}
                         </span>
                     </div>
 
                     <!-- Poster Flyer (Rasio 4:5 Portrait) -->
                     <div class="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-200 cursor-pointer shadow-inner group/poster"
-                         onclick="bukaLightboxEvent('{{ item.poster.url }}', '{{ item.nama_mahasiswa|escapejs }}', '{{ item.nim|default:''|escapejs }}', '{{ item.kategori|escapejs }}', '{{ item.display_tanggal|escapejs }}', '{{ item.waktu|default:''|escapejs }}', '{{ item.lokasi|default:''|escapejs }}')">
+                        onclick="bukaLightboxEvent('{{ item.poster.url }}', '{{ item.nama_mahasiswa|escapejs }}', '{{ item.nim|default:''|escapejs }}', '{% tr item 'kategori' as ev_kat %}{{ ev_kat|escapejs }}', '{% if current_lang == 'en' %}{{ item.display_tanggal_en|escapejs }}{% else %}{{ item.display_tanggal|escapejs }}{% endif %}', '{{ item.waktu|default:''|escapejs }}', '{% if item.lokasi %}{% tr item 'lokasi' as ev_lok %}{{ ev_lok|escapejs }}{% endif %}')">
                         <img src="{{ item.poster.url }}" alt="{{ item.nama_mahasiswa }}"
-                             class="w-full h-full object-cover transition duration-500 group-hover/card:scale-105" loading="lazy">
-                        <div class="absolute inset-0 bg-teal-950/40 opacity-0 group-hover/poster:opacity-100 transition-all duration-300 flex items-center justify-center">
-                            <span class="bg-[#0f6b6b]/95 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs flex items-center gap-1.5 shadow-lg">
-                                <i class="fa-solid fa-magnifying-glass-plus text-amber-300"></i> Buka Poster
+                            class="w-full h-full object-cover transition duration-500 group-hover/card:scale-105"
+                            loading="lazy">
+                        <div
+                            class="absolute inset-0 bg-teal-950/40 opacity-0 group-hover/poster:opacity-100 transition-all duration-300 flex items-center justify-center">
+                            <span
+                                class="bg-[#0f6b6b]/95 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs flex items-center gap-1.5 shadow-lg">
+                                <i class="fa-solid fa-magnifying-glass-plus text-amber-300"></i> {% t 'Buka Poster' 'View Poster' %}
                             </span>
                         </div>
                     </div>
 
                     <!-- Informasi Mahasiswa -->
                     <div class="mt-4 pt-3 border-t border-slate-100 text-center">
-                        <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover/card:text-teal-700 transition leading-snug">
+                        <h4
+                            class="text-sm sm:text-base font-bold text-slate-900 group-hover/card:text-teal-700 transition leading-snug">
                             {{ item.nama_mahasiswa }}
                         </h4>
                         {% if item.nim %}
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">NIM: <span class="text-teal-700 font-semibold">{{ item.nim }}</span></p>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">NIM: <span
+                                class="text-teal-700 font-semibold">{{ item.nim }}</span></p>
                         {% endif %}
                     </div>
 
                     <!-- Waktu & Lokasi Tambahan -->
                     {% if item.waktu or item.lokasi %}
-                    <div class="mt-2.5 pt-2 border-t border-slate-50 flex items-center justify-center gap-4 text-[11px] sm:text-xs text-slate-600 flex-wrap">
+                    <div
+                        class="mt-2.5 pt-2 border-t border-slate-50 flex items-center justify-center gap-4 text-[11px] sm:text-xs text-slate-600 flex-wrap">
                         {% if item.waktu %}
                         <div class="flex items-center gap-1.5">
                             <i class="fa-regular fa-clock text-amber-500"></i>
@@ -200,20 +213,27 @@
     </div>
 
     <!-- MODAL LIGHTBOX POSTER EVENT -->
-    <div id="eventLightboxModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
-        <div class="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+    <div id="eventLightboxModal"
+        class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div
+            class="relative max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
             <div class="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-100 bg-teal-50/70">
                 <div class="min-w-0 pr-3">
-                    <h3 id="lightboxNama" class="text-xs sm:text-sm font-bold text-teal-950 leading-tight truncate"></h3>
+                    <h3 id="lightboxNama" class="text-xs sm:text-sm font-bold text-teal-950 leading-tight truncate">
+                    </h3>
                     <p id="lightboxSub" class="text-[11px] sm:text-xs text-amber-600 font-semibold mt-0.5 truncate"></p>
                 </div>
-                <button type="button" onclick="tutupLightboxEvent()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-xs transition shrink-0">
+                <button type="button" onclick="tutupLightboxEvent()"
+                    class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center text-xs transition shrink-0">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="overflow-y-auto p-3 sm:p-4 flex flex-col items-center">
-                <img id="lightboxImg" src="" alt="Poster Penuh" class="max-h-[50vh] sm:max-h-[60vh] w-auto object-contain rounded-xl shadow-md border border-slate-200">
-                <div id="lightboxInfo" class="w-full mt-3.5 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1.5"></div>
+                <img id="lightboxImg" src="" alt="Poster Penuh"
+                    class="max-h-[50vh] sm:max-h-[60vh] w-auto object-contain rounded-xl shadow-md border border-slate-200">
+                <div id="lightboxInfo"
+                    class="w-full mt-3.5 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1.5">
+                </div>
             </div>
         </div>
     </div>
@@ -225,9 +245,9 @@
 <!-- Berita Terbaru -->
 <section id="berita" class="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6 border-t border-slate-200">
     <div class="text-center mb-8 sm:mb-10" data-aos="fade-up">
-        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Berita Terbaru</h2>
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">{% t 'Berita Terbaru' 'Latest News' %}</h2>
         <div class="h-1 w-20 sm:w-28 bg-amber-400 rounded-full mx-auto mt-2"></div>
-        <p class="text-slate-500 text-xs sm:text-sm mt-1.5 max-w-xl mx-auto leading-relaxed">Informasi dan kegiatan terkini seputar Program Studi Administrasi Publik.</p>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1.5 max-w-xl mx-auto leading-relaxed">{% t 'Informasi dan kegiatan terkini seputar Program Studi Administrasi Publik.' 'Latest information and activities in the Public Administration Study Program.' %}</p>
     </div>
 
     {% if berita_list %}
@@ -241,22 +261,22 @@
 
         <!-- Tombol Panah Kiri -->
         <button type="button" id="beritaPrevBtn" aria-label="Berita Sebelumnya"
-                class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
             <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
         </button>
 
         <!-- Tombol Panah Kanan -->
         <button type="button" id="beritaNextBtn" aria-label="Berita Selanjutnya"
-                class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#005f5f] hover:bg-[#004d4d] text-white shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#005f5f] hover:bg-[#004d4d] text-white shadow-md flex items-center justify-center transition active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
             <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
         </button>
 
         <!-- Track Slider Responsif: 3 Card di Laptop, 2 Card di Tab, 1 Card di Mobile -->
-        <div id="beritaSlider"
-             class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
-             style="scrollbar-width: none; -ms-overflow-style: none;">
+        <div id="beritaSlider" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-1"
+            style="scrollbar-width: none; -ms-overflow-style: none;">
             {% for b in berita_list %}
-            <a href="{% url 'landing:berita_detail' b.slug %}" class="berita-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl hover:border-teal-400 transition-all duration-300 cursor-pointer">
+            <a href="{% url 'landing:berita_detail' b.slug %}"
+                class="berita-card w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden p-4 space-y-3 flex flex-col justify-between group/card hover:shadow-xl hover:border-teal-400 transition-all duration-300 cursor-pointer">
                 <div>
                     {% if b.gambar %}
                     <!-- Menggunakan aspect-[4/5] agar rasionya selalu konsisten portrait 4:5 -->
@@ -279,12 +299,15 @@
                             </span>
                         </div>
                     </div>
-                    <h3 class="font-bold text-slate-800 group-hover/card:text-teal-700 transition text-sm mt-2 line-clamp-2">{{ b.judul }}</h3>
-                    <div class="text-slate-600 text-xs mt-1 line-clamp-2">{{ b.konten|striptags }}</div>
+                    <h3
+                        class="font-bold text-slate-800 group-hover/card:text-teal-700 transition text-sm mt-2 line-clamp-2">
+                        {% tr b 'judul' %}</h3>
+                    <div class="text-slate-600 text-xs mt-1 line-clamp-2">{% tr b 'konten' as b_konten_tr %}{{ b_konten_tr|striptags }}</div>
                 </div>
                 <div class="pt-3 border-t border-slate-100">
-                    <span class="text-teal-600 font-semibold text-xs group-hover/card:underline flex items-center gap-1">
-                        Baca selengkapnya &rarr;
+                    <span
+                        class="text-teal-600 font-semibold text-xs group-hover/card:underline flex items-center gap-1">
+                        {% t 'Baca selengkapnya' 'Read more' %} &rarr;
                     </span>
                 </div>
             </a>
@@ -302,7 +325,7 @@
     <div class="text-center mt-8 sm:mt-10" data-aos="fade-up">
         <a href="{% url 'landing:berita_list' %}"
             class="inline-flex items-center gap-2 text-xs font-semibold text-teal-700 hover:text-white bg-teal-50 hover:bg-teal-600 px-5 py-2.5 rounded-xl border border-teal-200 transition shadow-xs hover:shadow-md">
-            <span>Lihat Semua Berita</span>
+            <span>{% t 'Lihat Semua Berita' 'View All News' %}</span>
             <i class="fa-solid fa-arrow-right text-[11px]"></i>
         </a>
     </div>
@@ -315,7 +338,7 @@
 
 <!-- Script Transisi Hero & Slider Event Terdekat -->
 <script>
-    (function() {
+    (function () {
         const video = document.getElementById("heroVideo");
         if (video) {
             function revealHeroVideo() {
@@ -387,7 +410,7 @@
     }
 
     // Tutup lightbox jika klik di luar area modal
-    document.addEventListener("click", function(e) {
+    document.addEventListener("click", function (e) {
         const modal = document.getElementById("eventLightboxModal");
         if (modal && e.target === modal) {
             tutupLightboxEvent();
@@ -442,11 +465,11 @@
             }
         }
 
-        prevBtn.addEventListener("click", function() {
+        prevBtn.addEventListener("click", function () {
             slider.scrollBy({ left: -getCardScrollAmount(), behavior: "smooth" });
         });
 
-        nextBtn.addEventListener("click", function() {
+        nextBtn.addEventListener("click", function () {
             slider.scrollBy({ left: getCardScrollAmount(), behavior: "smooth" });
         });
 
@@ -504,11 +527,11 @@
             }
         }
 
-        prevBtn.addEventListener("click", function() {
+        prevBtn.addEventListener("click", function () {
             slider.scrollBy({ left: -getCardScrollAmount(), behavior: "smooth" });
         });
 
-        nextBtn.addEventListener("click", function() {
+        nextBtn.addEventListener("click", function () {
             slider.scrollBy({ left: getCardScrollAmount(), behavior: "smooth" });
         });
 

@@ -1,0 +1,231 @@
+{% if ai_enabled %}
+<!-- Floating AI Assistant + WhatsApp Menu -->
+<div id="aiFloatingRoot" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5">
+
+    <!-- Panel Chat AI Assistant -->
+    <div id="aiChatPanel" class="hidden w-[330px] sm:w-[370px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all">
+        <!-- Header Panel -->
+        <div class="bg-gradient-to-r from-[#005f5f] to-[#0f6b6b] text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-sm font-bold shrink-0 shadow-inner">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="min-w-0">
+                    <h4 class="text-xs font-extrabold tracking-wide truncate">Asisten AI Prodi</h4>
+                    <p class="text-[10px] text-teal-100 truncate">
+                        {% if current_lang == 'en' %}Public Administration Study Program{% else %}Prodi Administrasi Publik{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="{{ ai_whatsapp_url|default:whatsapp_chat_url|default:'https://wa.me/6287756297493' }}" target="_blank" rel="noopener noreferrer"
+                   class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs transition"
+                   title="{% if current_lang == 'en' %}Switch to WhatsApp{% else %}Hubungi via WhatsApp{% endif %}">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <button type="button" id="aiChatCloseBtn" aria-label="Tutup Panel AI"
+                    class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Daftar Pesan Chat -->
+        <div id="aiChatMessages" class="h-72 sm:h-80 overflow-y-auto p-3.5 space-y-3 bg-slate-50 text-xs">
+            <div class="flex items-start gap-2">
+                <div class="w-6 h-6 rounded-full bg-tealBrand text-amber-300 flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-3.5 py-2.5 text-slate-700 shadow-2xs leading-relaxed max-w-[85%]">
+                    <p>{{ ai_greeting }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form Chat -->
+        <form id="aiChatForm" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            {% csrf_token %}
+            <input type="text" id="aiChatInput" maxlength="600" required
+                placeholder="{% if current_lang == 'en' %}Ask about the study program...{% else %}Tulis pertanyaan seputar prodi...{% endif %}"
+                class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <button type="submit" id="aiChatSendBtn"
+                class="px-3 py-2 bg-[#0f6b6b] hover:bg-[#005f5f] text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1 cursor-pointer shrink-0">
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Pilihan Tanya AI & Hubungi via WhatsApp -->
+    <div id="aiChoiceMenu" class="hidden flex-col items-end gap-2 mb-1">
+        <button type="button" id="openAiChatChoiceBtn"
+            class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0f6b6b] hover:bg-[#005f5f] text-white text-xs font-bold shadow-xl border border-white/15 transition cursor-pointer">
+            <i class="fa-solid fa-robot text-amber-300 text-sm"></i>
+            <span>{% if current_lang == 'en' %}Ask AI{% else %}Tanya AI{% endif %}</span>
+        </button>
+        <a href="{{ ai_whatsapp_url|default:whatsapp_chat_url|default:'https://wa.me/6287756297493' }}" target="_blank" rel="noopener noreferrer"
+            class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xl border border-white/15 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>{% if current_lang == 'en' %}Contact via WhatsApp{% else %}Hubungi via WhatsApp{% endif %}</span>
+        </a>
+    </div>
+
+    <!-- Tombol Melayang Utama -->
+    <button type="button" id="aiFloatingTriggerBtn" aria-label="Buka Menu Bantuan"
+        class="bg-emerald-500 hover:bg-emerald-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl text-2xl transition hover:scale-105 cursor-pointer relative">
+        <i class="fa-brands fa-whatsapp"></i>
+        <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold flex items-center justify-center shadow">AI</span>
+    </button>
+</div>
+
+<script>
+    (function () {
+        var triggerBtn = document.getElementById('aiFloatingTriggerBtn');
+        var choiceMenu = document.getElementById('aiChoiceMenu');
+        var openAiBtn = document.getElementById('openAiChatChoiceBtn');
+        var panel = document.getElementById('aiChatPanel');
+        var closeBtn = document.getElementById('aiChatCloseBtn');
+        var form = document.getElementById('aiChatForm');
+        var input = document.getElementById('aiChatInput');
+        var messagesBox = document.getElementById('aiChatMessages');
+        var sendBtn = document.getElementById('aiChatSendBtn');
+        var waUrl = "{{ ai_whatsapp_url|default:whatsapp_chat_url|default:'https://wa.me/6287756297493'|escapejs }}";
+        var waLabel = "{% if current_lang == 'en' %}Continue via WhatsApp{% else %}Hubungi via WhatsApp{% endif %}";
+        var history = [];
+
+        if (!triggerBtn || !choiceMenu || !panel) return;
+
+        triggerBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!panel.classList.contains('hidden')) {
+                panel.classList.add('hidden');
+                return;
+            }
+            choiceMenu.classList.toggle('hidden');
+            choiceMenu.classList.toggle('flex');
+        });
+
+        openAiBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            choiceMenu.classList.add('hidden');
+            choiceMenu.classList.remove('flex');
+            panel.classList.remove('hidden');
+            if (input) input.focus();
+        });
+
+        closeBtn.addEventListener('click', function () {
+            panel.classList.add('hidden');
+        });
+
+        document.addEventListener('click', function (e) {
+            var root = document.getElementById('aiFloatingRoot');
+            if (root && !root.contains(e.target)) {
+                choiceMenu.classList.add('hidden');
+                choiceMenu.classList.remove('flex');
+            }
+        });
+
+        function appendUserMsg(text) {
+            var wrap = document.createElement('div');
+            wrap.className = 'flex justify-end';
+            var bubble = document.createElement('div');
+            bubble.className = 'bg-[#0f6b6b] text-white rounded-2xl rounded-tr-xs px-3.5 py-2.5 shadow-2xs max-w-[85%] leading-relaxed whitespace-pre-wrap';
+            bubble.textContent = text;
+            wrap.appendChild(bubble);
+            messagesBox.appendChild(wrap);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function appendAssistantMsg(text, showWa, customWaUrl) {
+            var wrap = document.createElement('div');
+            wrap.className = 'flex items-start gap-2';
+
+            var avatar = document.createElement('div');
+            avatar.className = 'w-6 h-6 rounded-full bg-tealBrand text-amber-300 flex items-center justify-center text-[10px] shrink-0 mt-0.5';
+            avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+            var bubble = document.createElement('div');
+            bubble.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-3.5 py-2.5 text-slate-700 shadow-2xs leading-relaxed max-w-[85%] space-y-2';
+
+            var p = document.createElement('p');
+            p.className = 'whitespace-pre-wrap';
+            p.textContent = text;
+            bubble.appendChild(p);
+
+            if (showWa) {
+                var a = document.createElement('a');
+                a.href = customWaUrl || waUrl;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition shadow-2xs';
+                a.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+                var span = document.createElement('span');
+                span.textContent = waLabel;
+                a.appendChild(span);
+                bubble.appendChild(a);
+            }
+
+            wrap.appendChild(avatar);
+            wrap.appendChild(bubble);
+            messagesBox.appendChild(wrap);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var q = (input.value || '').trim();
+            if (!q) return;
+
+            appendUserMsg(q);
+            input.value = '';
+            sendBtn.disabled = true;
+
+            var loadingEl = document.createElement('div');
+            loadingEl.className = 'text-[11px] text-slate-400 italic pl-8';
+            loadingEl.textContent = "{% if current_lang == 'en' %}Thinking...{% else %}Sedang mengetik...{% endif %}";
+            messagesBox.appendChild(loadingEl);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+
+            var csrf = form.querySelector('input[name="csrfmiddlewaretoken"]').value;
+            fetch("{% url 'cms:ai_chat_api' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrf
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({ message: q, history: history })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (loadingEl.parentNode) loadingEl.parentNode.removeChild(loadingEl);
+                var ans = (data && data.answer) ? data.answer : "{% if current_lang == 'en' %}Service unavailable. Please contact WhatsApp.{% else %}Layanan AI sedang terkendala. Silakan hubungi WhatsApp.{% endif %}";
+                appendAssistantMsg(ans, Boolean(data && data.show_whatsapp), data && data.whatsapp_url);
+                history.push({ role: 'user', text: q });
+                if (data && data.ok) {
+                    history.push({ role: 'assistant', text: ans });
+                }
+                if (history.length > 10) history = history.slice(-10);
+            })
+            .catch(function () {
+                if (loadingEl.parentNode) loadingEl.parentNode.removeChild(loadingEl);
+                appendAssistantMsg(
+                    "{% if current_lang == 'en' %}Unable to reach AI service. Please contact our admin via WhatsApp.{% else %}Tidak dapat terhubung ke layanan AI. Silakan hubungi admin melalui WhatsApp.{% endif %}",
+                    true,
+                    waUrl
+                );
+            })
+            .finally(function () {
+                sendBtn.disabled = false;
+                input.focus();
+            });
+        });
+    })();
+</script>
+{% else %}
+<!-- Floating WhatsApp Button (Langsung ke WhatsApp saat AI Nonaktif) -->
+<a href="{{ ai_whatsapp_url|default:whatsapp_chat_url|default:'https://wa.me/6287756297493' }}" target="_blank" rel="noopener noreferrer"
+    aria-label="Hubungi via WhatsApp"
+    class="fixed bottom-6 right-6 z-50 bg-emerald-500 hover:bg-emerald-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl text-2xl transition hover:scale-105">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+{% endif %}

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,42 +9,67 @@
     <link rel="icon" href="{{ site_setting.favicon.url }}">
     {% endif %}
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    {% include 'partials/theme_head.html' %}
     <style>
         .auth-input-wrap {
             background-color: #f1f5f9;
             border: 1.5px solid transparent;
             transition: all 0.18s ease;
         }
+
         .auth-input-wrap:focus-within {
             background-color: #ffffff;
             border-color: #0c5a5c;
             box-shadow: 0 0 0 3px rgba(12, 90, 92, 0.10);
         }
+
+        html.dark .auth-input-wrap {
+            background-color: #0f172a;
+            border-color: #334155;
+        }
+
+        html.dark .auth-input-wrap:focus-within {
+            background-color: #0f172a;
+            border-color: #2dd4bf;
+        }
+
+        html.dark .text-\[\#0c5a5c\] {
+            color: #2dd4bf !important;
+        }
+
         .auth-input-field {
             background: transparent;
             outline: none;
         }
+
         .auth-input-field::placeholder {
             color: #94a3b8;
         }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
+
 <body class="font-sans antialiased bg-[#0a4b4f] md:bg-[#eef2f5] text-slate-800">
 
     <div class="min-h-screen flex flex-col md:flex-row md:items-center md:justify-center md:p-6 lg:p-8">
-        <div class="flex-1 md:flex-none w-full md:max-w-[920px] flex flex-col md:grid md:grid-cols-12 md:bg-white md:rounded-[28px] md:shadow-2xl md:shadow-slate-900/10 md:border md:border-slate-200/70 md:overflow-hidden" data-aos="fade-up" data-aos-duration="550">
+        <div class="flex-1 md:flex-none w-full md:max-w-[920px] flex flex-col md:grid md:grid-cols-12 md:bg-white md:rounded-[28px] md:shadow-2xl md:shadow-slate-900/10 md:border md:border-slate-200/70 md:overflow-hidden"
+            data-aos="fade-up" data-aos-duration="550">
 
             <!-- HEADER MOBILE (< md) -->
-            <header class="md:hidden bg-[#0a4b4f] text-white px-5 pt-6 pb-11 flex items-center justify-between gap-3 shrink-0">
+            <header
+                class="md:hidden bg-[#0a4b4f] text-white px-5 pt-6 pb-11 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                    <div
+                        class="w-11 h-11 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
                         {% if site_setting and site_setting.header_logo %}
-                            <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                        <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
                         {% else %}
-                            <i class="fa-solid fa-graduation-cap text-amber-400 text-base"></i>
+                        <i class="fa-solid fa-graduation-cap text-amber-400 text-base"></i>
                         {% endif %}
                     </div>
                     <div class="min-w-0">
@@ -56,23 +82,29 @@
                     </div>
                 </div>
                 <a href="{% url 'landing:landing_home' %}" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"
-                   class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-white transition shrink-0">
+                    class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-white transition shrink-0">
                     <i class="fa-solid fa-house text-sm"></i>
                 </a>
             </header>
 
             <!-- PANEL BRANDING KIRI DESKTOP (>= md) -->
-            <aside class="hidden md:flex md:col-span-5 bg-[#0a4b4f] text-white p-9 lg:p-10 flex-col justify-between relative overflow-hidden">
-                <div class="absolute -top-24 -left-24 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-teal-300/10 rounded-full blur-3xl pointer-events-none"></div>
+            <aside
+                class="hidden md:flex md:col-span-5 bg-[#0a4b4f] text-white p-9 lg:p-10 flex-col justify-between relative overflow-hidden">
+                <div
+                    class="absolute -top-24 -left-24 w-64 h-64 bg-teal-400/10 rounded-full blur-3xl pointer-events-none">
+                </div>
+                <div
+                    class="absolute -bottom-24 -right-24 w-64 h-64 bg-teal-300/10 rounded-full blur-3xl pointer-events-none">
+                </div>
 
                 <!-- Identitas Prodi -->
                 <div class="relative z-10 flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
                         {% if site_setting and site_setting.header_logo %}
-                            <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
+                        <img src="{{ site_setting.header_logo.url }}" alt="Logo" class="w-full h-full object-contain">
                         {% else %}
-                            <i class="fa-solid fa-graduation-cap text-amber-400 text-lg"></i>
+                        <i class="fa-solid fa-graduation-cap text-amber-400 text-lg"></i>
                         {% endif %}
                     </div>
                     <div class="min-w-0">
@@ -91,7 +123,8 @@
                         Sistem Informasi<br>Program Studi.
                     </h1>
                     <p class="text-[13px] text-teal-100/80 leading-relaxed">
-                        Portal terpadu untuk mengelola data dosen, tendik, kegiatan akademik, berita, serta konfigurasi website Program Studi Administrasi Publik.
+                        Portal terpadu untuk mengelola data dosen, tendik, kegiatan akademik, berita, serta konfigurasi
+                        website Program Studi Administrasi Publik.
                     </p>
                 </div>
 
@@ -102,7 +135,8 @@
             </aside>
 
             <!-- PANEL FORM KANAN -->
-            <section class="flex-1 md:flex-none md:col-span-7 bg-white rounded-t-[26px] -mt-5 md:mt-0 md:rounded-none px-6 py-7 sm:px-9 sm:py-8 md:px-10 md:py-9 flex flex-col justify-between shadow-lg md:shadow-none">
+            <section
+                class="flex-1 md:flex-none md:col-span-7 bg-white rounded-t-[26px] -mt-5 md:mt-0 md:rounded-none px-6 py-7 sm:px-9 sm:py-8 md:px-10 md:py-9 flex flex-col justify-between shadow-lg md:shadow-none">
                 <div>
                     <!-- Header Form + Tombol Home Desktop -->
                     <div class="flex items-start justify-between gap-4 mb-6">
@@ -115,18 +149,24 @@
                                 {% block form_subtitle %}{% endblock %}
                             </p>
                         </div>
-                        <a href="{% url 'landing:landing_home' %}" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"
-                           class="hidden md:flex w-10 h-10 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-600 hover:text-[#0c5a5c] items-center justify-center transition shrink-0">
-                            <i class="fa-solid fa-house text-sm"></i>
-                        </a>
+                        <div class="flex items-center gap-2 shrink-0">
+                            {% include 'partials/theme_switcher.html' with variant='light' %}
+                            <a href="{% url 'landing:landing_home' %}" aria-label="Kembali ke Beranda"
+                                title="Kembali ke Beranda"
+                                class="hidden md:flex w-10 h-10 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-600 hover:text-[#0c5a5c] items-center justify-center transition shrink-0">
+                                <i class="fa-solid fa-house text-sm"></i>
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Pesan Validasi / Notifikasi -->
                     {% if messages %}
                     <div class="mb-5 space-y-2">
                         {% for message in messages %}
-                        <div class="p-3 rounded-xl text-xs flex items-start gap-2.5 border {% if 'error' in message.tags %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">
-                            <i class="fa-solid {% if 'error' in message.tags %}fa-circle-exclamation text-rose-500{% else %}fa-circle-check text-emerald-500{% endif %} mt-0.5 shrink-0"></i>
+                        <div
+                            class="p-3 rounded-xl text-xs flex items-start gap-2.5 border {% if 'error' in message.tags %}bg-rose-50 border-rose-200 text-rose-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-700{% endif %}">
+                            <i
+                                class="fa-solid {% if 'error' in message.tags %}fa-circle-exclamation text-rose-500{% else %}fa-circle-check text-emerald-500{% endif %} mt-0.5 shrink-0"></i>
                             <span class="leading-relaxed">{{ message }}</span>
                         </div>
                         {% endfor %}
@@ -141,8 +181,7 @@
                     <p class="text-xs text-slate-500">
                         Jika mengalami kendala, silakan hubungi
                         <a href="{{ whatsapp_chat_url|default:'https://wa.me/6287756297493' }}?text=Halo%20Administrator%2C%20saya%20membutuhkan%20bantuan%20akses%20Sistem%20Informasi%20Administrasi%20Publik."
-                           target="_blank" rel="noopener noreferrer"
-                           class="font-bold text-[#0c5a5c] hover:underline">
+                            target="_blank" rel="noopener noreferrer" class="font-bold text-[#0c5a5c] hover:underline">
                             Administrator
                         </a>
                     </p>
@@ -182,4 +221,5 @@
     </script>
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

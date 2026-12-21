@@ -1,6 +1,7 @@
 from django.urls import path, include
-from . import views
+from . import views, views_excel
 from akun.views import manajemen_user_view, audit_log_view
+from akun import views_security
 from django.contrib.auth import views as auth_views
 
 app_name = 'landing'
@@ -110,4 +111,15 @@ urlpatterns = [
     path('admin-portal/event/tambah/', views.event_create, name='event_create'),
     path('admin-portal/event/<int:pk>/ubah/', views.event_update, name='event_update'),
     path('admin-portal/event/<int:pk>/hapus/', views.event_delete, name='event_delete'),
+
+    # Rute Keamanan, MFA & Pemantauan Keamanan
+    path('admin-portal/keamanan/', views_security.keamanan_view, name='keamanan'),
+    path('admin-portal/pemantauan-keamanan/', views_security.pemantauan_keamanan_view, name='pemantauan_keamanan'),
+    path('admin-portal/mfa/setup/', views_security.mfa_setup_view, name='mfa_setup'),
+    path('admin-portal/mfa/verify/', views_security.mfa_verify_view, name='mfa_verify'),
+
+    # Rute Terpadu Excel (.xlsx): Template, Export, & Import Atomik
+    path('admin-portal/excel/<str:entity_key>/template/', views_excel.excel_template_view, name='excel_template'),
+    path('admin-portal/excel/<str:entity_key>/export/', views_excel.excel_export_view, name='excel_export'),
+    path('admin-portal/excel/<str:entity_key>/import/', views_excel.excel_import_view, name='excel_import'),
 ]

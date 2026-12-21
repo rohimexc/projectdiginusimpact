@@ -1,0 +1,64 @@
+{% extends 'landing/Login/auth_base.html' %}
+{% block title %}Aktivasi Authenticator (MFA) - Portal Administrasi Publik{% endblock %}
+
+{% block form_badge %}
+<div class="w-12 h-12 rounded-2xl bg-[#eaf4f4] text-[#0c5a5c] flex items-center justify-center mb-4 border border-[#d6ebeb]">
+    <i class="fa-solid fa-shield-halved text-lg"></i>
+</div>
+{% endblock %}
+
+{% block form_title %}Hubungkan Authenticator{% endblock %}
+{% block form_subtitle %}Pindai kode QR menggunakan Google Authenticator, Microsoft Authenticator, atau Authy lalu masukkan kode 6 digit pertama.{% endblock %}
+
+{% block auth_form %}
+<div class="space-y-5">
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5">
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs shrink-0">
+            <img src="{{ qr_data_uri }}" alt="QR Code Authenticator MFA" class="w-36 h-36 sm:w-40 sm:h-40 object-contain">
+        </div>
+        <div class="space-y-2 text-xs min-w-0 flex-1 text-center sm:text-left">
+            <p class="font-bold text-slate-800">Langkah Aktivasi:</p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-600 text-[11px]">
+                <li>Buka aplikasi Authenticator di ponsel Anda.</li>
+                <li>Pilih <strong>Pindai QR Code</strong> atau <strong>Masukkan Kunci Setup</strong>.</li>
+                <li>Masukkan kode 6 digit yang muncul di bawah ini.</li>
+            </ol>
+            <div class="pt-1">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kunci Manual (Jika Kamera Bermasalah)</p>
+                <div class="mt-1 flex items-center justify-center sm:justify-start gap-2">
+                    <code id="manualSecretCode" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] font-bold text-[#0c5a5c] select-all break-all">{{ manual_secret }}</code>
+                    <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('manualSecretCode').textContent.trim())"
+                        class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0c5a5c] text-[10px] font-semibold cursor-pointer" title="Salin Kunci">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="{% url 'landing:mfa_setup' %}" class="space-y-4">
+        {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <div>
+            <label for="otp_code" class="block text-xs font-bold text-slate-700 mb-1.5">Kode Verifikasi 6 Digit</label>
+            <div class="auth-input-wrap flex items-center rounded-xl px-3.5 py-3">
+                <i class="fa-solid fa-key text-slate-400 text-sm mr-3 shrink-0"></i>
+                <input type="text" id="otp_code" name="otp_code" inputmode="numeric" pattern="[0-9\s]{6,8}" maxlength="8" required autofocus autocomplete="one-time-code"
+                    placeholder="Contoh: 123456"
+                    class="auth-input-field w-full text-sm font-mono font-bold tracking-[0.25em] text-slate-800">
+            </div>
+        </div>
+        <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-[#0c5a5c] hover:bg-[#094749] text-white font-bold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Verifikasi &amp; Aktifkan MFA</span>
+        </button>
+    </form>
+
+    <div class="pt-1 flex items-center justify-between text-xs">
+        <a href="{% url 'landing:logout' %}" class="text-slate-500 hover:text-rose-600 font-semibold transition">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Keluar Akun
+        </a>
+    </div>
+</div>
+{% endblock %}

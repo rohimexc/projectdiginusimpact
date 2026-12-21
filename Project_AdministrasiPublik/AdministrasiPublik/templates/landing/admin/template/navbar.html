@@ -53,11 +53,13 @@
                 <span>Kelola Dosen</span>
             </a>
 
+            {% if request.user.is_superuser %}
             <a href="{% url 'landing:manajemen_user' %}"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if request.resolver_match.url_name == 'manajemen_user' %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
                 <i class="fa-solid fa-users-gear text-xs w-4 text-center group-hover:text-amber-300 {% if request.resolver_match.url_name == 'manajemen_user' %}text-amber-300{% else %}text-teal-200{% endif %} transition"></i>
                 <span>Manajemen User</span>
             </a>
+            {% endif %}
 
             <a href="{% url 'landing:dashboard_tentang' %}"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if request.resolver_match.url_name == 'dashboard_tentang' %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
@@ -99,11 +101,40 @@
                 <span>Kelola Event</span>
             </a>
 
+            <!-- KEAMANAN & TERJEMAHAN -->
+            <div class="pt-3 pb-1 border-t border-white/10">
+                <p class="px-3.5 text-[10px] font-bold uppercase tracking-wider text-teal-200/70">Keamanan &amp; Bahasa</p>
+            </div>
+
+            <a href="{% url 'landing:keamanan' %}"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if request.resolver_match.url_name == 'keamanan' %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
+                <i class="fa-solid fa-shield-halved text-xs w-4 text-center group-hover:text-amber-300 {% if request.resolver_match.url_name == 'keamanan' %}text-amber-300{% else %}text-teal-200{% endif %} transition"></i>
+                <span>Keamanan &amp; MFA</span>
+            </a>
+
+            <a href="{% url 'landing:pemantauan_keamanan' %}"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if request.resolver_match.url_name == 'pemantauan_keamanan' %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
+                <i class="fa-solid fa-eye text-xs w-4 text-center group-hover:text-amber-300 {% if request.resolver_match.url_name == 'pemantauan_keamanan' %}text-amber-300{% else %}text-teal-200{% endif %} transition"></i>
+                <span>Pemantauan Keamanan</span>
+            </a>
+
+            <a href="{% url 'cms:dashboard_terjemahan_list' %}"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if 'admin-portal/terjemahan' in request.path %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
+                <i class="fa-solid fa-language text-xs w-4 text-center group-hover:text-amber-300 {% if 'admin-portal/terjemahan' in request.path %}text-amber-300{% else %}text-teal-200{% endif %} transition"></i>
+                <span>Terjemahan ID/EN</span>
+            </a>
+
             {% if request.user.is_superuser %}
             <!-- CMS & SITE SETTINGS (BARU - KHUSUS SUPER ADMIN) -->
             <div class="pt-3 pb-1 border-t border-white/10">
                 <p class="px-3.5 text-[10px] font-bold uppercase tracking-wider text-teal-200/70">CMS & Pengaturan</p>
             </div>
+
+            <a href="{% url 'cms:dashboard_ai_settings' %}"
+                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if 'ai-pengaturan' in request.path %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">
+                <i class="fa-solid fa-robot text-xs w-4 text-center group-hover:text-amber-300 {% if 'ai-pengaturan' in request.path %}text-amber-300{% else %}text-teal-200{% endif %} transition"></i>
+                <span>AI Assistant &amp; Gemini</span>
+            </a>
 
             <a href="{% url 'cms:dashboard_menu_list' %}"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition duration-200 group {% if 'cms/menus' in request.path %}bg-[#0a4f4f] text-amber-300 font-semibold shadow-inner border-l-4 border-amber-300{% else %}text-slate-100 hover:text-amber-300 hover:bg-[#0c5959]/70{% endif %}">

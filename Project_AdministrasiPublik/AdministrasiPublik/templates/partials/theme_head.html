@@ -1,0 +1,261 @@
+<script>
+    (function () {
+        var serverTheme = "{{ current_theme|default:'light'|escapejs }}";
+        var saved = null;
+        try { saved = localStorage.getItem('site_theme'); } catch (e) {}
+        if (saved === 'system') saved = 'light';
+        var mode = (serverTheme === 'light' || serverTheme === 'dark') ? serverTheme : (saved || 'light');
+        if (mode !== 'light' && mode !== 'dark') mode = 'light';
+
+        function applyTheme(m, persistServer) {
+            if (m !== 'light' && m !== 'dark') m = 'light';
+            try { localStorage.setItem('site_theme', m); } catch (e) {}
+            var isDark = (m === 'dark');
+            document.documentElement.setAttribute('data-theme-mode', m);
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
+            }
+            document.querySelectorAll('[data-theme-option]').forEach(function (btn) {
+                var val = btn.getAttribute('data-theme-option');
+                var active = (val === m);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.classList.toggle('portal-theme-active', active);
+            });
+
+            if (persistServer) {
+                var csrf = '';
+                var mCookie = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+                if (mCookie) csrf = decodeURIComponent(mCookie[1]);
+                fetch("{% url 'cms:set_theme' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrf
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ theme: m })
+                }).catch(function () {});
+            }
+        }
+
+        applyTheme(mode, false);
+
+        window.PORTAL_THEME = {
+            getMode: function () { return document.documentElement.getAttribute('data-theme-mode') || 'light'; },
+            setMode: function (m) { applyTheme(m, true); },
+            syncButtons: function () { applyTheme(this.getMode(), false); }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            window.PORTAL_THEME.syncButtons();
+        });
+    })();
+</script>
+
+<style>
+    .portal-theme-active {
+        background-color: #fbbf24 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+
+    /* === GLOBAL DARK MODE OVERRIDES (PRODI TEAL-SLATE PALETTE) === */
+    html.dark body {
+        background-color: #0f172a !important;
+        color: #e2e8f0 !important;
+    }
+
+    /* Permukaan kartu & panel */
+    html.dark .bg-white,
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/80,
+    html.dark .bg-gray-50 {
+        background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-100,
+    html.dark .bg-\[\#f8fafc\],
+    html.dark .bg-\[\#f1f5f9\] {
+        background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-200 {
+        background-color: #334155 !important;
+    }
+    html.dark .bg-teal-50,
+    html.dark .bg-teal-50\/70,
+    html.dark .bg-teal-50\/60 {
+        background-color: rgba(20, 184, 166, 0.14) !important;
+    }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/60 {
+        background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    html.dark .bg-emerald-50 {
+        background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .bg-red-50 {
+        background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    html.dark .bg-blue-50 {
+        background-color: rgba(59, 130, 246, 0.14) !important;
+    }
+
+    /* Tipografi */
+    html.dark .text-slate-900,
+    html.dark .text-slate-800,
+    html.dark .text-gray-900,
+    html.dark .text-gray-800 {
+        color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-gray-700 {
+        color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500,
+    html.dark .text-gray-600,
+    html.dark .text-gray-500 {
+        color: #94a3b8 !important;
+    }
+    html.dark .text-slate-400 {
+        color: #64748b !important;
+    }
+    html.dark .text-\[\#0f6b6b\],
+    html.dark .text-\[\#005f5f\],
+    html.dark .text-\[\#0b6666\],
+    html.dark .text-tealBrand,
+    html.dark .text-teal-800,
+    html.dark .text-teal-700 {
+        color: #2dd4bf !important;
+    }
+
+    /* Border */
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-300,
+    html.dark .border-gray-200 {
+        border-color: #334155 !important;
+    }
+    html.dark .border-teal-200,
+    html.dark .border-teal-200\/80,
+    html.dark .border-teal-100 {
+        border-color: rgba(45, 212, 191, 0.25) !important;
+    }
+
+    /* Form Controls */
+    html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]):not(.no-dark-input),
+    html.dark select,
+    html.dark textarea {
+        background-color: #0f172a !important;
+        color: #f1f5f9 !important;
+        border-color: #334155 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+        color: #64748b !important;
+    }
+    html.dark input[type="file"] {
+        color: #cbd5e1 !important;
+    }
+
+    /* Tabel & DataTables */
+    html.dark table thead tr {
+        background-color: #162235 !important;
+    }
+    html.dark table th {
+        color: #e2e8f0 !important;
+        border-color: #334155 !important;
+    }
+    html.dark table td {
+        color: #cbd5e1 !important;
+        border-color: #1f2d42 !important;
+    }
+    html.dark table tbody tr:hover {
+        background-color: #26354d !important;
+    }
+    html.dark .dataTables_wrapper,
+    html.dark .dataTables_wrapper .dataTables_length,
+    html.dark .dataTables_wrapper .dataTables_filter,
+    html.dark .dataTables_wrapper .dataTables_info {
+        color: #94a3b8 !important;
+    }
+    html.dark .dataTables_wrapper .dataTables_paginate .paginate_button {
+        color: #cbd5e1 !important;
+    }
+    html.dark .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        background: #26354d !important;
+        border-color: #334155 !important;
+        color: #2dd4bf !important;
+    }
+    html.dark table.dataTable.no-footer {
+        border-bottom-color: #334155 !important;
+    }
+
+    /* CKEditor 5 Dark Mode */
+    html.dark .ck.ck-toolbar {
+        background: #162235 !important;
+        border-color: #334155 !important;
+    }
+    html.dark .ck.ck-toolbar .ck-button {
+        color: #e2e8f0 !important;
+    }
+    html.dark .ck.ck-toolbar .ck-button:hover,
+    html.dark .ck.ck-toolbar .ck-button.ck-on {
+        background: #26354d !important;
+        color: #fbbf24 !important;
+    }
+    html.dark .ck.ck-editor__main > .ck-editor__editable {
+        background: #0f172a !important;
+        color: #f1f5f9 !important;
+        border-color: #334155 !important;
+    }
+    html.dark .ck-content,
+    html.dark .ck-content p,
+    html.dark .ck-content li,
+    html.dark .ck-content td,
+    html.dark .ck-content th {
+        color: #cbd5e1 !important;
+    }
+    html.dark .ck-content h1,
+    html.dark .ck-content h2,
+    html.dark .ck-content h3,
+    html.dark .ck-content h4,
+    html.dark .ck-content strong {
+        color: #f1f5f9 !important;
+    }
+    html.dark .ck-content a {
+        color: #2dd4bf !important;
+    }
+
+    /* SweetAlert2 & Modal Dialogs */
+    html.dark .swal2-popup {
+        background-color: #1e293b !important;
+        color: #f1f5f9 !important;
+        border: 1px solid #334155 !important;
+    }
+    html.dark .swal2-title,
+    html.dark .swal2-html-container {
+        color: #e2e8f0 !important;
+    }
+
+    /* Dropdown & Header overrides on dark */
+    html.dark header.bg-white {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+    }
+
+    /* Pengecualian eksplisit untuk badge/button dengan latar terang tertentu */
+    html.dark .bg-amber-400,
+    html.dark .bg-amber-400 .text-slate-900,
+    html.dark .text-slate-900.bg-amber-400,
+    html.dark .portal-theme-active {
+        color: #0f172a !important;
+    }
+</style>

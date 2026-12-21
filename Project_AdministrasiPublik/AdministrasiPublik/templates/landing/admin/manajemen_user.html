@@ -15,6 +15,10 @@
 
     <!-- TABEL UTAMA MANAJEMEN USER & AKUN ADMINISTRATOR -->
     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" data-aos="fade-up">
+        <div class="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-slate-100">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Akun Pengguna &amp; Admin</h2>
+            {% include 'partials/excel_actions.html' with entity_key='users' datatable_id='userTable' %}
+        </div>
 
         <!-- BARIS FILTER TAMBAHAN (ROLE & STATUS) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">

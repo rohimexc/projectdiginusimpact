@@ -1,5 +1,6 @@
+{% load portal_extras %}
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth overflow-x-hidden">
+<html lang="{{ current_lang|default:'id' }}" class="scroll-smooth overflow-x-hidden">
 
 <head>
     <meta charset="UTF-8">
@@ -27,6 +28,7 @@
     </style>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -38,6 +40,7 @@
             }
         }
     </script>
+    {% include 'partials/theme_head.html' %}
 </head>
 
 <body class="bg-slate-50 font-sans text-slate-800 overflow-x-hidden relative">
@@ -62,7 +65,7 @@
                         {{ site_settings.header_title|default:"Administrasi Publik" }}
                     </span>
                     <span class="text-[9px] sm:text-[10px] text-teal-100 tracking-wider">
-                        {{ site_settings.header_subtitle|default:"FISIP Universitas Tadulako" }}
+                        {% if site_settings %}{% tr site_settings 'header_subtitle' %}{% else %}FISIP Universitas Tadulako{% endif %}
                     </span>
                 </div>
             </a>
@@ -116,7 +119,7 @@
                         <div class="relative group cursor-pointer py-2">
                             <a href="{{ m.get_url }}" target="{{ m.get_target }}"
                                 class="hover:text-amber-300 flex items-center gap-1 transition">
-                                <span>{{ m.title }}</span>
+                                <span>{% tr m 'title' %}</span>
                                 <i class="fa-solid fa-chevron-down text-[10px]"></i>
                             </a>
                             <!-- Kotak Dropdown -->
@@ -127,7 +130,7 @@
                                     <div class="relative group/sub px-1">
                                         <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
                                             class="flex items-center justify-between px-3 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand rounded-lg transition">
-                                            <span>{{ sub.title }}</span>
+                                            <span>{% tr sub 'title' %}</span>
                                             <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
                                         </a>
                                         <!-- Kotak Flyout Level 3 -->
@@ -135,7 +138,7 @@
                                             {% for subsub in sub.submenus %}
                                             <a href="{{ subsub.get_url }}" target="{{ subsub.get_target }}"
                                                 class="block px-4 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand transition">
-                                                {{ subsub.title }}
+                                                {% tr subsub 'title' %}
                                             </a>
                                             {% endfor %}
                                         </div>
@@ -143,7 +146,7 @@
                                     {% else %}
                                     <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
                                         class="block px-4 py-2 text-xs text-slate-700 hover:bg-teal-50 hover:text-tealBrand transition">
-                                        {{ sub.title }}
+                                        {% tr sub 'title' %}
                                     </a>
                                     {% endif %}
                                 {% endfor %}
@@ -152,76 +155,61 @@
                         {% else %}
                         <!-- Menu Tunggal Tanpa Dropdown -->
                         <a href="{{ m.get_url }}" target="{{ m.get_target }}"
-                            class="hover:text-amber-300 transition py-2">{{ m.title }}</a>
+                            class="hover:text-amber-300 transition py-2">{% tr m 'title' %}</a>
                         {% endif %}
                     {% endfor %}
                 {% else %}
                     <!-- FALLBACK MENU STATIS (Jika CMS belum memiliki data) -->
-                    <a href="{% url 'landing:landing_home' %}#beranda"
-                        class="hover:text-amber-300 transition py-2">Beranda</a>
+                    <a href="{% url 'landing:landing_home' %}#beranda" class="hover:text-amber-300 transition py-2">{% t 'Beranda' 'Home' %}</a>
 
                     <!-- Dropdown Tentang -->
                     <div class="relative group cursor-pointer py-2">
-                        <a href="{% url 'landing:landing_home' %}#sambutan"
-                            class="hover:text-amber-300 flex items-center gap-1">
-                            Tentang <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        <a href="{% url 'landing:landing_home' %}#sambutan" class="hover:text-amber-300 flex items-center gap-1">
+                            {% t 'Tentang' 'About' %} <i class="fa-solid fa-chevron-down text-[10px]"></i>
                         </a>
-                        <div
-                            class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
-                            <a href="{% url 'landing:detail_tentang' jenis='profil' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Profil Program Studi</a>
-                            <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Sejarah & Dasar Hukum</a>
-                            <a href="{% url 'landing:detail_tentang' jenis='visi' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Visi, Misi & Tujuan</a>
-                            <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Profil Lulusan</a>
-                            <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Sertifikat Akreditasi</a>
+                        <div class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="{% url 'landing:detail_tentang' jenis='profil' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Profil Program Studi' 'Study Program Profile' %}</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Sejarah & Dasar Hukum' 'History & Legal Basis' %}</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='visi' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Visi, Misi & Tujuan' 'Vision, Mission & Objectives' %}</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Profil Lulusan' 'Graduate Profile' %}</a>
+                            <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Sertifikat Akreditasi' 'Accreditation Certificate' %}</a>
                         </div>
                     </div>
 
                     <!-- Dropdown Akademik -->
                     <div class="relative group cursor-pointer py-2">
                         <a href="{% url 'landing:akademik_index' %}" class="hover:text-amber-300 flex items-center gap-1">
-                            Akademik <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            {% t 'Akademik' 'Academics' %} <i class="fa-solid fa-chevron-down text-[10px]"></i>
                         </a>
-                        <div
-                            class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
-                            <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">SIGA-8</a>
-                            <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Kurikulum</a>
-                            <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Jadwal Perkuliahan</a>
-                            <a href="{% url 'landing:detail_akademik' slug='rps' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">RPS</a>
-                            <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Panduan Akademik</a>
+                        <div class="absolute top-full left-0 w-52 bg-white text-slate-800 shadow-xl rounded-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">SIGA-8</a>
+                            <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Kurikulum' 'Curriculum' %}</a>
+                            <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Jadwal Perkuliahan' 'Class Schedule' %}</a>
+                            <a href="{% url 'landing:detail_akademik' slug='rps' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">RPS</a>
+                            <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Panduan Akademik' 'Academic Guide' %}</a>
                         </div>
                     </div>
 
                     <!-- Dropdown Staf -->
                     <div class="relative group cursor-pointer py-2">
                         <button class="flex items-center gap-1 hover:text-amber-300 transition">
-                            Staf <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                            {% t 'Staf' 'Staff' %} <i class="fa-solid fa-chevron-down text-[10px]"></i>
                         </button>
-                        <div
-                            class="absolute left-0 top-full w-48 bg-white text-slate-800 rounded-xl shadow-xl py-2 hidden group-hover:block border border-slate-100 z-50">
-                            <a href="{% url 'landing:dosen_beranda' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Tenaga Pengajar</a>
-                            <a href="{% url 'landing:tenaga_pendidik_beranda' %}"
-                                class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">Tenaga Kependidikan</a>
+                        <div class="absolute left-0 top-full w-48 bg-white text-slate-800 rounded-xl shadow-xl py-2 hidden group-hover:block border border-slate-100 z-50">
+                            <a href="{% url 'landing:dosen_beranda' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Tenaga Pengajar' 'Lecturers' %}</a>
+                            <a href="{% url 'landing:tenaga_pendidik_beranda' %}" class="block px-4 py-2 text-xs hover:bg-teal-50 hover:text-tealBrand">{% t 'Tenaga Kependidikan' 'Educational Staff' %}</a>
                         </div>
                     </div>
 
                     <!-- Menu Berita & Galeri -->
-                    <a href="{% url 'landing:berita_list' %}" class="hover:text-amber-300 transition py-2">Berita</a>
-                    <a href="{% url 'landing:galeri_list' %}" class="hover:text-amber-300 transition py-2">Galeri Kegiatan</a>
+                    <a href="{% url 'landing:berita_list' %}" class="hover:text-amber-300 transition py-2">{% t 'Berita' 'News' %}</a>
+                    <a href="{% url 'landing:galeri_list' %}" class="hover:text-amber-300 transition py-2">{% t 'Galeri Kegiatan' 'Activity Gallery' %}</a>
                 {% endif %}
 
-                <!-- Menu Auth Desktop (Login / Dropdown User + Logout) -->
-                <div class="pl-3 border-l border-white/20 flex items-center">
+                <!-- Switcher Bahasa ID/EN & Tema Terang/Gelap + Menu Auth Desktop -->
+                <div class="pl-3 border-l border-white/20 flex items-center gap-2">
+                    {% include 'partials/lang_switcher.html' with variant='navbar' %}
+                    {% include 'partials/theme_switcher.html' with variant='navbar' %}
                     {% if request.user.is_authenticated %}
                     <div class="relative group py-1" id="desktopUserDropdownContainer">
                         <button type="button" id="desktopUserMenuBtn"
@@ -293,6 +281,12 @@
             </button>
         </div>
 
+        <!-- Pilihan Bahasa & Mode Tampilan Mobile Drawer -->
+        <div class="px-4 py-3 border-b border-white/10 bg-[#084141] flex flex-wrap items-center justify-between gap-2">
+            {% include 'partials/lang_switcher.html' with variant='navbar' %}
+            {% include 'partials/theme_switcher.html' with variant='navbar' %}
+        </div>
+
         <!-- Daftar Menu (Scrollable with Accordion) -->
         <div class="flex-1 overflow-y-auto p-4 space-y-1.5 text-xs font-medium">
             {% if has_cms_menus %}
@@ -302,7 +296,7 @@
                     <div class="rounded-xl overflow-hidden bg-white/5">
                         <button type="button"
                             class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
-                            <span>{{ m.title }}</span>
+                            <span>{% tr m 'title' %}</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
                         </button>
                         <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
@@ -311,14 +305,14 @@
                                 <div class="rounded-lg overflow-hidden bg-white/5 my-1">
                                     <button type="button"
                                         class="mobile-accordion-btn w-full flex items-center justify-between px-3 py-1.5 text-xs text-slate-200 hover:text-amber-300 transition">
-                                        <span>{{ sub.title }}</span>
+                                        <span>{% tr sub 'title' %}</span>
                                         <i class="fa-solid fa-chevron-down text-[9px] text-teal-300 transition-transform duration-200"></i>
                                     </button>
                                     <div class="mobile-accordion-content hidden pl-3 pr-2 pb-1.5 pt-1 space-y-1 bg-[#073636]">
                                         {% for subsub in sub.submenus %}
                                         <a href="{{ subsub.get_url }}" target="{{ subsub.get_target }}"
                                             class="mobile-nav-link block px-2.5 py-1 text-[11px] text-slate-300 hover:text-amber-300 transition">
-                                            ↳ {{ subsub.title }}
+                                            ↳ {% tr subsub 'title' %}
                                         </a>
                                         {% endfor %}
                                     </div>
@@ -326,7 +320,7 @@
                                 {% else %}
                                 <a href="{{ sub.get_url }}" target="{{ sub.get_target }}"
                                     class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">
-                                    {{ sub.title }}
+                                    {% tr sub 'title' %}
                                 </a>
                                 {% endif %}
                             {% endfor %}
@@ -335,79 +329,61 @@
                     {% else %}
                     <a href="{{ m.get_url }}" target="{{ m.get_target }}"
                         class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
-                        <span>{{ m.title }}</span>
+                        <span>{% tr m 'title' %}</span>
                     </a>
                     {% endif %}
                 {% endfor %}
             {% else %}
                 <!-- FALLBACK MENU STATIS MOBILE -->
-                <a href="{% url 'landing:landing_home' %}#beranda"
-                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
-                    <span>Beranda</span>
+                <a href="{% url 'landing:landing_home' %}#beranda" class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>{% t 'Beranda' 'Home' %}</span>
                 </a>
 
                 <div class="rounded-xl overflow-hidden bg-white/5">
-                    <button type="button"
-                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
-                        <span>Tentang</span>
+                    <button type="button" class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>{% t 'Tentang' 'About' %}</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
                     </button>
                     <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
-                        <a href="{% url 'landing:detail_tentang' jenis='profil' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Profil Program Studi</a>
-                        <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Sejarah & Dasar Hukum</a>
-                        <a href="{% url 'landing:detail_tentang' jenis='visi' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Visi, Misi & Tujuan</a>
-                        <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Profil Lulusan</a>
-                        <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Sertifikat Akreditasi</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='profil' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Profil Program Studi' 'Study Program Profile' %}</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Sejarah & Dasar Hukum' 'History & Legal Basis' %}</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='visi' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Visi, Misi & Tujuan' 'Vision, Mission & Objectives' %}</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Profil Lulusan' 'Graduate Profile' %}</a>
+                        <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Sertifikat Akreditasi' 'Accreditation Certificate' %}</a>
                     </div>
                 </div>
 
                 <div class="rounded-xl overflow-hidden bg-white/5">
-                    <button type="button"
-                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
-                        <span>Akademik</span>
+                    <button type="button" class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>{% t 'Akademik' 'Academics' %}</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
                     </button>
                     <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
-                        <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">SIGA-8</a>
-                        <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Kurikulum</a>
-                        <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Jadwal Perkuliahan</a>
-                        <a href="{% url 'landing:detail_akademik' slug='rps' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">RPS</a>
-                        <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Panduan Akademik</a>
+                        <a href="https://siga-8.untad.ac.id" target="_blank" rel="noopener noreferrer" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">SIGA-8</a>
+                        <a href="{% url 'landing:detail_akademik' slug='kurikulum' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Kurikulum' 'Curriculum' %}</a>
+                        <a href="{% url 'landing:detail_akademik' slug='jadwal-perkuliahan' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Jadwal Perkuliahan' 'Class Schedule' %}</a>
+                        <a href="{% url 'landing:detail_akademik' slug='rps' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">RPS</a>
+                        <a href="{% url 'landing:detail_akademik' slug='panduan-akademik' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Panduan Akademik' 'Academic Guide' %}</a>
                     </div>
                 </div>
 
                 <div class="rounded-xl overflow-hidden bg-white/5">
-                    <button type="button"
-                        class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
-                        <span>Staf</span>
+                    <button type="button" class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-white hover:bg-white/10 transition">
+                        <span>{% t 'Staf' 'Staff' %}</span>
                         <i class="fa-solid fa-chevron-down text-[10px] text-teal-300 transition-transform duration-200"></i>
                     </button>
                     <div class="mobile-accordion-content hidden px-3.5 pb-2 pt-1 space-y-1 border-t border-white/5 bg-[#094242]">
-                        <a href="{% url 'landing:dosen_beranda' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Tenaga Pengajar</a>
-                        <a href="{% url 'landing:tenaga_pendidik_beranda' %}"
-                            class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">Tenaga Kependidikan</a>
+                        <a href="{% url 'landing:dosen_beranda' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Tenaga Pengajar' 'Lecturers' %}</a>
+                        <a href="{% url 'landing:tenaga_pendidik_beranda' %}" class="mobile-nav-link block px-3 py-1.5 rounded-lg text-slate-200 hover:text-amber-300 hover:bg-white/5 transition">{% t 'Tenaga Kependidikan' 'Educational Staff' %}</a>
                     </div>
                 </div>
 
-                <a href="{% url 'landing:berita_list' %}"
-                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
-                    <span>Berita</span>
+                <a href="{% url 'landing:berita_list' %}" class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>{% t 'Berita' 'News' %}</span>
                 </a>
 
-                <a href="{% url 'landing:galeri_list' %}"
-                    class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
-                    <span>Galeri Kegiatan</span>
+                <a href="{% url 'landing:galeri_list' %}" class="mobile-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 text-white transition">
+                    <span>{% t 'Galeri Kegiatan' 'Activity Gallery' %}</span>
                 </a>
             {% endif %}
         </div>
@@ -462,9 +438,9 @@
                             <i class="fa-solid fa-address-book text-base"></i>
                         </span>
                         <div>
-                            <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Informasi Kontak</h3>
+                            <h3 class="text-base sm:text-lg font-bold text-white leading-tight">{% t 'Informasi Kontak' 'Contact Information' %}</h3>
                             <p class="text-xs text-teal-200/80">
-                                Program Studi {{ site_settings.footer_title|default:site_settings.header_title|default:"Administrasi Publik" }}
+                                {% t 'Program Studi Administrasi Publik' 'Public Administration Study Program' %}
                             </p>
                         </div>
                     </div>
@@ -497,7 +473,7 @@
                         <a href="https://www.google.com/maps/search/?api=1&query={{ site_settings.contact_address|default:'FISIP Universitas Tadulako Palu'|urlencode }}"
                             target="_blank" rel="noopener noreferrer"
                             class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-[#0f6b6b] font-semibold text-xs shadow-md border border-slate-200 transition">
-                            <span>Buka di Maps</span>
+                            <span>{% t 'Buka di Maps' 'Open in Maps' %}</span>
                             <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                         </a>
                         <iframe
@@ -533,7 +509,7 @@
                     </div>
                     {% if site_settings.footer_description %}
                     <p class="text-xs text-teal-100/85 leading-relaxed">
-                        {{ site_settings.footer_description }}
+                        {% tr site_settings 'footer_description' %}
                     </p>
                     {% endif %}
                     <p class="text-xs text-amber-300/90 flex items-center gap-2 pt-1">
@@ -544,36 +520,36 @@
 
                 <!-- Kolom 2: Tentang Prodi -->
                 <div class="lg:col-span-3">
-                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">Tentang Prodi</h3>
+                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">{% t 'Tentang Prodi' 'About Program' %}</h3>
                     <ul class="space-y-2.5 text-xs text-teal-100/90">
                         <li>
                             <a href="{% url 'landing:detail_tentang' jenis='profil' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
                                 <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
-                                <span>Profil Program Studi</span>
+                                <span>{% t 'Profil Program Studi' 'Study Program Profile' %}</span>
                             </a>
                         </li>
                         <li>
                             <a href="{% url 'landing:detail_tentang' jenis='sejarah' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
                                 <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
-                                <span>Sejarah &amp; Dasar Hukum</span>
+                                <span>{% t 'Sejarah & Dasar Hukum' 'History & Legal Basis' %}</span>
                             </a>
                         </li>
                         <li>
                             <a href="{% url 'landing:detail_tentang' jenis='visi' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
                                 <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
-                                <span>Visi, Misi &amp; Tujuan</span>
+                                <span>{% t 'Visi, Misi & Tujuan' 'Vision, Mission & Objectives' %}</span>
                             </a>
                         </li>
                         <li>
                             <a href="{% url 'landing:detail_tentang' jenis='profil-lulusan' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
                                 <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
-                                <span>Profil Lulusan</span>
+                                <span>{% t 'Profil Lulusan' 'Graduate Profile' %}</span>
                             </a>
                         </li>
                         <li>
                             <a href="{% url 'landing:detail_tentang' jenis='sertifikat' %}" class="inline-flex items-center gap-2 hover:text-amber-300 transition">
                                 <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
-                                <span>Sertifikat Akreditasi</span>
+                                <span>{% t 'Sertifikat Akreditasi' 'Accreditation Certificate' %}</span>
                             </a>
                         </li>
                     </ul>
@@ -581,7 +557,7 @@
 
                 <!-- Kolom 3: Tautan Cepat Dinamis -->
                 <div class="lg:col-span-2">
-                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">Tautan Cepat</h3>
+                    <h3 class="font-bold text-white text-xs uppercase tracking-wider border-l-2 border-amber-400 pl-2.5 mb-4">{% t 'Tautan Cepat' 'Quick Links' %}</h3>
                     <ul class="space-y-2.5 text-xs text-teal-100/90">
                         {% if site_quick_links %}
                             {% for q in site_quick_links %}
@@ -593,7 +569,7 @@
                                     {% else %}
                                     <i class="fa-solid fa-chevron-right text-[9px] text-amber-400"></i>
                                     {% endif %}
-                                    <span>{{ q.title }}</span>
+                                    <span>{% tr q 'title' %}</span>
                                 </a>
                             </li>
                             {% endfor %}
@@ -629,12 +605,12 @@
                         <div class="flex items-center justify-between">
                             <p class="font-bold text-white flex items-center gap-1.5">
                                 <i class="fa-solid fa-chart-simple text-amber-400"></i>
-                                <span>Pengunjung</span>
+                                <span>{% t 'Pengunjung' 'Visitors' %}</span>
                             </p>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Online</span>
                         </div>
                         <div class="flex items-center justify-between text-teal-200/90">
-                            <span>Hari ini:</span>
+                            <span>{% t 'Hari ini:' 'Today:' %}</span>
                             <span class="px-2 py-0.5 rounded bg-black/25 font-mono font-bold text-white tracking-wider">{{ pengunjung_hari_ini|default:"0020" }}</span>
                         </div>
                         <div class="flex items-center justify-between text-teal-200/90">
@@ -653,11 +629,7 @@
         </div>
     </footer>
 
-    <!-- Floating WhatsApp Button -->
-    <a href="{{ whatsapp_chat_url|default:'https://wa.me/6285330144401' }}" target="_blank" rel="noopener noreferrer"
-        class="fixed bottom-6 right-6 z-50 bg-emerald-500 hover:bg-emerald-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-2xl text-2xl transition">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
+    {% include 'partials/ai_widget.html' %}
 
     <!-- Floating Scroll Top Button (Hanya muncul saat discroll ke bawah) -->
     <button id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"

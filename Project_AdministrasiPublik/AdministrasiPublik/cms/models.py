@@ -4,11 +4,28 @@ from io import BytesIO
 from PIL import Image
 
 from django.db import models
+from django.conf import settings as django_settings
 from django.urls import reverse
+from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.core.files.base import ContentFile
 from django_ckeditor_5.fields import CKEditor5Field
+
+from akun.security import (
+    decrypt_secret,
+    encrypt_secret,
+    sanitize_html,
+    validate_uploaded_document,
+    validate_uploaded_image,
+)
+
+TRANSLATION_STATUS_CHOICES = [
+    ('pending', 'Belum Diterjemahkan'),
+    ('auto', 'Terjemahan Otomatis'),
+    ('manual', 'Diedit Manual'),
+    ('failed', 'Gagal / Perlu Ulang'),
+]
 
 
 # ==========================================
@@ -16,15 +33,19 @@ from django_ckeditor_5.fields import CKEditor5Field
 # ==========================================
 
 def validate_favicon_file(value):
-    max_size = 500 * 1024  # 500 KB
-    if value.size > max_size:
-        raise ValidationError("Ukuran file favicon tidak boleh melebihi 500 KB.")
+    validate_uploaded_image(value, allowed_exts=('png', 'ico', 'svg', 'jpg', 'jpeg'), max_bytes=500 * 1024)
 
 
 def validate_logo_file(value):
-    max_size = 2 * 1024 * 1024  # 2 MB
-    if value.size > max_size:
-        raise ValidationError("Ukuran file logo tidak boleh melebihi 2 MB.")
+    validate_uploaded_image(value, allowed_exts=('png', 'webp', 'svg', 'jpg', 'jpeg'), max_bytes=2 * 1024 * 1024)
+
+
+def validate_cms_document_file(value):
+    validate_uploaded_document(
+        value,
+        allowed_exts=('pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar'),
+        max_bytes=10 * 1024 * 1024,
+    )
 
 
 def resize_image_proportional(image_field, max_width=1200, max_height=600, quality=90):
@@ -100,7 +121,7 @@ class Page(models.Model):
         blank=True, 
         null=True, 
         verbose_name="File Berkas / PDF",
-        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar'])],
+        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar']), validate_cms_document_file],
         help_text="Upload berkas PDF untuk preview atau berkas unduhan"
     )
     
@@ -111,8 +132,23 @@ class Page(models.Model):
     # Status & SEO
     status = models.CharField(max_length=15, choices=PAGE_STATUS_CHOICES, default='published', verbose_name="Status Publikasi")
     meta_description = models.TextField(blank=True, null=True, verbose_name="Deskripsi Singkat / Ringkasan", help_text="Deskripsi singkat yang tampil pada header halaman")
+
+    # Terjemahan Bahasa Inggris (EN)
+    title_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Judul Halaman (EN)")
+    meta_description_en = models.TextField(blank=True, default='', verbose_name="Ringkasan (EN)")
+    html_content_en = CKEditor5Field(blank=True, null=True, verbose_name="Isi Konten HTML (EN)", config_name='extends')
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Dibuat Pada")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Diperbarui Pada")
+
+    def save(self, *args, **kwargs):
+        if self.html_content:
+            self.html_content = sanitize_html(self.html_content)
+        if self.html_content_en:
+            self.html_content_en = sanitize_html(self.html_content_en)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Halaman Dinamis"
@@ -155,6 +191,9 @@ TARGET_CHOICES = [
 
 class Menu(models.Model):
     title = models.CharField(max_length=150, verbose_name="Nama Menu")
+    title_en = models.CharField(max_length=150, blank=True, default='', verbose_name="Nama Menu (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     parent = models.ForeignKey(
         'self', 
         on_delete=models.CASCADE, 
@@ -333,6 +372,12 @@ class SiteSetting(models.Model):
         default="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.3082596245!2d119.8912!3d-0.8587!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zCsKuwqDCtsKqwqDCtsKqwqA!5e0!3m2!1sid!2sid!4v1600000000000!5m2!1sid!2sid", 
         verbose_name="URL Embed Iframe Google Maps"
     )
+    header_subtitle_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Subjudul Header (EN)")
+    footer_description_en = models.TextField(blank=True, default='', verbose_name="Deskripsi Footer (EN)")
+    contact_title_en = models.CharField(max_length=150, blank=True, default='', verbose_name="Judul Kontak (EN)")
+    contact_subtitle_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Subjudul Kontak (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -412,6 +457,9 @@ class SocialMedia(models.Model):
 class QuickLink(models.Model):
     setting = models.ForeignKey(SiteSetting, on_delete=models.CASCADE, related_name='quick_links', verbose_name="Pengaturan Situs")
     title = models.CharField(max_length=150, verbose_name="Judul Tautan", help_text="Contoh: Website UNTAD, SIGA-8, Sertifikat Akreditasi")
+    title_en = models.CharField(max_length=150, blank=True, default='', verbose_name="Judul Tautan (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     url = models.CharField(
         max_length=500, 
         blank=True, 
@@ -423,6 +471,7 @@ class QuickLink(models.Model):
         upload_to='site/quick_links/', 
         blank=True, 
         null=True, 
+        validators=[validate_cms_document_file],
         verbose_name="Upload File Berkas / Dokumen (Opsional)",
         help_text="Upload jika tautan berupa file (misal: PDF Sertifikat Akreditasi)"
     )
@@ -443,3 +492,168 @@ class QuickLink(models.Model):
         if self.file:
             return self.file.url
         return self.url or '#'
+
+
+# ==========================================
+# 6. KONFIGURASI TUNGGAL GEMINI AI & TERJEMAHAN
+# ==========================================
+
+GEMINI_MODEL_CHOICES = [
+    ('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite (Terbaru & Hemat Kuota)'),
+    ('gemini-3.5-flash', 'Gemini 3.5 Flash'),
+    ('gemini-2.5-flash', 'Gemini 2.5 Flash (Cepat & Direkomendasikan)'),
+    ('gemini-2.5-flash-lite', 'Gemini 2.5 Flash-Lite (Hemat Kuota)'),
+    ('gemini-2.0-flash', 'Gemini 2.0 Flash'),
+    ('gemini-1.5-flash', 'Gemini 1.5 Flash'),
+]
+
+
+class GeminiConfig(models.Model):
+    """Konfigurasi terpusat satu API key Gemini untuk AI Assistant & Terjemahan ID/EN."""
+    api_key_encrypted = models.TextField(blank=True, default='', verbose_name="API Key Gemini (Terenkripsi)")
+    model_name = models.CharField(max_length=80, choices=GEMINI_MODEL_CHOICES, default='gemini-2.5-flash')
+
+    # Pengaturan AI Assistant
+    ai_enabled = models.BooleanField(default=False, verbose_name="Aktifkan AI Assistant")
+    system_instruction = models.TextField(
+        default=(
+            "Anda adalah Asisten Virtual resmi Program Studi Administrasi Publik FISIP Universitas Tadulako. "
+            "Jawablah pertanyaan secara ramah, ringkas, dan akurat HANYA berdasarkan informasi publik prodi yang tersedia. "
+            "Jika informasi tidak tersedia atau Anda tidak yakin, arahkan pengguna menghubungi WhatsApp Admin."
+        ),
+        verbose_name="Instruksi AI Assistant",
+    )
+    greeting_id = models.TextField(
+        default="Halo! Ada yang bisa saya bantu seputar Program Studi Administrasi Publik FISIP UNTAD?",
+        verbose_name="Sapaan Awal (ID)",
+    )
+    greeting_en = models.TextField(
+        default="Hello! How can I help you with the Public Administration Study Program at FISIP UNTAD?",
+        verbose_name="Sapaan Awal (EN)",
+    )
+    whatsapp_number = models.CharField(
+        max_length=30,
+        blank=True,
+        default='6287756297493',
+        verbose_name="Nomor WhatsApp Tujuan",
+    )
+
+    # Sumber Informasi Publik untuk AI Assistant
+    include_kontak = models.BooleanField(default=True, verbose_name="Kontak & Lokasi")
+    include_tentang = models.BooleanField(default=True, verbose_name="Profil, Sejarah & Akreditasi")
+    include_visi_misi = models.BooleanField(default=True, verbose_name="Visi, Misi & Tujuan")
+    include_akademik = models.BooleanField(default=True, verbose_name="Informasi Akademik")
+    include_dosen = models.BooleanField(default=True, verbose_name="Data Dosen")
+    include_tendik = models.BooleanField(default=True, verbose_name="Data Tendik")
+    include_berita = models.BooleanField(default=True, verbose_name="Berita Terbaru")
+    include_event = models.BooleanField(default=True, verbose_name="Event Terdekat")
+    include_pages = models.BooleanField(default=True, verbose_name="Halaman Dinamis (CMS)")
+
+    # Batas pemakaian harian masing-masing fitur
+    ai_daily_limit = models.PositiveIntegerField(default=100, verbose_name="Batas Tanya AI / Hari")
+    ai_usage_today = models.PositiveIntegerField(default=0)
+    ai_usage_date = models.DateField(default=timezone.localdate)
+
+    translation_enabled = models.BooleanField(default=True, verbose_name="Aktifkan Terjemahan Otomatis EN")
+    translate_daily_limit = models.PositiveIntegerField(default=200, verbose_name="Batas Terjemahan / Hari")
+    translate_usage_today = models.PositiveIntegerField(default=0)
+    translate_usage_date = models.DateField(default=timezone.localdate)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Konfigurasi Gemini & AI Assistant"
+        verbose_name_plural = "Konfigurasi Gemini & AI Assistant"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        if self.whatsapp_number:
+            digits = re.sub(r'\D', '', self.whatsapp_number)
+            if digits.startswith('08'):
+                digits = '628' + digits[2:]
+            elif digits.startswith('8'):
+                digits = '628' + digits[1:]
+            self.whatsapp_number = digits or '6287756297493'
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def set_api_key(self, raw_key):
+        val = (raw_key or '').strip()
+        self.api_key_encrypted = encrypt_secret(val) if val else ''
+
+    def get_api_key(self):
+        stored = decrypt_secret(self.api_key_encrypted)
+        if stored:
+            return stored.strip()
+        return (getattr(django_settings, 'GEMINI_API_KEY', '') or '').strip()
+
+    @property
+    def has_api_key(self):
+        return bool(self.get_api_key())
+
+    @property
+    def masked_api_key(self):
+        key = self.get_api_key()
+        if not key:
+            return "Belum diatur"
+        if len(key) <= 8:
+            return "••••"
+        return f"{key[:4]}••••{key[-4:]}"
+
+    def _reset_counters_if_needed(self):
+        today = timezone.localdate()
+        changed = False
+        if self.ai_usage_date != today:
+            self.ai_usage_date = today
+            self.ai_usage_today = 0
+            changed = True
+        if self.translate_usage_date != today:
+            self.translate_usage_date = today
+            self.translate_usage_today = 0
+            changed = True
+        if changed:
+            GeminiConfig.objects.filter(pk=self.pk).update(
+                ai_usage_date=self.ai_usage_date,
+                ai_usage_today=self.ai_usage_today,
+                translate_usage_date=self.translate_usage_date,
+                translate_usage_today=self.translate_usage_today,
+            )
+
+    def can_use_ai(self):
+        self._reset_counters_if_needed()
+        return self.ai_daily_limit == 0 or self.ai_usage_today < self.ai_daily_limit
+
+    def consume_ai_quota(self):
+        self._reset_counters_if_needed()
+        if self.ai_daily_limit > 0 and self.ai_usage_today >= self.ai_daily_limit:
+            return False
+        self.ai_usage_today += 1
+        GeminiConfig.objects.filter(pk=self.pk).update(
+            ai_usage_date=self.ai_usage_date,
+            ai_usage_today=self.ai_usage_today,
+        )
+        return True
+
+    def consume_translate_quota(self):
+        self._reset_counters_if_needed()
+        if self.translate_daily_limit > 0 and self.translate_usage_today >= self.translate_daily_limit:
+            return False
+        self.translate_usage_today += 1
+        GeminiConfig.objects.filter(pk=self.pk).update(
+            translate_usage_date=self.translate_usage_date,
+            translate_usage_today=self.translate_usage_today,
+        )
+        return True
+
+    def get_whatsapp_url(self):
+        digits = re.sub(r'\D', '', self.whatsapp_number or '')
+        if not digits:
+            digits = SiteSetting.get_solo().get_whatsapp_clean
+        return f"https://wa.me/{digits}"
+
+    def __str__(self):
+        return f"GeminiConfig ({self.model_name}, AI={'ON' if self.ai_enabled else 'OFF'})"

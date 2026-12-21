@@ -1,0 +1,20 @@
+{% comment %}
+Switcher Bahasa ID / EN yang mempertahankan posisi halaman yang sama.
+Parameter opsional:
+- variant='navbar' (teks putih di navbar teal)
+- variant='light' (permukaan netral)
+{% endcomment %}
+<form method="POST" action="{% url 'cms:set_language' %}" class="inline-flex items-center p-0.5 rounded-xl {% if variant == 'navbar' %}bg-black/20 border border-white/15{% else %}bg-slate-100 border border-slate-200{% endif %} gap-0.5">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="lang" value="id"
+        class="px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer {% if current_lang == 'id' %}bg-amber-400 text-slate-900 shadow-xs{% elif variant == 'navbar' %}text-teal-100 hover:bg-white/10{% else %}text-slate-600 hover:bg-white{% endif %}"
+        title="Bahasa Indonesia">
+        ID
+    </button>
+    <button type="submit" name="lang" value="en"
+        class="px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer {% if current_lang == 'en' %}bg-amber-400 text-slate-900 shadow-xs{% elif variant == 'navbar' %}text-teal-100 hover:bg-white/10{% else %}text-slate-600 hover:bg-white{% endif %}"
+        title="English">
+        EN
+    </button>
+</form>

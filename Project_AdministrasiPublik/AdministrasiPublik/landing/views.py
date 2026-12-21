@@ -22,6 +22,13 @@ from .forms import (
 from django.core.paginator import Paginator
 from akun.views import catat_riwayat_login
 from akun.models import RiwayatLogin, UserProfile
+from akun.security import (
+    staff_admin_required, superuser_required, safe_next_url,
+    is_login_rate_limited, record_failed_login, clear_login_rate_limit,
+    log_security_event, redact_sensitive_text, get_client_ip as safe_client_ip
+)
+from akun.mfa import is_mfa_enforced
+from cms.gemini_service import auto_translate_instance
 from django.utils import timezone
 from datetime import datetime, timedelta
 
@@ -162,23 +169,26 @@ def berita_detail_view(request, slug):
     # 2. Cek status like pengunjung saat ini
     user_has_liked = LikeBerita.objects.filter(berita=berita, session_key=session_key).exists()
 
-    # 3. Fallback form kirim komentar (POST standar)
+    # 3. Fallback form kirim komentar (POST standar - wajib login)
     if request.method == 'POST' and 'kirim_komentar' in request.POST:
-        nama = request.POST.get('nama', '').strip()
-        email = request.POST.get('email', '').strip()
-        isi = request.POST.get('isi', '').strip()
+        if not request.user.is_authenticated:
+            messages.error(request, "Silakan masuk atau buat akun terlebih dahulu untuk berkomentar!")
+            return redirect(f"{reverse('landing:login')}?next={reverse('landing:berita_detail', args=[berita.slug])}#komentar-section")
 
-        if nama and isi:
+        isi = request.POST.get('isi', '').strip()
+        if isi:
+            nama_user = request.user.get_full_name() or request.user.username
             KomentarBerita.objects.create(
                 berita=berita,
-                nama=nama,
-                email=email if email else None,
+                user=request.user,
+                nama=nama_user,
+                email=request.user.email if request.user.email else None,
                 isi=isi
             )
             messages.success(request, "Terima kasih! Komentar Anda berhasil dikirim.")
             return redirect(f"{reverse('landing:berita_detail', args=[berita.slug])}#komentar-section")
         else:
-            messages.error(request, "Nama dan isi komentar wajib diisi!")
+            messages.error(request, "Isi komentar wajib diisi!")
 
     komentar_list = berita.komentar_list.filter(is_active=True).order_by('-created_at')
     berita_lainnya = Berita.objects.exclude(pk=berita.pk).order_by('-post_date')[:3]
@@ -318,12 +328,9 @@ def berita_share_view(request, slug):
 
 
 # Hapus Komentar (Khusus Administrator / Staff)
-@login_required(login_url='landing:login')
+@staff_admin_required
+@require_POST
 def komentar_delete_view(request, pk):
-    if not (request.user.is_superuser or request.user.is_staff):
-        messages.error(request, "Akses ditolak!")
-        return redirect('landing:login')
-
     komentar = get_object_or_404(KomentarBerita, pk=pk)
     berita_slug = komentar.berita.slug
     nama_pengirim = komentar.nama
@@ -334,7 +341,7 @@ def komentar_delete_view(request, pk):
 
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def berita_create_view(request):
     if request.method == 'POST':
         form = BeritaForm(request.POST, request.FILES)
@@ -342,6 +349,7 @@ def berita_create_view(request):
             berita = form.save(commit=False)
             berita.post_date = timezone.now()  # <--- Isi tanggal otomatis di sini
             berita.save()
+            auto_translate_instance(berita, ['judul', 'konten'], html_keys={'konten'})
             
             # Catat ke audit log
             catat_log(request, request.user, f"Menambahkan berita baru berjudul: '{berita.judul}'", "Berita berhasil dipublikasikan")
@@ -354,14 +362,15 @@ def berita_create_view(request):
     return render(request, 'landing/berita/berita_form.html', {'form': form})
 
 # 4. Update Berita (Edit)
-@login_required(login_url='landing:login')
+@staff_admin_required
 def berita_update_view(request, slug):
     berita = get_object_or_404(Berita, slug=slug)
 
     if request.method == 'POST':
         form = BeritaForm(request.POST, request.FILES, instance=berita)
         if form.is_valid():
-            form.save()
+            berita = form.save()
+            auto_translate_instance(berita, ['judul', 'konten'], html_keys={'konten'})
             catat_log(request, request.user, f"Mengubah berita berjudul: '{berita.judul}'", "Berita berhasil diperbarui")
             messages.success(request, "Berita berhasil diperbarui!")
             return redirect('landing:dashboard_berita') # Mengarah ke dashboard admin berita
@@ -370,12 +379,8 @@ def berita_update_view(request, slug):
     return render(request, 'landing/berita/berita_form.html', {'form': form, 'berita': berita})
 
 # 5. Delete Berita (Hapus)
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_berita_view(request):
-    if not (request.user.is_superuser or request.user.is_staff):
-        messages.error(request, "Akses ditolak!")
-        return redirect('landing:login')
-        
     berita_list = Berita.objects.all().order_by('-post_date')
     
     # Ambil slug dari parameter URL ?hapus=...
@@ -389,18 +394,15 @@ def dashboard_berita_view(request):
         'delete_berita': delete_berita
     })
 
-@login_required(login_url='landing:login')
+@staff_admin_required
+@require_POST
 def berita_delete_view(request, slug):
     berita = get_object_or_404(Berita, slug=slug)
-
-    if request.method == 'POST':
-        judul_berita = berita.judul
-        berita.delete()
-        messages.success(request, "Data berita berhasil dihapus!")
-        catat_log(request, request.user, f"Menghapus berita: '{judul_berita}'", "Berita dihapus dari sistem")
-        return redirect('landing:dashboard_berita')  # <-- Ganti 'berita_list' jadi ini
-    
-    return render(request, 'landing/admin/dashboard_berita.html', {'berita': berita, 'delete_mode': True})
+    judul_berita = berita.judul
+    berita.delete()
+    messages.success(request, "Data berita berhasil dihapus!")
+    catat_log(request, request.user, f"Menghapus berita: '{judul_berita}'", "Berita dihapus dari sistem")
+    return redirect('landing:dashboard_berita')
 
 # Halaman Publik Tendik & Dosen (Bisa diakses siapa saja tanpa login admin)
 def tenaga_pendidik_beranda_view(request):
@@ -490,12 +492,8 @@ def galeri_kegiatan_view(request):
     })
 
 # 1. READ / HALAMAN KELOLA TENDIK & DOSEN (Dilengkapi Modal Hapus)
-@login_required(login_url='landing:login')
+@staff_admin_required
 def tenaga_pendidik_view(request):
-    if not (request.user.is_superuser or request.user.is_staff):
-        messages.error(request, "Akses ditolak!")
-        return redirect('landing:login')
-        
     tendik_list = TenagaPendidik.objects.all().order_by('nama')
     
     # Ambil ID dari parameter URL ?hapus=...
@@ -510,7 +508,7 @@ def tenaga_pendidik_view(request):
     })
 
 # 2. CREATE / TAMBAH TENDIK
-@login_required(login_url='landing:login')
+@staff_admin_required
 def tendik_create_view(request):
     if request.method == 'POST':
         form = TenagaPendidikForm(request.POST, request.FILES)
@@ -525,7 +523,7 @@ def tendik_create_view(request):
 
 
 # 3. UPDATE / EDIT TENDIK
-@login_required(login_url='landing:login')
+@staff_admin_required
 def tendik_update_view(request, pk):
     tendik = get_object_or_404(TenagaPendidik, pk=pk)
     if request.method == 'POST':
@@ -541,15 +539,14 @@ def tendik_update_view(request, pk):
 
 
 # 4. DELETE / HAPUS TENDIK
-@login_required(login_url='landing:login')
+@staff_admin_required
+@require_POST
 def tendik_delete_view(request, pk):
     tendik = get_object_or_404(TenagaPendidik, pk=pk)
-    if request.method == 'POST':
-        nama_tendik = tendik.nama 
-        tendik.delete()
-        catat_log(request, request.user, f"Menghapus data tendik: '{nama_tendik}'", "Data tendik dihapus")
-        messages.success(request, "Data tenaga pendidik berhasil dihapus!")
-        return redirect('landing:tenaga_pendidik')
+    nama_tendik = tendik.nama
+    tendik.delete()
+    catat_log(request, request.user, f"Menghapus data tendik: '{nama_tendik}'", "Data tendik dihapus")
+    messages.success(request, "Data tenaga pendidik berhasil dihapus!")
     return redirect('landing:tenaga_pendidik')
 
 def galeri_page(request):
@@ -561,63 +558,86 @@ def akreditasi_page(request):
     return render(request, 'landing/akreditasi.html', {'akreditasi': akreditasi})
 
 def login_view(request):
-    next_url = request.POST.get('next') or request.GET.get('next', '')
+    raw_next = request.POST.get('next') or request.GET.get('next', '')
     if request.user.is_authenticated:
         if request.user.is_superuser or request.user.is_staff:
-            if next_url and next_url not in ('/', ''):
-                return redirect(next_url)
+            target = safe_next_url(request, raw_next, reverse('landing:dashboard_admin'))
+            if raw_next and raw_next not in ('/', ''):
+                return redirect(target)
             return redirect('landing:dashboard_admin')
-        if next_url:
-            return redirect(next_url)
-        return redirect('landing:landing_home')
+        return redirect(safe_next_url(request, raw_next, reverse('landing:landing_home')))
 
     if request.method == 'POST':
-        email_input = request.POST.get('username') 
-        password_input = request.POST.get('password')
-        
+        email_input = (request.POST.get('username') or '').strip()
+        password_input = request.POST.get('password') or ''
+
+        if is_login_rate_limited(request, email_input):
+            log_security_event(
+                request, 'rate_limited',
+                f"Percobaan login dibatasi untuk akun '{email_input[:60]}'",
+                severity='warning', target_username=email_input[:60]
+            )
+            messages.error(request, "Terlalu banyak percobaan login gagal. Silakan coba lagi dalam beberapa menit.")
+            form = CustomAuthenticationForm()
+            return render(request, 'landing/Login/login.html', {'form': form, 'next': raw_next}, status=429)
+
         try:
             user_obj = User.objects.get(email=email_input)
             username_asli = user_obj.username
         except User.DoesNotExist:
-            username_asli = email_input 
-            
+            username_asli = email_input
+
         user = authenticate(request, username=username_asli, password=password_input)
-            
+
         if user is not None:
+            clear_login_rate_limit(request, email_input)
             login(request, user)
             if not request.POST.get('remember'):
                 request.session.set_expiry(0)
             catat_riwayat_login(user, request)
-            
-            # Otomatis sinkronkan password plain ke UserProfile saat user login berhasil
-            profile, _ = UserProfile.objects.get_or_create(user=user)
-            if profile.raw_password != password_input:
-                profile.raw_password = password_input
-                profile.save()
 
+            # Bersihkan legacy plaintext password bila masih tersisa
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            if profile.raw_password:
+                profile.raw_password = ""
+                profile.save(update_fields=['raw_password'])
+
+            if (user.is_superuser or user.is_staff) and is_mfa_enforced():
+                next_safe = safe_next_url(request, raw_next, reverse('landing:dashboard_admin'))
+                if raw_next in ('/', ''):
+                    next_safe = reverse('landing:dashboard_admin')
+                request.session['mfa_verified'] = False
+                request.session['mfa_next_url'] = next_safe
+                if hasattr(user, 'mfa_device') and user.mfa_device.is_verified:
+                    return redirect('landing:mfa_verify')
+                return redirect('landing:mfa_setup')
+
+            request.session['mfa_verified'] = True
             messages.success(request, f"Selamat datang, {user.get_full_name() or user.username}!")
-            
+
             if user.is_superuser or user.is_staff:
-                if next_url and next_url not in ('/', ''):
-                    return redirect(next_url)
-                return redirect('landing:dashboard_admin') 
-            else:
-                if next_url:
-                    return redirect(next_url)
-                return redirect('landing:landing_home')
+                if raw_next and raw_next not in ('/', ''):
+                    return redirect(safe_next_url(request, raw_next, reverse('landing:dashboard_admin')))
+                return redirect('landing:dashboard_admin')
+            return redirect(safe_next_url(request, raw_next, reverse('landing:landing_home')))
         else:
+            record_failed_login(request, email_input)
+            log_security_event(
+                request, 'failed_login',
+                f"Login gagal untuk akun '{email_input[:60]}'",
+                severity='warning', target_username=email_input[:60]
+            )
             messages.error(request, "Email/Username atau password salah.")
-            
+
     form = CustomAuthenticationForm()
-    return render(request, 'landing/Login/login.html', {'form': form, 'next': next_url})
+    return render(request, 'landing/Login/login.html', {'form': form, 'next': raw_next})
 
 
 def register_view(request):
-    next_url = request.POST.get('next') or request.GET.get('next', '')
+    raw_next = request.POST.get('next') or request.GET.get('next', '')
+    next_safe = safe_next_url(request, raw_next, reverse('landing:landing_home'))
     if request.user.is_authenticated:
-        if next_url:
-            return redirect(next_url)
-        return redirect('landing:landing_home')
+        return redirect(next_safe)
 
     if request.method == 'POST':
         nama_lengkap = request.POST.get('nama_lengkap', '').strip()
@@ -630,8 +650,8 @@ def register_view(request):
             messages.error(request, "Nama lengkap, username, dan password wajib diisi!")
         elif password != password_confirm:
             messages.error(request, "Konfirmasi password tidak cocok!")
-        elif len(password) < 6:
-            messages.error(request, "Password minimal 6 karakter!")
+        elif len(password) < 8:
+            messages.error(request, "Password minimal 8 karakter!")
         elif User.objects.filter(username=username).exists():
             messages.error(request, f"Username '{username}' sudah digunakan, silakan pilih yang lain.")
         elif email and User.objects.filter(email=email).exists():
@@ -643,32 +663,31 @@ def register_view(request):
                 password=password,
                 first_name=nama_lengkap
             )
-            # Otomatis role USER dan group USER saat registrasi
             user_group, _ = Group.objects.get_or_create(name='USER')
             user.groups.add(user_group)
-            
+
             profile, _ = UserProfile.objects.get_or_create(user=user)
             profile.role = 'USER'
-            profile.raw_password = password
+            profile.raw_password = ""
             profile.save()
 
             login(request, user)
+            request.session['mfa_verified'] = True
             catat_riwayat_login(user, request)
             messages.success(request, f"Akun Anda berhasil dibuat! Selamat datang, {nama_lengkap}.")
-            if next_url:
-                return redirect(next_url)
-            return redirect('landing:landing_home')
+            return redirect(next_safe)
 
-    return render(request, 'landing/Login/register.html', {'next': next_url})
+    return render(request, 'landing/Login/register.html', {'next': raw_next})
 
 
 def logout_view(request):
-    next_url = request.POST.get('next') or request.GET.get('next') or reverse('landing:login')
+    raw_next = request.POST.get('next') or request.GET.get('next', '')
+    next_url = safe_next_url(request, raw_next, reverse('landing:login'))
     logout(request)
     messages.info(request, "Anda telah berhasil keluar.")
     return redirect(next_url)
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_admin_khusus(request):
     total_dosen = Dosen.objects.count()
     total_tendik = TenagaPendidik.objects.count()
@@ -725,20 +744,20 @@ def catat_log(request_or_user, user_or_aktivitas, aktivitas_or_keterangan="", ke
         aktivitas = user_or_aktivitas
         keterangan = aktivitas_or_keterangan
 
-    ip = get_client_ip(request) if request else "-"
+    ip = safe_client_ip(request) if request else "-"
     
     # Pastikan jika keterangan kosong, diisi teks yang jelas atau argumennya masuk
-    final_keterangan = keterangan if keterangan else "Aktivitas berhasil dilakukan"
+    final_keterangan = redact_sensitive_text(keterangan if keterangan else "Aktivitas berhasil dilakukan")
     
     AuditLog.objects.create(
         user=user,
-        aktivitas=aktivitas,
+        aktivitas=redact_sensitive_text(aktivitas),
         keterangan=final_keterangan,
         ip_address=ip
     )
 
 
-@login_required(login_url='landing:login')
+@superuser_required
 def manajemen_user_view(request):
     users = User.objects.all().order_by('-date_joined')
     riwayat_login = RiwayatLogin.objects.all().order_by('-waktu_login')
@@ -749,12 +768,17 @@ def manajemen_user_view(request):
     }
     return render(request, 'landing/User/manajemen_user.html', context)
 
-@login_required(login_url='landing:login')
+@superuser_required
 def user_create_view(request):
     if request.method == 'POST':
         form = AdminUserCreateForm(request.POST)
         if form.is_valid():
             new_user = form.save()
+            log_security_event(
+                request, 'role_changed',
+                f"Akun admin/pengguna baru dibuat: '{new_user.username}' (superuser={new_user.is_superuser}, staff={new_user.is_staff})",
+                severity='info', target_username=new_user.username
+            )
             catat_log(request, request.user, f"Menambahkan akun administrator baru: '{new_user.username}'", "Akun baru berhasil dibuat")
             messages.success(request, "Akun administrator baru berhasil ditambahkan!")
             return redirect('landing:manajemen_user')
@@ -763,24 +787,33 @@ def user_create_view(request):
     
     return render(request, 'landing/User/user_form.html', {'form': form})
 
-@login_required(login_url='landing:login')
+@superuser_required
 def user_update_view(request, pk):
-    if not request.user.is_superuser:
-        messages.error(request, "Akses ditolak!")
-        return redirect('landing:manajemen_user')
-        
     target_user = get_object_or_404(User, pk=pk)
     if request.method == 'POST':
         form = AdminUserUpdateForm(request.POST, instance=target_user)
         new_password = request.POST.get('password', '').strip()
         if form.is_valid():
             user = form.save()
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            if profile.raw_password:
+                profile.raw_password = ""
+            if user.is_superuser:
+                profile.role = 'Admin'
+            elif user.groups.exists():
+                profile.role = user.groups.first().name
+            else:
+                profile.role = 'USER'
+            profile.save()
             if new_password:
                 user.set_password(new_password)
                 user.save()
-                profile, _ = UserProfile.objects.get_or_create(user=user)
-                profile.raw_password = new_password
-                profile.save()
+            log_security_event(
+                request, 'role_changed',
+                f"Hak akses / akun '{target_user.username}' diperbarui (superuser={target_user.is_superuser}, active={target_user.is_active})",
+                severity='warning' if target_user.is_superuser else 'info',
+                target_username=target_user.username
+            )
             catat_log(request, request.user, f"Memperbarui akun administrator: '{target_user.username}'", "Berhasil memperbarui data user")
             messages.success(request, "Akun administrator berhasil diperbarui!")
             return redirect('landing:manajemen_user')
@@ -789,14 +822,18 @@ def user_update_view(request, pk):
         
     return render(request, 'landing/User/user_form.html', {'form': form, 'target_user': target_user})
 
-@login_required(login_url='landing:login')
+@superuser_required
 def user_delete_view(request, pk):
     target_user = get_object_or_404(User, pk=pk)
     
     if request.method == 'POST':
         target_user.is_active = False
         target_user.save()
-        
+        log_security_event(
+            request, 'role_changed',
+            f"Akun '{target_user.username}' dinonaktifkan oleh '{request.user.username}'",
+            severity='warning', target_username=target_user.username
+        )
         catat_log(request, request.user, f"Melakukan soft delete / menonaktifkan akun: '{target_user.username}'", "Akun dinonaktifkan")
         messages.success(request, "Akun berhasil dinonaktifkan (Soft Delete).")
         return redirect('landing:manajemen_user')
@@ -805,7 +842,7 @@ def user_delete_view(request, pk):
 
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_dosen(request):
     # Mengambil seluruh data dari model Dosen yang baru
     dosen_list = Dosen.objects.all().order_by('-id')
@@ -822,7 +859,7 @@ def dashboard_dosen(request):
     }
     return render(request, 'landing/admin/dashboard_dosen.html', context)
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dosen_create(request):
     if request.method == 'POST':
         form = DosenForm(request.POST, request.FILES)
@@ -835,7 +872,7 @@ def dosen_create(request):
     
     return render(request, 'landing/Dosen/dosen_form.html', {'form': form, 'action': 'Tambah'})
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dosen_update(request, pk):
     dosen = get_object_or_404(Dosen, pk=pk)
     if request.method == 'POST':
@@ -849,27 +886,16 @@ def dosen_update(request, pk):
         
     return render(request, 'landing/Dosen/dosen_form.html', {'form': form, 'action': 'Ubah'})
 
-@login_required(login_url='landing:login')
+@staff_admin_required
+@require_POST
 def dosen_delete(request, pk):
     dosen = get_object_or_404(Dosen, pk=pk)
-    if request.method == 'POST':
-        nama_dosen = dosen.nama
-        dosen.delete()
-        messages.success(request, f"Data dosen '{nama_dosen}' berhasil dihapus!")
-        return redirect('landing:dashboard_dosen')
+    nama_dosen = dosen.nama
+    dosen.delete()
+    messages.success(request, f"Data dosen '{nama_dosen}' berhasil dihapus!")
     return redirect('landing:dashboard_dosen')
 
-@login_required(login_url='landing:login')
-def dosen_delete(request, pk):
-    dosen = get_object_or_404(TenagaPendidik, pk=pk)
-    if request.method == 'POST':
-        nama_dosen = dosen.nama
-        dosen.delete()
-        messages.success(request, f"Data dosen '{nama_dosen}' berhasil dihapus!")
-        return redirect('landing:dashboard_dosen')
-    return redirect('landing:dashboard_dosen')
-
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_tentang(request):
     tentang_list = TentangPage.objects.exclude(slug__in=['visi', 'tujuan', 'visimisi', 'visi-misi']).order_by('id')
     
@@ -901,6 +927,7 @@ def dashboard_tentang(request):
         edit_form = TentangPageForm(request.POST, request.FILES, instance=target_item)
         if edit_form.is_valid():
             saved_item = edit_form.save()
+            auto_translate_instance(saved_item, ['judul', 'konten'], html_keys={'konten'})
 
             # Jika sub-menu adalah Sertifikat Akreditasi, sinkronkan ke model Akreditasi
             if target_item.slug in ['sertifikat', 'akreditasi']:
@@ -943,7 +970,7 @@ def dashboard_tentang(request):
     return render(request, 'landing/admin/dashboard_tentang.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_tentang_edit(request, pk):
     item = get_object_or_404(TentangPage, pk=pk)
     if item.slug in ['visi', 'tujuan', 'visimisi', 'visi-misi']:
@@ -952,7 +979,7 @@ def dashboard_tentang_edit(request, pk):
 
 
 # --- MANAJEMEN VISI, MISI, DAN TUJUAN ---
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_visi_misi_tujuan(request):
     visi_misi_obj, _ = VisiMisiTujuan.objects.get_or_create(
         id=1,
@@ -966,7 +993,8 @@ def dashboard_visi_misi_tujuan(request):
     if request.method == 'POST':
         form_visi = VisiMisiTujuanForm(request.POST, instance=visi_misi_obj)
         if form_visi.is_valid():
-            form_visi.save()
+            saved_vm = form_visi.save()
+            auto_translate_instance(saved_vm, ['visi', 'pengantar_misi', 'pengantar_tujuan'])
             catat_log(request, request.user, "Memperbarui Rumusan Visi & Kalimat Pengantar", "Data Visi & Pengantar berhasil diperbarui")
             messages.success(request, "Visi dan kalimat pengantar berhasil diperbarui!")
             return redirect('landing:dashboard_visi_misi_tujuan')
@@ -989,7 +1017,7 @@ def dashboard_visi_misi_tujuan(request):
     return render(request, 'landing/admin/dashboard_visi_misi_tujuan.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def misi_create(request):
     form = MisiItemForm(request.POST)
@@ -997,6 +1025,7 @@ def misi_create(request):
         misi = form.save(commit=False)
         misi.visi_misi = VisiMisiTujuan.objects.first()
         misi.save()
+        auto_translate_instance(misi, ['deskripsi'])
         catat_log(request, request.user, f"Menambahkan Poin Misi Baru (Urutan {misi.urutan})", "Item misi berhasil ditambahkan")
         messages.success(request, f"Item Misi urutan ke-{misi.urutan} berhasil ditambahkan!")
     else:
@@ -1004,13 +1033,14 @@ def misi_create(request):
     return redirect('landing:dashboard_visi_misi_tujuan')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def misi_update(request, pk):
     misi = get_object_or_404(MisiItem, pk=pk)
     form = MisiItemForm(request.POST, instance=misi)
     if form.is_valid():
-        form.save()
+        saved_misi = form.save()
+        auto_translate_instance(saved_misi, ['deskripsi'])
         catat_log(request, request.user, f"Memperbarui Poin Misi (Urutan {misi.urutan})", "Item misi berhasil diperbarui")
         messages.success(request, f"Item Misi urutan ke-{misi.urutan} berhasil diperbarui!")
     else:
@@ -1018,7 +1048,7 @@ def misi_update(request, pk):
     return redirect('landing:dashboard_visi_misi_tujuan')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def misi_delete(request, pk):
     misi = get_object_or_404(MisiItem, pk=pk)
@@ -1029,7 +1059,7 @@ def misi_delete(request, pk):
     return redirect('landing:dashboard_visi_misi_tujuan')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def tujuan_create(request):
     form = TujuanItemForm(request.POST)
@@ -1037,6 +1067,7 @@ def tujuan_create(request):
         tujuan = form.save(commit=False)
         tujuan.visi_misi = VisiMisiTujuan.objects.first()
         tujuan.save()
+        auto_translate_instance(tujuan, ['judul', 'deskripsi'])
         catat_log(request, request.user, f"Menambahkan Poin Tujuan Baru: '{tujuan.judul}'", "Item tujuan berhasil ditambahkan")
         messages.success(request, f"Item Tujuan '{tujuan.judul}' berhasil ditambahkan!")
     else:
@@ -1044,13 +1075,14 @@ def tujuan_create(request):
     return redirect('landing:dashboard_visi_misi_tujuan')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def tujuan_update(request, pk):
     tujuan = get_object_or_404(TujuanItem, pk=pk)
     form = TujuanItemForm(request.POST, instance=tujuan)
     if form.is_valid():
-        form.save()
+        saved_tujuan = form.save()
+        auto_translate_instance(saved_tujuan, ['judul', 'deskripsi'])
         catat_log(request, request.user, f"Memperbarui Poin Tujuan: '{tujuan.judul}'", "Item tujuan berhasil diperbarui")
         messages.success(request, f"Item Tujuan '{tujuan.judul}' berhasil diperbarui!")
     else:
@@ -1058,7 +1090,7 @@ def tujuan_update(request, pk):
     return redirect('landing:dashboard_visi_misi_tujuan')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def tujuan_delete(request, pk):
     tujuan = get_object_or_404(TujuanItem, pk=pk)
@@ -1072,35 +1104,36 @@ def tujuan_delete(request, pk):
 def detail_tentang(request, jenis):
     akreditasi = Akreditasi.objects.first()
 
+    lang = request.session.get('site_lang', 'id')
     tentang_nav_list = [
         {
             'slug': 'profil',
-            'title': 'Profil Program Studi',
-            'subjudul': 'Profil lengkap Program Studi Sarjana (S1) Administrasi Publik FISIP Universitas Tadulako',
+            'title': 'Study Program Profile' if lang == 'en' else 'Profil Program Studi',
+            'subjudul': 'Complete profile of the Bachelor of Public Administration Study Program, FISIP Universitas Tadulako' if lang == 'en' else 'Profil lengkap Program Studi Sarjana (S1) Administrasi Publik FISIP Universitas Tadulako',
             'icon': 'fa-solid fa-university'
         },
         {
             'slug': 'sejarah',
-            'title': 'Sejarah & Dasar Hukum',
-            'subjudul': 'Tonggak sejarah pendirian dan landasan hukum operasional program studi',
+            'title': 'History & Legal Basis' if lang == 'en' else 'Sejarah & Dasar Hukum',
+            'subjudul': 'Historical milestones and operational legal basis of the study program' if lang == 'en' else 'Tonggak sejarah pendirian dan landasan hukum operasional program studi',
             'icon': 'fa-solid fa-landmark'
         },
         {
             'slug': 'visi',
-            'title': 'Visi, Misi & Tujuan',
-            'subjudul': 'Arah strategis, komitmen mutu, dan capaian tujuan pendidikan',
+            'title': 'Vision, Mission & Objectives' if lang == 'en' else 'Visi, Misi & Tujuan',
+            'subjudul': 'Strategic direction, quality commitment, and educational objectives' if lang == 'en' else 'Arah strategis, komitmen mutu, dan capaian tujuan pendidikan',
             'icon': 'fa-solid fa-bullseye'
         },
         {
             'slug': 'profil-lulusan',
-            'title': 'Profil Lulusan',
-            'subjudul': 'Capaian kompetensi dan prospek karir profesional lulusan',
+            'title': 'Graduate Profile' if lang == 'en' else 'Profil Lulusan',
+            'subjudul': 'Competency achievements and graduate career prospects' if lang == 'en' else 'Capaian kompetensi dan prospek karir profesional lulusan',
             'icon': 'fa-solid fa-user-graduate'
         },
         {
             'slug': 'sertifikat',
-            'title': 'Sertifikat Akreditasi',
-            'subjudul': 'Status peringkat akreditasi resmi program studi oleh BAN-PT',
+            'title': 'Accreditation Certificate' if lang == 'en' else 'Sertifikat Akreditasi',
+            'subjudul': 'Official accreditation rating status of the study program by BAN-PT' if lang == 'en' else 'Status peringkat akreditasi resmi program studi oleh BAN-PT',
             'icon': 'fa-solid fa-award'
         },
     ]
@@ -1163,7 +1196,10 @@ def detail_tentang(request, jenis):
         target_section = None
         current_nav = next((item for item in tentang_nav_list if item['slug'] == active_slug), None)
 
-    current_title = konten_obj.judul if konten_obj else (current_nav['title'] if current_nav else jenis.title())
+    if konten_obj:
+        current_title = (konten_obj.judul_en or konten_obj.judul) if lang == 'en' else konten_obj.judul
+    else:
+        current_title = current_nav['title'] if current_nav else jenis.title()
     current_subjudul = current_nav['subjudul'] if current_nav else ''
 
     context = {
@@ -1230,7 +1266,7 @@ def detail_akademik(request, slug):
     return render(request, 'landing/akademik_detail.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_akademik(request):
     akademik_list = AkademikPage.objects.all().order_by('urutan', 'id')
     
@@ -1251,7 +1287,8 @@ def dashboard_akademik(request):
         target_item = get_object_or_404(AkademikPage, pk=target_id)
         edit_form = AkademikPageForm(request.POST, request.FILES, instance=target_item)
         if edit_form.is_valid():
-            edit_form.save()
+            saved_ak = edit_form.save()
+            auto_translate_instance(saved_ak, ['judul', 'subjudul', 'konten'], html_keys={'konten'})
             catat_log(request, request.user, f"Memperbarui Konten Sub-Menu Akademik: '{target_item.judul}'", "Konten akademik berhasil disimpan")
             messages.success(request, f"Konten sub-menu '{target_item.judul}' berhasil diperbarui!")
             return redirect(f"/admin-portal/akademik/?edit={target_item.pk}#editPanel")
@@ -1275,18 +1312,19 @@ def dashboard_akademik(request):
     return render(request, 'landing/admin/dashboard_akademik.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_akademik_edit(request, pk):
     # Pengalihan langsung ke halaman terpadu dashboard_akademik
     return redirect(f"/admin-portal/akademik/?edit={pk}#editPanel")
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def akademik_create(request):
     if request.method == 'POST':
         form = AkademikPageForm(request.POST, request.FILES)
         if form.is_valid():
             item = form.save()
+            auto_translate_instance(item, ['judul', 'subjudul', 'konten'], html_keys={'konten'})
             catat_log(request, request.user, f"Menambahkan Sub-Menu Akademik: '{item.judul}'", "Sub-menu akademik baru ditambahkan")
             messages.success(request, f"Sub-menu '{item.judul}' berhasil ditambahkan!")
             return redirect(f"/admin-portal/akademik/?edit={item.pk}#editPanel")
@@ -1295,7 +1333,7 @@ def akademik_create(request):
     return redirect('landing:dashboard_akademik')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def akademik_delete(request, pk):
     item = get_object_or_404(AkademikPage, pk=pk)
@@ -1306,7 +1344,7 @@ def akademik_delete(request, pk):
     return redirect('landing:dashboard_akademik')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def akademik_dokumen_add(request, pk):
     item = get_object_or_404(AkademikPage, pk=pk)
@@ -1322,7 +1360,7 @@ def akademik_dokumen_add(request, pk):
     return redirect(f"/admin-portal/akademik/?edit={item.pk}#editPanel")
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def akademik_dokumen_delete(request, pk):
     dokumen = get_object_or_404(DokumenAkademik, pk=pk)
@@ -1340,7 +1378,7 @@ def akademik_dokumen_delete(request, pk):
 # ==========================================
 # MANAJEMEN GALERI FOTO
 # ==========================================
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_galeri(request):
     galeri_list = Galeri.objects.all().order_by('urutan', '-tanggal', '-id')
     form = GaleriForm()
@@ -1369,12 +1407,13 @@ def dashboard_galeri(request):
     return render(request, 'landing/admin/dashboard_galeri.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def galeri_create(request):
     form = GaleriForm(request.POST, request.FILES)
     if form.is_valid():
         galeri = form.save()
+        auto_translate_instance(galeri, ['judul'])
         catat_log(request, request.user, f"Menambahkan Foto Galeri: '{galeri.judul or galeri.id}'", "Foto galeri baru ditambahkan")
         messages.success(request, "Foto galeri berhasil ditambahkan!")
     else:
@@ -1382,13 +1421,14 @@ def galeri_create(request):
     return redirect('landing:dashboard_galeri')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def galeri_update(request, pk):
     galeri = get_object_or_404(Galeri, pk=pk)
     form = GaleriForm(request.POST, request.FILES, instance=galeri)
     if form.is_valid():
         galeri = form.save()
+        auto_translate_instance(galeri, ['judul'])
         catat_log(request, request.user, f"Memperbarui Foto Galeri: '{galeri.judul or galeri.id}'", "Foto galeri diperbarui")
         messages.success(request, "Foto galeri berhasil diperbarui!")
     else:
@@ -1396,7 +1436,7 @@ def galeri_update(request, pk):
     return redirect('landing:dashboard_galeri')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def galeri_delete(request, pk):
     galeri = get_object_or_404(Galeri, pk=pk)
@@ -1410,7 +1450,7 @@ def galeri_delete(request, pk):
 # ==========================================
 # MANAJEMEN HERO BANNER (SINGLETON / EDIT LANGSUNG)
 # ==========================================
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_hero(request):
     hero = Hero.objects.first()
     if not hero:
@@ -1425,7 +1465,8 @@ def dashboard_hero(request):
     if request.method == 'POST':
         form = HeroForm(request.POST, request.FILES, instance=hero)
         if form.is_valid():
-            form.save()
+            saved_hero = form.save()
+            auto_translate_instance(saved_hero, ['subjudul', 'judul', 'deskripsi'])
             catat_log(request, request.user, f"Memperbarui Pengaturan Hero Banner: '{hero.judul}'", "Pengaturan Hero Banner berhasil disimpan")
             messages.success(request, "Pengaturan Hero Banner berhasil disimpan!")
             return redirect('landing:dashboard_hero')
@@ -1441,17 +1482,17 @@ def dashboard_hero(request):
     return render(request, 'landing/admin/dashboard_hero.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def hero_create(request):
     return redirect('landing:dashboard_hero')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def hero_update(request, pk):
     return redirect('landing:dashboard_hero')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 def hero_delete(request, pk):
     messages.warning(request, "Hero Banner utama tidak dapat dihapus karena hanya ada 1.")
     return redirect('landing:dashboard_hero')
@@ -1460,7 +1501,7 @@ def hero_delete(request, pk):
 # ==========================================
 # MANAJEMEN EVENT TERDEKAT (ADMIN PORTAL)
 # ==========================================
-@login_required(login_url='landing:login')
+@staff_admin_required
 def dashboard_event(request):
     event_list = EventTerdekat.objects.all().order_by('urutan', 'tanggal_event', 'id')
     form = EventTerdekatForm()
@@ -1491,12 +1532,13 @@ def dashboard_event(request):
     return render(request, 'landing/admin/dashboard_event.html', context)
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def event_create(request):
     form = EventTerdekatForm(request.POST, request.FILES)
     if form.is_valid():
         event = form.save()
+        auto_translate_instance(event, ['kategori', 'lokasi'])
         catat_log(request, request.user, f"Menambahkan Event Terdekat: '{event.nama_mahasiswa} ({event.kategori})'", "Data event berhasil ditambahkan")
         messages.success(request, f"Event '{event.nama_mahasiswa}' berhasil ditambahkan!")
     else:
@@ -1504,13 +1546,14 @@ def event_create(request):
     return redirect('landing:dashboard_event')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def event_update(request, pk):
     event = get_object_or_404(EventTerdekat, pk=pk)
     form = EventTerdekatForm(request.POST, request.FILES, instance=event)
     if form.is_valid():
         event = form.save()
+        auto_translate_instance(event, ['kategori', 'lokasi'])
         catat_log(request, request.user, f"Memperbarui Event Terdekat: '{event.nama_mahasiswa}'", "Data event diperbarui")
         messages.success(request, f"Event '{event.nama_mahasiswa}' berhasil diperbarui!")
     else:
@@ -1518,7 +1561,7 @@ def event_update(request, pk):
     return redirect('landing:dashboard_event')
 
 
-@login_required(login_url='landing:login')
+@staff_admin_required
 @require_POST
 def event_delete(request, pk):
     event = get_object_or_404(EventTerdekat, pk=pk)

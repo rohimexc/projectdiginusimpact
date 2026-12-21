@@ -1,0 +1,103 @@
+{% extends 'landing/admin/template/base.html' %}
+{% block title %}Pemantauan Keamanan - Admin Portal{% endblock %}
+{% block header_title %}Pemantauan Keamanan Sistem{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    {% include 'partials/admin_page_header.html' with page_title="Pemantauan Keamanan" page_subtitle="Log login gagal, perubahan MFA, perubahan hak akses, dan aktivitas import/export Excel (tanpa kata sandi, token, API key, atau rahasia MFA)." icon_class="fa-solid fa-eye" %}
+
+    <!-- Ringkasan Statistik -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold uppercase text-slate-400">{% if is_super %}Login Gagal / Blokir{% else %}Cakupan Akses Log{% endif %}</p>
+                <p class="text-2xl font-extrabold text-rose-600 mt-1">{% if is_super %}{{ total_failed_logins }}{% else %}Operasional{% endif %}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold uppercase text-slate-400">Peristiwa MFA</p>
+                <p class="text-2xl font-extrabold text-[#0f6b6b] mt-1">{{ total_mfa_events }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0f6b6b] flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold uppercase text-slate-400">Aktivitas Excel (.xlsx)</p>
+                <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ total_excel_events }}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-file-excel"></i></div>
+        </div>
+    </div>
+
+    <!-- Filter + Tabel Log Keamanan -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <form method="GET" action="{% url 'landing:pemantauan_keamanan' %}" id="securityFilterForm" class="flex flex-wrap items-center gap-2 flex-1">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Cari ringkasan, username, IP..."
+                    class="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 min-w-[200px] flex-1">
+                <select name="event_type" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50">
+                    <option value="">Semua Jenis Kejadian</option>
+                    {% for val, lbl in event_choices %}
+                    <option value="{{ val }}" {% if selected_event_type == val %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+                <select name="severity" class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50">
+                    <option value="">Semua Level</option>
+                    {% for val, lbl in severity_choices %}
+                    <option value="{{ val }}" {% if selected_severity == val %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0f6b6b] hover:bg-[#005f5f] text-white text-xs font-bold cursor-pointer">
+                    <i class="fa-solid fa-filter mr-1"></i> Filter
+                </button>
+            </form>
+
+            {% if is_super %}
+            <div class="shrink-0">
+                {% include 'partials/excel_actions.html' with entity_key='keamanan' readonly=True filter_form_id='securityFilterForm' %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table id="securityEventsTable" class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                        <th class="py-3 px-3.5 font-bold">Waktu</th>
+                        <th class="py-3 px-3.5 font-bold">Level</th>
+                        <th class="py-3 px-3.5 font-bold">Kejadian</th>
+                        <th class="py-3 px-3.5 font-bold">Pelaku / Target</th>
+                        <th class="py-3 px-3.5 font-bold">Ringkasan</th>
+                        <th class="py-3 px-3.5 font-bold">Alamat IP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for ev in events %}
+                    <tr class="hover:bg-slate-50/70 transition">
+                        <td class="py-2.5 px-3.5 text-slate-500 whitespace-nowrap">{{ ev.created_at|date:"d M Y H:i:s" }}</td>
+                        <td class="py-2.5 px-3.5 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if ev.severity == 'critical' %}bg-rose-100 text-rose-800{% elif ev.severity == 'warning' %}bg-amber-100 text-amber-800{% else %}bg-teal-50 text-teal-700{% endif %}">
+                                {{ ev.get_severity_display }}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-3.5 font-semibold text-slate-800 whitespace-nowrap">{{ ev.get_event_type_display }}</td>
+                        <td class="py-2.5 px-3.5 text-slate-700">
+                            {% if ev.actor %}<span class="font-bold">{{ ev.actor.username }}</span>{% else %}<span class="text-slate-400">Anonim/Sistem</span>{% endif %}
+                            {% if ev.target_username and ev.target_username != ev.actor.username %}<span class="text-slate-400"> &rarr; {{ ev.target_username }}</span>{% endif %}
+                        </td>
+                        <td class="py-2.5 px-3.5 text-slate-700 leading-relaxed">{{ ev.summary }}</td>
+                        <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{{ ev.ip_address }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 italic">Belum ada rekaman peristiwa keamanan.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

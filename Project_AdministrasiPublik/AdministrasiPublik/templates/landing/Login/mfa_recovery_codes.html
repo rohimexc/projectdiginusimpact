@@ -1,0 +1,55 @@
+{% extends 'landing/Login/auth_base.html' %}
+{% block title %}Kode Pemulihan MFA - Portal Administrasi Publik{% endblock %}
+
+{% block form_badge %}
+<div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 border border-amber-200">
+    <i class="fa-solid fa-key text-lg"></i>
+</div>
+{% endblock %}
+
+{% block form_title %}Simpan Kode Pemulihan Anda{% endblock %}
+{% block form_subtitle %}Setiap kode di bawah ini hanya berlaku SATU KALI jika perangkat Authenticator Anda hilang atau diganti. Kode tidak akan ditampilkan lagi.{% endblock %}
+
+{% block auth_form %}
+<div class="space-y-5">
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+        <span>Catat atau unduh 8 kode ini di tempat yang aman sebelum melanjutkan.</span>
+    </div>
+
+    <div id="recoveryCodesGrid" class="grid grid-cols-2 gap-2.5">
+        {% for code in recovery_codes %}
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center font-mono text-xs sm:text-sm font-bold text-[#0c5a5c] tracking-wider select-all">
+            {{ code }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="copyAllRecoveryCodes()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-regular fa-copy"></i>
+            <span id="copyRecoveryText">Salin Semua Kode</span>
+        </button>
+        <a href="{{ next_url|default:'/dashboard-admin/' }}"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-[#0c5a5c] hover:bg-[#094749] text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+            <span>Lanjutkan ke Portal</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+<script>
+    function copyAllRecoveryCodes() {
+        var codes = Array.from(document.querySelectorAll('#recoveryCodesGrid > div')).map(function (el) {
+            return el.textContent.trim();
+        }).join('\n');
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(codes).then(function () {
+                var lbl = document.getElementById('copyRecoveryText');
+                if (lbl) lbl.textContent = 'Tersalin!';
+            });
+        }
+    }
+</script>
+{% endblock %}

@@ -24,7 +24,8 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     Rumusan Visi & Kalimat Pengantar
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Teks visi utama akan tampil dalam kotak khusus berwarna navy dengan aksen kuning emas.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Teks visi utama akan tampil dalam kotak khusus berwarna navy
+                    dengan aksen kuning emas.</p>
             </div>
         </div>
 
@@ -49,7 +50,8 @@
                     </label>
                     {{ form_visi.pengantar_misi }}
                     <p class="text-[11px] text-slate-400">
-                        Isi poin-poin misi diatur di bagian <a href="#misi" class="text-teal-700 font-semibold hover:underline">Daftar Poin Misi di bawah &darr;</a>
+                        Isi poin-poin misi diatur di bagian <a href="#misi"
+                            class="text-teal-700 font-semibold hover:underline">Daftar Poin Misi di bawah &darr;</a>
                     </p>
                     {% if form_visi.pengantar_misi.errors %}
                     <p class="text-red-600 text-[11px]">{{ form_visi.pengantar_misi.errors.0 }}</p>
@@ -62,7 +64,8 @@
                     </label>
                     {{ form_visi.pengantar_tujuan }}
                     <p class="text-[11px] text-slate-400">
-                        Isi poin-poin tujuan diatur di bagian <a href="#tujuan" class="text-teal-700 font-semibold hover:underline">Daftar Poin Tujuan di bawah &darr;</a>
+                        Isi poin-poin tujuan diatur di bagian <a href="#tujuan"
+                            class="text-teal-700 font-semibold hover:underline">Daftar Poin Tujuan di bawah &darr;</a>
                     </p>
                     {% if form_visi.pengantar_tujuan.errors %}
                     <p class="text-red-600 text-[11px]">{{ form_visi.pengantar_tujuan.errors.0 }}</p>
@@ -71,7 +74,8 @@
             </div>
 
             <div class="pt-4 flex justify-end border-t border-slate-100">
-                <button type="submit" class="px-5 py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-semibold rounded-xl transition shadow-sm inline-flex items-center gap-2 text-xs">
+                <button type="submit"
+                    class="px-5 py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-semibold rounded-xl transition shadow-sm inline-flex items-center gap-2 text-xs">
                     <i class="fa-solid fa-floppy-disk"></i>
                     Simpan Visi & Pengantar
                 </button>
@@ -85,16 +89,22 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-base font-bold text-slate-800">Daftar Poin Misi</h2>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                    <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
                         {{ misi_list|length }} Butir
                     </span>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">Setiap poin misi akan tampil dalam kartu putih bergaris kuning dengan nomor urut melingkar.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Setiap poin misi akan tampil dalam kartu putih bergaris kuning
+                    dengan nomor urut melingkar.</p>
             </div>
-            <button type="button" onclick="openModal('modalTambahMisi')" class="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl transition shadow-sm self-start sm:self-auto">
-                <i class="fa-solid fa-plus"></i>
-                Tambah Poin Misi
-            </button>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                {% include 'partials/excel_actions.html' with entity_key='misi' %}
+                <button type="button" onclick="openModal('modalTambahMisi')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl transition shadow-sm">
+                    <i class="fa-solid fa-plus"></i>
+                    Tambah Poin Misi
+                </button>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -110,7 +120,8 @@
                     {% for item in misi_list %}
                     <tr class="hover:bg-slate-50/50 transition">
                         <td class="py-3.5 px-4 text-center font-bold">
-                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-800 font-extrabold text-xs border border-slate-200">
+                            <span
+                                class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-800 font-extrabold text-xs border border-slate-200">
                                 {{ item.urutan }}
                             </span>
                         </td>
@@ -119,10 +130,15 @@
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             <div class="flex items-center justify-center gap-1.5">
-                                <button type="button" onclick="openEditMisiModal('{{ item.id }}', '{{ item.urutan }}', '{{ item.deskripsi|escapejs }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 transition shadow-2xs" title="Edit Poin Misi">
+                                <button type="button"
+                                    onclick="openEditMisiModal('{{ item.id }}', '{{ item.urutan }}', '{{ item.deskripsi|escapejs }}')"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 transition shadow-2xs"
+                                    title="Edit Poin Misi">
                                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                                 </button>
-                                <button type="button" onclick="confirmDeleteMisi('{{ item.id }}', '{{ item.urutan }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition shadow-2xs" title="Hapus Poin Misi">
+                                <button type="button" onclick="confirmDeleteMisi('{{ item.id }}', '{{ item.urutan }}')"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition shadow-2xs"
+                                    title="Hapus Poin Misi">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
@@ -146,16 +162,22 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-base font-bold text-slate-800">Daftar Poin Tujuan</h2>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         {{ tujuan_list|length }} Butir
                     </span>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">Poin tujuan mencakup Judul (misal: Employabilitas), Subjudul bahasa Inggris opsional, dan deskripsi.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Poin tujuan mencakup Judul (misal: Employabilitas), Subjudul
+                    bahasa Inggris opsional, dan deskripsi.</p>
             </div>
-            <button type="button" onclick="openModal('modalTambahTujuan')" class="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl transition shadow-sm self-start sm:self-auto">
-                <i class="fa-solid fa-plus"></i>
-                Tambah Poin Tujuan
-            </button>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                {% include 'partials/excel_actions.html' with entity_key='tujuan' %}
+                <button type="button" onclick="openModal('modalTambahTujuan')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl transition shadow-sm">
+                    <i class="fa-solid fa-plus"></i>
+                    Tambah Poin Tujuan
+                </button>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -172,7 +194,8 @@
                     {% for item in tujuan_list %}
                     <tr class="hover:bg-slate-50/50 transition">
                         <td class="py-3.5 px-4 text-center font-bold">
-                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-800 font-extrabold text-xs border border-slate-200">
+                            <span
+                                class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-800 font-extrabold text-xs border border-slate-200">
                                 {{ item.urutan }}
                             </span>
                         </td>
@@ -187,17 +210,17 @@
                         </td>
                         <td class="py-3.5 px-4 text-center align-top">
                             <div class="flex items-center justify-center gap-1.5">
-                                <button type="button" 
-                                    data-id="{{ item.id }}" 
-                                    data-urutan="{{ item.urutan }}" 
-                                    data-judul="{{ item.judul }}" 
-                                    data-subjudul="{{ item.subjudul|default:'' }}" 
-                                    data-deskripsi="{{ item.deskripsi }}" 
-                                    onclick="openEditTujuanModal(this)" 
-                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 transition shadow-2xs" title="Edit Poin Tujuan">
+                                <button type="button" data-id="{{ item.id }}" data-urutan="{{ item.urutan }}"
+                                    data-judul="{{ item.judul }}" data-subjudul="{{ item.subjudul|default:'' }}"
+                                    data-deskripsi="{{ item.deskripsi }}" onclick="openEditTujuanModal(this)"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 transition shadow-2xs"
+                                    title="Edit Poin Tujuan">
                                     <i class="fa-solid fa-pen-to-square text-xs"></i>
                                 </button>
-                                <button type="button" onclick="confirmDeleteTujuan('{{ item.id }}', '{{ item.judul|escapejs }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition shadow-2xs" title="Hapus Poin Tujuan">
+                                <button type="button"
+                                    onclick="confirmDeleteTujuan('{{ item.id }}', '{{ item.judul|escapejs }}')"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition shadow-2xs"
+                                    title="Hapus Poin Tujuan">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
@@ -218,120 +241,153 @@
 </div>
 
 <!-- MODAL TAMBAH MISI -->
-<div id="modalTambahMisi" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+<div id="modalTambahMisi"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm">Tambah Item Poin Misi</h3>
-            <button type="button" onclick="closeModal('modalTambahMisi')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            <button type="button" onclick="closeModal('modalTambahMisi')"
+                class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
         </div>
         <form method="POST" action="{% url 'landing:misi_create' %}" class="space-y-4 text-xs">
             {% csrf_token %}
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Nomor Urut:</label>
-                <input type="number" name="urutan" value="{{ misi_list|length|add:'1' }}" min="1" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <input type="number" name="urutan" value="{{ misi_list|length|add:'1' }}" min="1" required
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Isi Teks Misi:</label>
-                <textarea name="deskripsi" rows="4" required placeholder="Tuliskan rumusan butir misi..." class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
+                <textarea name="deskripsi" rows="4" required placeholder="Tuliskan rumusan butir misi..."
+                    class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModal('modalTambahMisi')" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Simpan Item Misi</button>
+                <button type="button" onclick="closeModal('modalTambahMisi')"
+                    class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                <button type="submit"
+                    class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Simpan
+                    Item Misi</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL EDIT MISI -->
-<div id="modalEditMisi" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+<div id="modalEditMisi"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm">Edit Item Poin Misi</h3>
-            <button type="button" onclick="closeModal('modalEditMisi')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            <button type="button" onclick="closeModal('modalEditMisi')"
+                class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
         </div>
         <form id="formEditMisi" method="POST" action="" class="space-y-4 text-xs">
             {% csrf_token %}
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Nomor Urut:</label>
-                <input type="number" id="editMisiUrutan" name="urutan" min="1" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <input type="number" id="editMisiUrutan" name="urutan" min="1" required
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Isi Teks Misi:</label>
-                <textarea id="editMisiDeskripsi" name="deskripsi" rows="4" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
+                <textarea id="editMisiDeskripsi" name="deskripsi" rows="4" required
+                    class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModal('modalEditMisi')" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Perbarui Item Misi</button>
+                <button type="button" onclick="closeModal('modalEditMisi')"
+                    class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                <button type="submit"
+                    class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Perbarui
+                    Item Misi</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL TAMBAH TUJUAN -->
-<div id="modalTambahTujuan" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+<div id="modalTambahTujuan"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm">Tambah Item Poin Tujuan</h3>
-            <button type="button" onclick="closeModal('modalTambahTujuan')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            <button type="button" onclick="closeModal('modalTambahTujuan')"
+                class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
         </div>
         <form method="POST" action="{% url 'landing:tujuan_create' %}" class="space-y-4 text-xs">
             {% csrf_token %}
             <div class="grid grid-cols-3 gap-3">
                 <div class="space-y-1 col-span-1">
                     <label class="font-bold text-slate-700 block">No. Urut:</label>
-                    <input type="number" name="urutan" value="{{ tujuan_list|length|add:'1' }}" min="1" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <input type="number" name="urutan" value="{{ tujuan_list|length|add:'1' }}" min="1" required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
                 <div class="space-y-1 col-span-2">
                     <label class="font-bold text-slate-700 block">Judul Tujuan:</label>
-                    <input type="text" name="judul" required placeholder="Contoh: Employabilitas" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <input type="text" name="judul" required placeholder="Contoh: Employabilitas"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Subjudul / Istilah Inggris (Opsional):</label>
-                <input type="text" name="subjudul" placeholder="Contoh: Employability (opsional)" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none italic">
+                <input type="text" name="subjudul" placeholder="Contoh: Employability (opsional)"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none italic">
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Deskripsi Tujuan:</label>
-                <textarea name="deskripsi" rows="4" required placeholder="Tuliskan uraian lengkap tujuan program studi..." class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
+                <textarea name="deskripsi" rows="4" required
+                    placeholder="Tuliskan uraian lengkap tujuan program studi..."
+                    class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModal('modalTambahTujuan')" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Simpan Item Tujuan</button>
+                <button type="button" onclick="closeModal('modalTambahTujuan')"
+                    class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                <button type="submit"
+                    class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Simpan
+                    Item Tujuan</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL EDIT TUJUAN -->
-<div id="modalEditTujuan" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+<div id="modalEditTujuan"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-sm">Edit Item Poin Tujuan</h3>
-            <button type="button" onclick="closeModal('modalEditTujuan')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            <button type="button" onclick="closeModal('modalEditTujuan')"
+                class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
         </div>
         <form id="formEditTujuan" method="POST" action="" class="space-y-4 text-xs">
             {% csrf_token %}
             <div class="grid grid-cols-3 gap-3">
                 <div class="space-y-1 col-span-1">
                     <label class="font-bold text-slate-700 block">No. Urut:</label>
-                    <input type="number" id="editTujuanUrutan" name="urutan" min="1" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <input type="number" id="editTujuanUrutan" name="urutan" min="1" required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
                 <div class="space-y-1 col-span-2">
                     <label class="font-bold text-slate-700 block">Judul Tujuan:</label>
-                    <input type="text" id="editTujuanJudul" name="judul" required class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                    <input type="text" id="editTujuanJudul" name="judul" required
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 </div>
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Subjudul / Istilah Inggris (Opsional):</label>
-                <input type="text" id="editTujuanSubjudul" name="subjudul" class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none italic">
+                <input type="text" id="editTujuanSubjudul" name="subjudul"
+                    class="w-full px-4 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none italic">
             </div>
             <div class="space-y-1">
                 <label class="font-bold text-slate-700 block">Deskripsi Tujuan:</label>
-                <textarea id="editTujuanDeskripsi" name="deskripsi" rows="4" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
+                <textarea id="editTujuanDeskripsi" name="deskripsi" rows="4" required
+                    class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeModal('modalEditTujuan')" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Perbarui Item Tujuan</button>
+                <button type="button" onclick="closeModal('modalEditTujuan')"
+                    class="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition">Batal</button>
+                <button type="submit"
+                    class="px-5 py-2 bg-teal-800 text-white rounded-xl font-semibold hover:bg-teal-900 transition">Perbarui
+                    Item Tujuan</button>
             </div>
         </form>
     </div>

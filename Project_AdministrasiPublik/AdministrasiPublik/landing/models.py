@@ -4,6 +4,16 @@ from django.core.validators import FileExtensionValidator
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from django.utils.text import slugify
+from django_ckeditor_5.fields import CKEditor5Field
+
+from akun.security import sanitize_html, validate_uploaded_document, validate_uploaded_image
+
+TRANSLATION_STATUS_CHOICES = [
+    ('pending', 'Belum Diterjemahkan'),
+    ('auto', 'Terjemahan Otomatis'),
+    ('manual', 'Diedit Manual'),
+    ('failed', 'Gagal / Perlu Ulang'),
+]
 
 
 def validate_video_file_size(value):
@@ -13,24 +23,34 @@ def validate_video_file_size(value):
 
 
 def validate_image_file_size(value):
-    max_size = 5 * 1024 * 1024  # 5 MB
-    if value.size > max_size:
-        raise ValidationError("Ukuran file gambar tidak boleh melebihi 5 MB.")
+    validate_uploaded_image(value, allowed_exts=('jpg', 'jpeg', 'png', 'webp'), max_bytes=5 * 1024 * 1024)
 
 
 def validate_document_file_size(value):
-    max_size = 10 * 1024 * 1024  # 10 MB
-    if value.size > max_size:
-        raise ValidationError("Ukuran berkas dokumen tidak boleh melebihi 10 MB.")
-from django_ckeditor_5.fields import CKEditor5Field
+    validate_uploaded_document(
+        value,
+        allowed_exts=('pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'),
+        max_bytes=10 * 1024 * 1024,
+    )
 
 
 class TentangPage(models.Model):
     judul = models.CharField(max_length=150, verbose_name="Nama Menu / Sub-Menu")
     slug = models.SlugField(max_length=100, unique=True, help_text="Slug URL sub-menu (misal: profil, sejarah, visi, tujuan, profil-lulusan, sertifikat)")
-    file_dokumen = models.FileField(upload_to='documents/tentang/', blank=True, null=True, verbose_name="File Berkas / Sertifikat (PDF/Gambar)")
+    file_dokumen = models.FileField(upload_to='documents/tentang/', blank=True, null=True, validators=[validate_document_file_size], verbose_name="File Berkas / Sertifikat (PDF/Gambar)")
     konten = CKEditor5Field(blank=True, null=True, verbose_name="Isi Konten", config_name='extends')
+    judul_en = models.CharField(max_length=150, blank=True, default='', verbose_name="Judul (EN)")
+    konten_en = CKEditor5Field(blank=True, null=True, verbose_name="Isi Konten (EN)", config_name='extends')
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if self.konten:
+            self.konten = sanitize_html(self.konten)
+        if self.konten_en:
+            self.konten_en = sanitize_html(self.konten_en)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Konten Menu Tentang"
@@ -55,6 +75,11 @@ class VisiMisiTujuan(models.Model):
         default="Program Studi Administrasi Publik FISIP Universitas Tadulako memiliki tujuan Pendidikan berupa:",
         verbose_name="Kalimat Pengantar Tujuan"
     )
+    visi_en = models.TextField(blank=True, default='', verbose_name="Teks Visi (EN)")
+    pengantar_misi_en = models.CharField(max_length=255, blank=True, default='', verbose_name="Pengantar Misi (EN)")
+    pengantar_tujuan_en = models.CharField(max_length=255, blank=True, default='', verbose_name="Pengantar Tujuan (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -69,6 +94,9 @@ class MisiItem(models.Model):
     visi_misi = models.ForeignKey(VisiMisiTujuan, on_delete=models.CASCADE, related_name='misi_items', null=True, blank=True)
     urutan = models.PositiveIntegerField(default=1, verbose_name="Nomor Urut")
     deskripsi = models.TextField(verbose_name="Isi Misi")
+    deskripsi_en = models.TextField(blank=True, default='', verbose_name="Isi Misi (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "Item Misi"
@@ -85,6 +113,11 @@ class TujuanItem(models.Model):
     judul = models.CharField(max_length=200, verbose_name="Judul Tujuan", help_text="Contoh: Employabilitas, Reputasi Akademik, dll.")
     subjudul = models.CharField(max_length=200, blank=True, null=True, verbose_name="Subjudul / Terjemahan (Opsional)", help_text="Contoh: Employability, Academic Reputation (opsional)")
     deskripsi = models.TextField(verbose_name="Deskripsi Tujuan")
+    judul_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Judul Tujuan (EN)")
+    subjudul_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Subjudul (EN)")
+    deskripsi_en = models.TextField(blank=True, default='', verbose_name="Deskripsi Tujuan (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "Item Tujuan"
@@ -99,12 +132,19 @@ class Sambutan(models.Model):
     judul = models.CharField(max_length=200, default="Sambutan Koordinator Prodi")
     nama_koor = models.CharField(max_length=150, default="Dr. Intam Kurnia, M.Si.")
     isi_sambutan = models.TextField()
+    judul_en = models.CharField(max_length=200, blank=True, default='')
+    isi_sambutan_en = models.TextField(blank=True, default='')
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return self.judul
 
 class Galeri(models.Model):
     judul = models.CharField(max_length=200, blank=True, null=True, verbose_name="Judul / Keterangan Foto")
+    judul_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Judul (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     foto = models.ImageField(
         upload_to='images/galeri/', 
         verbose_name="Foto Galeri",
@@ -175,6 +215,11 @@ class Hero(models.Model):
         null=True, 
         verbose_name="Deskripsi Hero"
     )
+    judul_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Judul Hero (EN)")
+    subjudul_en = models.CharField(max_length=255, blank=True, default='', verbose_name="Subjudul Hero (EN)")
+    deskripsi_en = models.TextField(blank=True, default='', verbose_name="Deskripsi Hero (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(
         default=True, 
         verbose_name="Status Aktif",
@@ -200,8 +245,12 @@ class Hero(models.Model):
 class Berita(models.Model):
     judul = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, blank=True)
-    gambar = models.ImageField(upload_to='berita/', blank=True, null=True)
+    gambar = models.ImageField(upload_to='berita/', blank=True, null=True, validators=[validate_image_file_size])
     konten = CKEditor5Field('Konten', config_name='extends')
+    judul_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Judul (EN)")
+    konten_en = CKEditor5Field('Konten (EN)', config_name='extends', blank=True, null=True)
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     post_date = models.DateTimeField(help_text="Tanggal dan waktu publikasi berita")
@@ -209,6 +258,10 @@ class Berita(models.Model):
     shares_count = models.PositiveIntegerField(default=0, verbose_name="Jumlah Dibagikan")
 
     def save(self, *args, **kwargs):
+        if self.konten:
+            self.konten = sanitize_html(self.konten)
+        if self.konten_en:
+            self.konten_en = sanitize_html(self.konten_en)
         if not self.slug and self.judul:
             base_slug = slugify(self.judul) or 'berita'
             slug_candidate = base_slug
@@ -281,11 +334,23 @@ class AkademikPage(models.Model):
     slug = models.SlugField(max_length=100, unique=True, help_text="Slug URL sub-menu (misal: siga-8, kurikulum, jadwal-perkuliahan, rps, panduan-akademik)")
     subjudul = models.CharField(max_length=255, blank=True, null=True, verbose_name="Subjudul / Keterangan Singkat")
     link_eksternal = models.URLField(max_length=500, blank=True, null=True, verbose_name="Tautan Eksternal / Portal (Opsional)", help_text="Misal: https://siga.untad.ac.id")
-    file_utama = models.FileField(upload_to='documents/akademik/', blank=True, null=True, verbose_name="File Dokumen Utama (PDF/Doc)")
+    file_utama = models.FileField(upload_to='documents/akademik/', blank=True, null=True, validators=[validate_document_file_size], verbose_name="File Dokumen Utama (PDF/Doc)")
     konten = CKEditor5Field(blank=True, null=True, verbose_name="Isi Konten", config_name='extends')
+    judul_en = models.CharField(max_length=150, blank=True, default='', verbose_name="Judul (EN)")
+    subjudul_en = models.CharField(max_length=255, blank=True, default='', verbose_name="Subjudul (EN)")
+    konten_en = CKEditor5Field(blank=True, null=True, verbose_name="Isi Konten (EN)", config_name='extends')
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     urutan = models.PositiveIntegerField(default=1, verbose_name="Nomor Urutan Tampil")
     is_active = models.BooleanField(default=True, verbose_name="Status Aktif")
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if self.konten:
+            self.konten = sanitize_html(self.konten)
+        if self.konten_en:
+            self.konten_en = sanitize_html(self.konten_en)
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Sub-Menu Akademik"
@@ -299,7 +364,7 @@ class AkademikPage(models.Model):
 class DokumenAkademik(models.Model):
     akademik = models.ForeignKey(AkademikPage, on_delete=models.CASCADE, related_name='dokumen_list', verbose_name="Sub-Menu Akademik")
     judul = models.CharField(max_length=200, verbose_name="Nama Dokumen / Berkas")
-    file = models.FileField(upload_to='documents/akademik/lampiran/', verbose_name="File Berkas")
+    file = models.FileField(upload_to='documents/akademik/lampiran/', validators=[validate_document_file_size], verbose_name="File Berkas")
     keterangan = models.CharField(max_length=255, blank=True, null=True, verbose_name="Keterangan")
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
@@ -479,6 +544,11 @@ class EventTerdekat(models.Model):
     waktu = models.CharField(max_length=100, blank=True, null=True, verbose_name="Waktu Pelaksanaan (Opsional)", help_text="Contoh: 09:00 WITA - Selesai")
     lokasi = models.CharField(max_length=200, blank=True, null=True, verbose_name="Lokasi / Ruangan (Opsional)", help_text="Contoh: Ruang Ujian Jurusan / Daring")
     poster = models.ImageField(upload_to='event_terdekat/', verbose_name="Poster Flyer (Format Gambar)", validators=[validate_image_file_size])
+    kategori_en = models.CharField(max_length=100, blank=True, default='', verbose_name="Kategori (EN)")
+    waktu_en = models.CharField(max_length=100, blank=True, default='', verbose_name="Waktu (EN)")
+    lokasi_en = models.CharField(max_length=200, blank=True, default='', verbose_name="Lokasi (EN)")
+    translation_status = models.CharField(max_length=20, choices=TRANSLATION_STATUS_CHOICES, default='pending')
+    translation_updated_at = models.DateTimeField(null=True, blank=True)
     urutan = models.PositiveIntegerField(default=1, verbose_name="Nomor Urut Tampil")
     is_active = models.BooleanField(default=True, verbose_name="Aktif / Tampilkan di Beranda")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -499,6 +569,16 @@ class EventTerdekat(models.Model):
         if self.nim:
             return f"{self.nama_mahasiswa} ({self.nim})"
         return self.nama_mahasiswa
+
+    @property
+    def display_tanggal_en(self):
+        if self.tanggal_event:
+            days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+            months = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+            return f"{days[self.tanggal_event.weekday()]}, {self.tanggal_event.day} {months[self.tanggal_event.month]} {self.tanggal_event.year}"
+        if self.hari_tanggal_manual:
+            return self.hari_tanggal_manual
+        return "-"
 
     @property
     def display_tanggal(self):

@@ -1,0 +1,88 @@
+{% extends 'landing/admin/template/base.html' %}
+{% block title %}Edit Terjemahan (EN) - Admin Portal{% endblock %}
+{% block header_title %}Sunting Terjemahan Manual: {{ meta.label }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/43.0.0/ckeditor5.css">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#0f6b6b]">{{ meta.label }}</p>
+            <h2 class="text-lg font-extrabold text-slate-800">{{ title_display }}</h2>
+        </div>
+        <a href="{% url 'cms:dashboard_terjemahan_list' %}"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition">
+            &larr; Kembali ke Daftar Terjemahan
+        </a>
+    </div>
+
+    <form method="POST" action="{% url 'cms:dashboard_terjemahan_edit' model_key obj.pk %}" class="space-y-5">
+        {% csrf_token %}
+        {% for f in field_items %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 border-b border-slate-100 pb-2">
+                {{ f.label }}
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-500 mb-1.5">Versi Indonesia (Sumber)</p>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-h-64 overflow-y-auto">
+                        {% if f.type == 'html' %}
+                        <div class="ck-content leading-relaxed">{{ f.value_id|safe }}</div>
+                        {% else %}
+                        <p class="whitespace-pre-line leading-relaxed">{{ f.value_id|default:"-" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <label for="id_{{ f.name }}_en" class="block text-[11px] font-bold text-[#0f6b6b] mb-1.5">Versi Inggris (English)</label>
+                    {% if f.type == 'text' %}
+                    <input type="text" id="id_{{ f.name }}_en" name="{{ f.name }}_en" value="{{ f.value_en }}"
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50">
+                    {% elif f.type == 'html' %}
+                    <textarea id="id_{{ f.name }}_en" name="{{ f.name }}_en" rows="10" data-rich-html="1"
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50">{{ f.value_en }}</textarea>
+                    {% else %}
+                    <textarea id="id_{{ f.name }}_en" name="{{ f.name }}_en" rows="4"
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50">{{ f.value_en }}</textarea>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-[#0f6b6b] hover:bg-[#005f5f] text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Simpan Terjemahan Manual</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.0.0/ckeditor5.js",
+        "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.0.0/"
+    }
+}
+</script>
+<script type="module">
+    import { ClassicEditor, Essentials, Paragraph, Bold, Italic, Link, List, Heading, BlockQuote, Table, Undo } from 'ckeditor5';
+    document.querySelectorAll('textarea[data-rich-html="1"]').forEach(function (ta) {
+        ClassicEditor.create(ta, {
+            plugins: [Essentials, Paragraph, Bold, Italic, Link, List, Heading, BlockQuote, Table, Undo],
+            toolbar: ['heading', '|', 'bold', 'italic', 'link', '|', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', '|', 'undo', 'redo']
+        }).then(function (editor) {
+            ta.closest('form').addEventListener('submit', function () {
+                ta.value = editor.getData();
+            });
+        }).catch(function () {});
+    });
+</script>
+{% endblock %}

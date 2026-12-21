@@ -1,0 +1,328 @@
+{% comment %}
+Komponen aksi Excel (.xlsx) modular untuk seluruh tabel Manajemen:
+1. Unduh Template (.xlsx)
+2. Import Excel (.xlsx) dengan pratinjau data baru, update, & validasi per baris atomik
+3. Export Excel (.xlsx) dengan pilihan Sesuai Filter (seluruh halaman hasil filter) & Semua Data
+Pada layar HP (< md), seluruh aksi dikelompokkan dalam tombol menu "Excel".
+
+Parameter opsional:
+- entity_key: kunci entitas pada landing.excel_service.EXCEL_REGISTRY (wajib)
+- readonly: True jika tabel baca-saja (hanya tampilkan Export Excel)
+- datatable_id: id tabel DataTables jika ingin mengambil kata kunci pencarian aktif saat Export Sesuai Filter
+- filter_form_id: id form GET filter jika ada parameter filter server-side
+{% endcomment %}
+<div class="excel-actions-root inline-flex items-center gap-2 relative"
+     data-entity-key="{{ entity_key }}"
+     data-datatable-id="{{ datatable_id|default:'' }}"
+     data-filter-form-id="{{ filter_form_id|default:'' }}"
+     data-template-url="{% url 'landing:excel_template' entity_key %}"
+     data-import-url="{% url 'landing:excel_import' entity_key %}"
+     data-export-url="{% url 'landing:excel_export' entity_key %}">
+
+    <!-- DESKTOP ACTIONS (>= md) -->
+    <div class="hidden md:inline-flex items-center gap-2 flex-wrap">
+        {% if not readonly %}
+        <a href="{% url 'landing:excel_template' entity_key %}"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition">
+            <i class="fa-solid fa-file-arrow-down text-[#0f6b6b]"></i>
+            <span>Unduh Template</span>
+        </a>
+        <button type="button" onclick="openExcelImportModal(this.closest('.excel-actions-root'))"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer">
+            <i class="fa-solid fa-file-import"></i>
+            <span>Import Excel</span>
+        </button>
+        {% endif %}
+
+        <!-- Dropdown Export Excel -->
+        <div class="relative inline-block">
+            <button type="button" onclick="toggleExcelDropdown(this)"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Export Excel</span>
+                <i class="fa-solid fa-chevron-down text-[10px] opacity-80"></i>
+            </button>
+            <div class="excel-dropdown-menu hidden absolute right-0 mt-1.5 w-48 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-40 text-xs">
+                <button type="button" onclick="triggerExcelExport(this.closest('.excel-actions-root'), 'filtered')"
+                    class="w-full text-left px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-filter text-[11px] text-[#0f6b6b]"></i>
+                    <span>Sesuai Filter</span>
+                </button>
+                <button type="button" onclick="triggerExcelExport(this.closest('.excel-actions-root'), 'all')"
+                    class="w-full text-left px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-database text-[11px] text-emerald-600"></i>
+                    <span>Semua Data</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE GROUPED MENU (< md) -->
+    <div class="md:hidden relative inline-block">
+        <button type="button" onclick="toggleExcelDropdown(this)"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Excel</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+        </button>
+        <div class="excel-dropdown-menu hidden absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-40 text-xs">
+            {% if not readonly %}
+            <a href="{% url 'landing:excel_template' entity_key %}"
+                class="flex items-center gap-2 px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold">
+                <i class="fa-solid fa-file-arrow-down text-[#0f6b6b] w-3.5"></i>
+                <span>Unduh Template</span>
+            </a>
+            <button type="button" onclick="openExcelImportModal(this.closest('.excel-actions-root'))"
+                class="w-full text-left flex items-center gap-2 px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-import text-amber-500 w-3.5"></i>
+                <span>Import Excel</span>
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            {% endif %}
+            <button type="button" onclick="triggerExcelExport(this.closest('.excel-actions-root'), 'filtered')"
+                class="w-full text-left flex items-center gap-2 px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold cursor-pointer">
+                <i class="fa-solid fa-filter text-[#0f6b6b] w-3.5"></i>
+                <span>Export: Sesuai Filter</span>
+            </button>
+            <button type="button" onclick="triggerExcelExport(this.closest('.excel-actions-root'), 'all')"
+                class="w-full text-left flex items-center gap-2 px-3.5 py-2 text-slate-700 hover:bg-teal-50 hover:text-[#0f6b6b] font-semibold cursor-pointer">
+                <i class="fa-solid fa-database text-emerald-600 w-3.5"></i>
+                <span>Export: Semua Data</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    if (window.__PORTAL_EXCEL_READY__) return;
+    window.__PORTAL_EXCEL_READY__ = true;
+
+    function getCookie(name) {
+        var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    window.toggleExcelDropdown = function (btn) {
+        var menu = btn.nextElementSibling;
+        if (!menu) return;
+        var wasHidden = menu.classList.contains('hidden');
+        document.querySelectorAll('.excel-dropdown-menu').forEach(function (el) {
+            el.classList.add('hidden');
+        });
+        if (wasHidden) menu.classList.remove('hidden');
+    };
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.excel-actions-root')) {
+            document.querySelectorAll('.excel-dropdown-menu').forEach(function (el) {
+                el.classList.add('hidden');
+            });
+        }
+    });
+
+    window.triggerExcelExport = function (rootEl, mode) {
+        if (!rootEl) return;
+        var baseUrl = rootEl.getAttribute('data-export-url');
+        var dtId = rootEl.getAttribute('data-datatable-id');
+        var formId = rootEl.getAttribute('data-filter-form-id');
+
+        var params = new URLSearchParams();
+        params.set('mode', mode === 'filtered' ? 'filtered' : 'all');
+
+        if (mode === 'filtered') {
+            var curParams = new URLSearchParams(window.location.search);
+            curParams.forEach(function (v, k) {
+                if (v && k !== 'mode') params.set(k, v);
+            });
+
+            if (formId) {
+                var f = document.getElementById(formId);
+                if (f) {
+                    new FormData(f).forEach(function (v, k) {
+                        if (v && String(v).trim() !== '') params.set(k, String(v).trim());
+                    });
+                }
+            }
+
+            if (dtId && window.jQuery && window.jQuery.fn.DataTable && window.jQuery.fn.DataTable.isDataTable('#' + dtId)) {
+                var qVal = window.jQuery('#' + dtId).DataTable().search();
+                if (qVal && qVal.trim() !== '') {
+                    params.set('q', qVal.trim());
+                }
+            }
+        }
+
+        rootEl.querySelectorAll('.excel-dropdown-menu').forEach(function (el) {
+            el.classList.add('hidden');
+        });
+        window.location.href = baseUrl + '?' + params.toString();
+    };
+
+    function ensureModal() {
+        var existing = document.getElementById('excelSharedImportModal');
+        if (existing) return existing;
+
+        var modal = document.createElement('div');
+        modal.id = 'excelSharedImportModal';
+        modal.className = 'hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4';
+        modal.innerHTML =
+            '<div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">' +
+                '<div class="px-5 py-4 bg-[#0f6b6b] text-white flex items-center justify-between">' +
+                    '<div class="flex items-center gap-2.5">' +
+                        '<i class="fa-solid fa-file-excel text-amber-300 text-lg"></i>' +
+                        '<div>' +
+                            '<h3 class="text-sm font-bold leading-tight">Import Data Excel (.xlsx)</h3>' +
+                            '<p class="text-[11px] text-teal-100">Pratinjau otomatis baris baru, pembaruan berdasarkan ID/kode unik, dan validasi per baris.</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button type="button" id="excelModalCloseBtn" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">' +
+                        '<i class="fa-solid fa-xmark"></i>' +
+                    '</button>' +
+                '</div>' +
+                '<div class="p-5 space-y-4 overflow-y-auto text-xs">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">' +
+                        '<span class="text-slate-600">Belum punya format kolom yang sesuai?</span>' +
+                        '<a id="excelModalTemplateLink" href="#" class="text-[#0f6b6b] font-bold hover:underline inline-flex items-center gap-1">' +
+                            '<i class="fa-solid fa-download"></i> Unduh Template (.xlsx)' +
+                        '</a>' +
+                    '</div>' +
+                    '<div>' +
+                        '<label class="block font-bold text-slate-700 mb-1.5">Pilih File Excel (.xlsx)</label>' +
+                        '<input type="file" id="excelModalFileInput" accept=".xlsx" class="w-full text-xs p-2 border border-slate-200 rounded-xl bg-slate-50">' +
+                    '</div>' +
+                    '<div id="excelPreviewArea" class="hidden space-y-3"></div>' +
+                '</div>' +
+                '<div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">' +
+                    '<button type="button" id="excelModalCancelBtn" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>' +
+                    '<button type="button" id="excelPreviewBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold cursor-pointer">Pratinjau Data</button>' +
+                    '<button type="button" id="excelConfirmBtn" class="hidden px-4 py-2 rounded-xl bg-[#0f6b6b] hover:bg-[#005f5f] text-white text-xs font-bold cursor-pointer">Simpan Import</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(modal);
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+        document.getElementById('excelModalCloseBtn').addEventListener('click', closeModal);
+        document.getElementById('excelModalCancelBtn').addEventListener('click', closeModal);
+
+        var activeImportUrl = '';
+
+        function renderPreviewResult(data) {
+            var area = document.getElementById('excelPreviewArea');
+            area.innerHTML = '';
+            area.classList.remove('hidden');
+
+            var summary = document.createElement('div');
+            summary.className = 'grid grid-cols-3 gap-2';
+            summary.innerHTML =
+                '<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><p class="text-[10px] font-bold text-emerald-700 uppercase">Data Baru</p><p class="text-base font-extrabold text-emerald-800">' + (data.new_count || 0) + '</p></div>' +
+                '<div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-center"><p class="text-[10px] font-bold text-blue-700 uppercase">Diperbarui</p><p class="text-base font-extrabold text-blue-800">' + (data.update_count || 0) + '</p></div>' +
+                '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center"><p class="text-[10px] font-bold text-rose-700 uppercase">Kesalahan</p><p class="text-base font-extrabold text-rose-800">' + (data.error_count || 0) + '</p></div>';
+            area.appendChild(summary);
+
+            if (data.errors && data.errors.length > 0) {
+                var errWrap = document.createElement('div');
+                errWrap.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1 max-h-44 overflow-y-auto';
+                var errTitle = document.createElement('p');
+                errTitle.className = 'font-bold';
+                errTitle.textContent = 'Validasi gagal (seluruh import dibatalkan sampai kesalahan diperbaiki):';
+                errWrap.appendChild(errTitle);
+                data.errors.forEach(function (er) {
+                    var p = document.createElement('p');
+                    p.textContent = 'Baris ' + er.row + ': ' + er.message;
+                    errWrap.appendChild(p);
+                });
+                area.appendChild(errWrap);
+            } else if (data.preview_rows && data.preview_rows.length > 0) {
+                var listWrap = document.createElement('div');
+                listWrap.className = 'border border-slate-200 rounded-xl overflow-hidden max-h-44 overflow-y-auto';
+                var tbl = document.createElement('table');
+                tbl.className = 'w-full text-left text-[11px]';
+                tbl.innerHTML = '<thead class="bg-slate-50 border-b border-slate-200"><tr><th class="py-2 px-3">Baris</th><th class="py-2 px-3">Aksi</th><th class="py-2 px-3">Ringkasan Data</th></tr></thead>';
+                var tb = document.createElement('tbody');
+                tb.className = 'divide-y divide-slate-100';
+                data.preview_rows.forEach(function (r) {
+                    var tr = document.createElement('tr');
+                    var td1 = document.createElement('td'); td1.className = 'py-1.5 px-3'; td1.textContent = r.row;
+                    var td2 = document.createElement('td'); td2.className = 'py-1.5 px-3 font-bold'; td2.textContent = r.action;
+                    var td3 = document.createElement('td'); td3.className = 'py-1.5 px-3'; td3.textContent = r.label;
+                    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+                    tb.appendChild(tr);
+                });
+                tbl.appendChild(tb);
+                listWrap.appendChild(tbl);
+                area.appendChild(listWrap);
+            }
+        }
+
+        function sendImportRequest(confirmSave) {
+            var fileInput = document.getElementById('excelModalFileInput');
+            var area = document.getElementById('excelPreviewArea');
+            var confirmBtn = document.getElementById('excelConfirmBtn');
+            if (!fileInput.files || !fileInput.files[0]) {
+                area.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800';
+                area.textContent = 'Silakan pilih berkas .xlsx terlebih dahulu.';
+                area.classList.remove('hidden');
+                return;
+            }
+            var fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            if (confirmSave) fd.append('confirm', '1');
+
+            fetch(activeImportUrl, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                credentials: 'same-origin',
+                body: fd
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                renderPreviewResult(data);
+                if (data.committed) {
+                    confirmBtn.classList.add('hidden');
+                    setTimeout(function () { window.location.reload(); }, 900);
+                } else if (data.ok) {
+                    confirmBtn.classList.remove('hidden');
+                } else {
+                    confirmBtn.classList.add('hidden');
+                }
+            })
+            .catch(function () {
+                area.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800';
+                area.textContent = 'Gagal memproses file Excel.';
+                area.classList.remove('hidden');
+                confirmBtn.classList.add('hidden');
+            });
+        }
+
+        document.getElementById('excelPreviewBtn').addEventListener('click', function () {
+            sendImportRequest(false);
+        });
+        document.getElementById('excelConfirmBtn').addEventListener('click', function () {
+            sendImportRequest(true);
+        });
+
+        modal._setContext = function (templateUrl, importUrl) {
+            activeImportUrl = importUrl;
+            document.getElementById('excelModalTemplateLink').href = templateUrl;
+            document.getElementById('excelModalFileInput').value = '';
+            document.getElementById('excelPreviewArea').classList.add('hidden');
+            document.getElementById('excelPreviewArea').innerHTML = '';
+            document.getElementById('excelConfirmBtn').classList.add('hidden');
+        };
+        return modal;
+    }
+
+    window.openExcelImportModal = function (rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('.excel-dropdown-menu').forEach(function (el) {
+            el.classList.add('hidden');
+        });
+        var modal = ensureModal();
+        modal._setContext(rootEl.getAttribute('data-template-url'), rootEl.getAttribute('data-import-url'));
+        modal.classList.remove('hidden');
+    };
+})();
+</script>

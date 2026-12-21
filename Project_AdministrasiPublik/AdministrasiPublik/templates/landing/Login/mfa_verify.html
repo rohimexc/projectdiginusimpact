@@ -1,0 +1,92 @@
+{% extends 'landing/Login/auth_base.html' %}
+{% block title %}Verifikasi MFA Authenticator - Portal Administrasi Publik{% endblock %}
+
+{% block form_badge %}
+<div class="w-12 h-12 rounded-2xl bg-[#eaf4f4] text-[#0c5a5c] flex items-center justify-center mb-4 border border-[#d6ebeb]">
+    <i class="fa-solid fa-lock text-lg"></i>
+</div>
+{% endblock %}
+
+{% block form_title %}Verifikasi Dua Langkah{% endblock %}
+{% block form_subtitle %}Masukkan kode 6 digit dari aplikasi Authenticator Anda untuk melanjutkan ke portal.{% endblock %}
+
+{% block auth_form %}
+<div class="space-y-5">
+    <!-- Pilihan Mode: Authenticator TOTP vs Kode Pemulihan -->
+    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+        <button type="button" id="tabTotpBtn" onclick="switchMfaMode('totp')"
+            class="py-2 px-3 rounded-lg bg-white text-[#0c5a5c] shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-mobile-screen-button mr-1"></i> Kode Authenticator
+        </button>
+        <button type="button" id="tabRecoveryBtn" onclick="switchMfaMode('recovery')"
+            class="py-2 px-3 rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer">
+            <i class="fa-solid fa-life-ring mr-1"></i> Kode Pemulihan ({{ unused_recovery_count }})
+        </button>
+    </div>
+
+    <form method="POST" action="{% url 'landing:mfa_verify' %}" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" id="mfaModeInput" name="mode" value="totp">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+        <div>
+            <label id="mfaCodeLabel" for="mfaCodeInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Kode Authenticator (6 Digit)
+            </label>
+            <div class="auth-input-wrap flex items-center rounded-xl px-3.5 py-3">
+                <i class="fa-solid fa-shield-halved text-slate-400 text-sm mr-3 shrink-0"></i>
+                <input type="text" id="mfaCodeInput" name="code" required autofocus autocomplete="one-time-code"
+                    placeholder="123456"
+                    class="auth-input-field w-full text-sm font-mono font-bold tracking-[0.25em] text-slate-800">
+            </div>
+            <p id="mfaCodeHint" class="text-[11px] text-slate-400 mt-1.5">
+                Buka Google/Microsoft Authenticator pada perangkat Anda.
+            </p>
+        </div>
+
+        <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-[#0c5a5c] hover:bg-[#094749] text-white font-bold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Verifikasi &amp; Masuk</span>
+        </button>
+    </form>
+
+    <div class="pt-1 flex items-center justify-between text-xs">
+        <a href="{% url 'landing:logout' %}" class="text-slate-500 hover:text-rose-600 font-semibold transition">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Keluar / Ganti Akun
+        </a>
+    </div>
+</div>
+
+<script>
+    function switchMfaMode(mode) {
+        var modeInput = document.getElementById('mfaModeInput');
+        var label = document.getElementById('mfaCodeLabel');
+        var input = document.getElementById('mfaCodeInput');
+        var hint = document.getElementById('mfaCodeHint');
+        var tabTotp = document.getElementById('tabTotpBtn');
+        var tabRec = document.getElementById('tabRecoveryBtn');
+
+        modeInput.value = mode;
+        input.value = '';
+        if (mode === 'recovery') {
+            label.textContent = 'Kode Pemulihan Sekali Pakai';
+            input.placeholder = 'XXXX-XXXX';
+            input.classList.remove('tracking-[0.25em]');
+            input.classList.add('tracking-[0.15em]');
+            hint.textContent = 'Gunakan salah satu kode pemulihan 8 karakter yang Anda simpan saat aktivasi.';
+            tabRec.className = 'py-2 px-3 rounded-lg bg-white text-[#0c5a5c] shadow-xs transition cursor-pointer';
+            tabTotp.className = 'py-2 px-3 rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        } else {
+            label.textContent = 'Kode Authenticator (6 Digit)';
+            input.placeholder = '123456';
+            input.classList.remove('tracking-[0.15em]');
+            input.classList.add('tracking-[0.25em]');
+            hint.textContent = 'Buka Google/Microsoft Authenticator pada perangkat Anda.';
+            tabTotp.className = 'py-2 px-3 rounded-lg bg-white text-[#0c5a5c] shadow-xs transition cursor-pointer';
+            tabRec.className = 'py-2 px-3 rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer';
+        }
+        input.focus();
+    }
+</script>
+{% endblock %}

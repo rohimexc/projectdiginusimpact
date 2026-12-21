@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static portal_extras %}
 
-{% block title %}Data Tenaga Pengajar (Dosen) - Administrasi Publik{% endblock %}
+{% block title %}{% t 'Data Tenaga Pengajar (Dosen) - Administrasi Publik' 'Faculty Members (Lecturers) - Public Administration' %}{% endblock %}
 
 {% block content %}
 <!-- Background Halaman Putih Bersih -->
@@ -13,19 +13,19 @@
             <nav class="flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
                 <a href="{% url 'landing:landing_home' %}" class="flex items-center gap-1.5 hover:text-teal-700 font-medium transition text-slate-600">
                     <i class="fa-solid fa-house text-amber-500 text-[11px]"></i>
-                    <span>Beranda</span>
+                    <span>{% t 'Beranda' 'Home' %}</span>
                 </a>
                 <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
-                <span class="text-teal-800 font-semibold">Tenaga Pengajar (Dosen)</span>
+                <span class="text-teal-800 font-semibold">{% t 'Tenaga Pengajar (Dosen)' 'Lecturers' %}</span>
             </nav>
         </div>
 
         <!-- Header Judul Halaman Konsisten dengan Galeri -->
         <div class="text-center space-y-3 max-w-2xl mx-auto" data-aos="fade-down" data-aos-duration="700">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-tight">Tenaga Pengajar</h1>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-tight">{% t 'Tenaga Pengajar' 'Lecturers' %}</h1>
             <div class="w-24 h-1.5 bg-amber-400 rounded-full mx-auto"></div>
             <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                Daftar Dosen Pengajar Program Studi Administrasi Publik FISIP Universitas Tadulako.
+                {% t 'Daftar Dosen Pengajar Program Studi Administrasi Publik FISIP Universitas Tadulako.' 'List of Lecturers in the Public Administration Study Program, FISIP Universitas Tadulako.' %}
             </p>
         </div>
 
@@ -38,7 +38,7 @@
                 
                 <button type="submit" class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#065864] hover:bg-[#044650] text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm shrink-0 transition cursor-pointer">
                     <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    <span>Cari</span>
+                    <span>{% t 'Cari' 'Search' %}</span>
                 </button>
             </div>
 
