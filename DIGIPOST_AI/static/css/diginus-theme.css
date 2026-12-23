@@ -1,0 +1,297 @@
+/* ============================================================================
+   COLOR PALETTE - DIGINUS (Light & Dark Mode)
+   ============================================================================ */
+:root,
+[data-theme="light"] {
+  /* Core Brand Palette */
+  --navy: #142b50;         /* Heading, navigasi, footer */
+  --brand: #1454e9;        /* Identitas logo, link, elemen interaktif */
+  --teal: #0a829e;         /* Tombol utama, highlight, icon */
+  --teal-hover: #086b82;
+  --gold: #ffba49;         /* CTA promosi, harga, penawaran, aksen */
+  --sky: #cfe3f3;          /* Background hero dan section */
+  --ice: #f0f7fc;          /* Background halaman */
+  --white: #ffffff;        /* Card, form, dan konten */
+
+  /* Mapped UI Tokens */
+  --paper: #f0f7fc;
+  --surface: #ffffff;
+  --ink: #142b50;
+  --body-stone: #354c6e;
+  --muted: #556d91;
+  --line: #c7dcec;
+  --sand: #cfe3f3;
+  --accent: #1454e9;
+  --accent-hover: #0f43bf;
+  --accent-soft: rgba(20, 84, 233, 0.1);
+  --teal-soft: rgba(10, 130, 158, 0.11);
+  --gold-soft: rgba(255, 186, 73, 0.24);
+  --gold-ink: #142b50;
+
+  /* Header, Footer & Hero */
+  --nav-bg: #142b50;
+  --nav-border: #1e3b6b;
+  --nav-text: #f0f7fc;
+  --nav-muted: #b7d2eb;
+  --nav-tab-bg: rgba(207, 227, 243, 0.14);
+  --nav-tab-active-bg: #ffffff;
+  --nav-tab-active-text: #142b50;
+  --hero-bg: #cfe3f3;
+
+  /* Semantic Status */
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.11);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.13);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+
+  /* Controls & Surface */
+  --btn-primary-bg: #0a829e;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #086b82;
+  --code-bg: #e8f2fa;
+  --code-text: #142b50;
+  --backdrop: rgba(20, 43, 80, 0.52);
+  --shadow-sm: 0 1px 3px rgba(20, 43, 80, 0.08);
+  --shadow-md: 0 14px 36px rgba(20, 43, 80, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  /* Core Brand Palette (Dark Derivatives) */
+  --navy: #0a162c;
+  --brand: #4d86ff;
+  --teal: #1ca3c2;
+  --teal-hover: #29b6d6;
+  --gold: #ffba49;
+  --sky: #142b50;
+  --ice: #081224;
+  --white: #0f203d;
+
+  /* Mapped UI Tokens */
+  --paper: #081224;
+  --surface: #0f203d;
+  --ink: #f0f7fc;
+  --body-stone: #cfe3f3;
+  --muted: #8faad0;
+  --line: #1e3a66;
+  --sand: #142b50;
+  --accent: #4d86ff;
+  --accent-hover: #6c9cff;
+  --accent-soft: rgba(77, 134, 255, 0.18);
+  --teal-soft: rgba(28, 163, 194, 0.18);
+  --gold-soft: rgba(255, 186, 73, 0.18);
+  --gold-ink: #ffba49;
+
+  /* Header, Footer & Hero */
+  --nav-bg: #0b1830;
+  --nav-border: #1e3a66;
+  --nav-text: #f0f7fc;
+  --nav-muted: #9eb9db;
+  --nav-tab-bg: #142b50;
+  --nav-tab-active-bg: #1ca3c2;
+  --nav-tab-active-text: #ffffff;
+  --hero-bg: #142b50;
+
+  /* Semantic Status */
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+
+  /* Controls & Surface */
+  --btn-primary-bg: #1ca3c2;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #29b6d6;
+  --code-bg: #081224;
+  --code-text: #cfe3f3;
+  --backdrop: rgba(4, 10, 22, 0.78);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+
+/* Base Layout & Typography */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+code, pre, .mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.navbar {
+  background-color: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  color: var(--nav-text);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--nav-text);
+  text-decoration: none;
+}
+
+.navbar-brand i {
+  color: var(--gold);
+}
+
+.container {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-subtitle {
+  margin: 0 0 1.25rem 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--body-stone);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="time"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+input.mono, textarea.mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+
+.btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--nav-tab-bg);
+  color: var(--nav-text);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.badge-success {
+  background-color: var(--success-soft);
+  color: var(--success);
+}
+
+.badge-warning {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.alert-success {
+  background-color: var(--success-soft);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.alert-danger {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}

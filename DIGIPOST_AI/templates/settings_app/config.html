@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Konfigurasi — DigiPost AI{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 class="card-title">Konfigurasi DigiPost AI</h1>
+      <p class="card-subtitle">Atur provider AI, kredensial Instagram Graph API, whitelist nomor WhatsApp admin, dan jadwal riset harian.</p>
+    </div>
+    <span class="badge {% if config.ai_provider == 'gemini' %}badge-success{% else %}badge-warning{% endif %}">
+      <i class="fa-solid fa-microchip"></i>
+      Provider Aktif: {{ config.get_ai_provider_display }}
+    </span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.ai_provider.id_for_label }}">Provider AI Aktif</label>
+        {{ form.ai_provider }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.daily_research_hour.id_for_label }}">Jam Riset Harian</label>
+        {{ form.daily_research_hour }}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.gemini_api_key.id_for_label }}">Gemini API Key</label>
+        {{ form.gemini_api_key }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.openai_api_key.id_for_label }}">OpenAI API Key</label>
+        {{ form.openai_api_key }}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.ig_business_account_id.id_for_label }}">Instagram Business Account ID</label>
+        {{ form.ig_business_account_id }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.ig_access_token.id_for_label }}">Instagram Graph API Access Token</label>
+        {{ form.ig_access_token }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.whitelist_wa_numbers.id_for_label }}">Whitelist Nomor WhatsApp Admin</label>
+      {{ form.whitelist_wa_numbers }}
+      <small style="color: var(--muted);">Pisahkan dengan koma, gunakan format kode negara (contoh: <code>6281234567890</code>).</small>
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.rss_feeds.id_for_label }}">Sumber RSS Berita / Tren (1 URL per baris)</label>
+      {{ form.rss_feeds }}
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0;">
+    <h2 class="card-title" style="font-size: 1.05rem;">Pengaturan Desain Flyer Instagram</h2>
+    <p class="card-subtitle">Atur rasio, logo header, footer, tema warna, dan catatan khusus untuk desain flyer AI.</p>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.design_ratio.id_for_label }}">Rasio Desain IG</label>
+        {{ form.design_ratio }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.logo_header.id_for_label }}">Logo Header (PNG/JPG)</label>
+        {{ form.logo_header }}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.header_text.id_for_label }}">Teks Header (jika tanpa logo)</label>
+        {{ form.header_text }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.footer_text.id_for_label }}">Teks Footer</label>
+        {{ form.footer_text }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.color_theme.id_for_label }}">Tema Warna Desain</label>
+      {{ form.color_theme }}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.design_notes.id_for_label }}">Note Khusus Desain</label>
+      {{ form.design_notes }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi
+    </button>
+  </form>
+</div>
+{% endblock %}
