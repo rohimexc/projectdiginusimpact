@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Kirim Pesan — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">02 &middot; PENGIRIMAN</div>
+    <h1 class="hero-title">Kirim Pesan</h1>
+    <p class="hero-subtitle">Kirim langsung, lewat antrian anti-banned, atau jadwalkan otomatis.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Device Siap Kirim</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ connected_count }} / {{ devices|length }}</span>
+      <span class="badge badge-success">Aktif</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Template Pesan</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ templates_list|length }}</span>
+      <span class="badge badge-teal">Siap</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Antrian Queue</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ pending_queue }}</span>
+      <span class="badge badge-warning">Pending</span>
+    </div>
+  </div>
+</div>
+
+<!-- Form Kirim Pesan / Media -->
+<section class="card">
+  <div class="mb-2">
+    <div class="hero-eyebrow">02 &middot; TES &amp; JADWAL PENGIRIMAN</div>
+    <h2 style="font-size: 1.15rem; margin-bottom: 0.2rem;">Kirim Pesan / Media</h2>
+    <p class="text-sm text-muted" style="margin-bottom: 0;">Kirim langsung, masukkan ke antrian anti-banned, atau jadwalkan untuk waktu tertentu.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" data-loading="true" novalidate>
+    {% csrf_token %}
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="sendDeviceSelect">Pilih Device</label>
+        <select id="sendDeviceSelect" name="device_id" class="form-select" required>
+          {% for dev in devices %}
+            <option value="{{ dev.pk }}">{{ dev.label }} ({{ dev.device_id }} — {{ dev.get_status_display }})</option>
+          {% empty %}
+            <option value="">Belum ada device</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="targetModeSelect">Mode Tujuan</label>
+        <select id="targetModeSelect" name="target_mode" class="form-select">
+          <option value="manual">Nomor / Group ID</option>
+          <option value="contact">Pilih dari Kontak</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" id="manualTargetGroup">
+      <label class="form-label" for="toNumberInput">Nomor Tujuan / Group ID</label>
+      <input
+        type="text"
+        id="toNumberInput"
+        name="to_number"
+        class="form-control mono"
+        placeholder="081234567890 atau 120363...@g.us"
+      >
+    </div>
+
+    <div class="form-group" id="contactTargetGroup" style="display: none;">
+      <label class="form-label" for="contactSelect">Pilih Kontak Tersimpan</label>
+      <select id="contactSelect" name="contact_phone" class="form-select">
+        <option value="">-- Pilih Kontak --</option>
+        {% for c in contacts %}
+          <option value="{{ c.phone_number }}">{{ c.name }} ({{ c.phone_number }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="templateSelect">Pakai Template <span class="text-muted">(Opsional)</span></label>
+        <select id="templateSelect" class="form-select">
+          <option value="">Pilih template</option>
+          {% for tpl in templates_list %}
+            <option value="{{ tpl.pk }}">{{ tpl.title }} ({{ tpl.get_msg_type_display }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="scheduledAtInput">Jadwalkan Kirim <span class="text-muted">(Opsional)</span></label>
+        <input type="datetime-local" id="scheduledAtInput" name="scheduled_at" class="form-control mono">
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="mediaUrlInput">URL Media <span class="text-muted">(Opsional)</span></label>
+        <input
+          type="url"
+          id="mediaUrlInput"
+          name="media_url"
+          class="form-control mono"
+          placeholder="https://example.com/gambar.jpg atau upload di bawah"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="mediaTypeSelect">Tipe Media</label>
+        <select id="mediaTypeSelect" name="media_type" class="form-select">
+          <option value="image">Gambar</option>
+          <option value="document">Dokumen / PDF</option>
+          <option value="text">Teks Saja</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="mediaFileInput">Upload File Media <span class="text-muted">(Maks 20 MB, otomatis isi URL &amp; nama)</span></label>
+        <div style="border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem;">
+          <input type="file" id="mediaFileInput" name="media_file" style="width: 100%; font-size: 0.86rem;">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="docNameInput">Nama File Dokumen <span class="text-muted">(Otomatis / Opsional)</span></label>
+        <input
+          type="text"
+          id="docNameInput"
+          name="doc_name"
+          class="form-control"
+          placeholder="Otomatis dari file yang diupload / URL"
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="messageInput">Isi Pesan / Caption</label>
+      <textarea
+        id="messageInput"
+        name="message"
+        class="form-control"
+        rows="4"
+        placeholder="Halo, ini tes pesan dari DigiHub WA!"
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary" data-loading-text="Mengirim...">
+      <i class="fa-solid fa-paper-plane"></i> Kirim Sekarang
+    </button>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const templatesData = JSON.parse('{{ templates_json|escapejs }}');
+    const templatesMap = {};
+    templatesData.forEach((t) => { templatesMap[String(t.id)] = t; });
+
+    const targetModeSelect = document.getElementById("targetModeSelect");
+    const manualGroup = document.getElementById("manualTargetGroup");
+    const contactGroup = document.getElementById("contactTargetGroup");
+
+    if (targetModeSelect) {
+      targetModeSelect.addEventListener("change", function () {
+        const isContact = targetModeSelect.value === "contact";
+        manualGroup.style.display = isContact ? "none" : "block";
+        contactGroup.style.display = isContact ? "block" : "none";
+      });
+    }
+
+    const templateSelect = document.getElementById("templateSelect");
+    const msgInput = document.getElementById("messageInput");
+    const mediaUrlInput = document.getElementById("mediaUrlInput");
+    const mediaTypeSelect = document.getElementById("mediaTypeSelect");
+
+    if (templateSelect) {
+      templateSelect.addEventListener("change", function () {
+        const tpl = templatesMap[templateSelect.value];
+        if (!tpl) return;
+        if (msgInput) msgInput.value = tpl.content || "";
+        if (mediaUrlInput && tpl.media_url) mediaUrlInput.value = tpl.media_url;
+        if (mediaTypeSelect) {
+          mediaTypeSelect.value = tpl.msg_type === "file" ? "document" : tpl.msg_type;
+        }
+      });
+    }
+
+    const mediaFileInput = document.getElementById("mediaFileInput");
+    const docNameInput = document.getElementById("docNameInput");
+    if (mediaFileInput && docNameInput) {
+      mediaFileInput.addEventListener("change", function () {
+        const file = mediaFileInput.files && mediaFileInput.files[0];
+        if (file) {
+          docNameInput.value = file.name;
+          if (file.type && !file.type.startsWith("image/") && mediaTypeSelect) {
+            mediaTypeSelect.value = "document";
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

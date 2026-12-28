@@ -1,0 +1,22 @@
+# Systemd Unit for Django + Gunicorn (DigiHub WA)
+# Simpan sebagai: /etc/systemd/system/gunicorn-digihub.service
+
+[Unit]
+Description=Gunicorn daemon for DigiHub WA
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/digihub-wa
+EnvironmentFile=/var/www/digihub-wa/.env
+ExecStart=/var/www/digihub-wa/venv/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --bind unix:/run/gunicorn-digihub.sock \
+          config.wsgi:application
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Flyer AI — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">TOOLS &middot; KONTEN AI</div>
+    <h1 class="hero-title">Flyer AI</h1>
+    <p class="hero-subtitle">Buat flyer siap posting dari ide konten atau promo dengan Brand Kit &amp; Google Fonts.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Bot Flyer AI</div>
+    <div class="kpi-row">
+      <span class="kpi-value">Aktif</span>
+      <span class="badge badge-teal">WA Tool</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Rasio Default</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono" id="kpiRatioLabel">4:5</span>
+      <span class="badge badge-warning">Brand Kit</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Flyer Dibuat</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono" id="kpiFlyerCount">0</span>
+      <span class="badge badge-teal">Riwayat</span>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Pill Tabs -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <button type="button" class="btn btn-sm btn-primary flyer-tab-btn" data-tab="brand">
+    <i class="fa-solid fa-palette"></i> Brand Kit
+  </button>
+  <button type="button" class="btn btn-sm btn-outline flyer-tab-btn" data-tab="ideas">
+    <i class="fa-solid fa-lightbulb"></i> Rekomendasi Konten
+  </button>
+  <button type="button" class="btn btn-sm btn-outline flyer-tab-btn" data-tab="calendar">
+    <i class="fa-regular fa-calendar"></i> Kalender Konten
+  </button>
+  <button type="button" class="btn btn-sm btn-outline flyer-tab-btn" data-tab="create">
+    <i class="fa-solid fa-wand-magic-sparkles"></i> Buat Flyer
+  </button>
+</div>
+
+<div class="grid grid-aside" style="grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr); align-items: start;">
+  <!-- Kolom Kiri: Panel Tab -->
+  <div>
+    <!-- Tab 1: Brand Kit -->
+    <section class="card flyer-tab-panel" id="panel-brand">
+      <div class="mb-2">
+        <div class="hero-eyebrow">IDENTITAS VISUAL PER AKUN</div>
+        <h2 style="font-size: 1.1rem; margin-bottom: 0.2rem;">Brand Kit, Font &amp; Pengaturan Bot WA</h2>
+        <p class="text-sm text-muted" style="margin-bottom: 0;">
+          Otomatis diterapkan saat mencetak flyer PNG di browser maupun WhatsApp.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="bkHeader">Header Brand</label>
+        <input type="text" id="bkHeader" class="form-control" value="DigiHub WA">
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="bkFooter">Footer Sosial Media</label>
+          <input type="text" id="bkFooter" class="form-control mono" value="diginus.web.id">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bkRatio">Rasio Default</label>
+          <select id="bkRatio" class="form-select">
+            <option value="4:5" selected>4:5 (Feed Instagram)</option>
+            <option value="1:1">1:1 (Square)</option>
+            <option value="9:16">9:16 (Story / Status WA)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="bkColor1">Warna 1 (Gradient)</label>
+          <div class="flex gap-1 items-center">
+            <input type="color" id="bkColor1" value="#142b50" style="width: 44px; height: 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
+            <input type="text" id="bkColor1Hex" class="form-control mono" value="#142b50">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bkColor2">Warna 2 (Gradient)</label>
+          <div class="flex gap-1 items-center">
+            <input type="color" id="bkColor2" value="#0a829e" style="width: 44px; height: 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
+            <input type="text" id="bkColor2Hex" class="form-control mono" value="#0a829e">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="bkBgMode">Background Desain</label>
+          <select id="bkBgMode" class="form-select">
+            <option value="gradient" selected>Diagonal Gradient</option>
+            <option value="solid">Warna Solid</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bkCtaColor">Warna Tombol CTA</label>
+          <input type="color" id="bkCtaColor" value="#ffba49" style="width: 100%; height: 42px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
+        </div>
+      </div>
+
+      <button type="button" id="saveBrandKitBtn" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-floppy-disk"></i> Simpan Brand Kit
+      </button>
+    </section>
+
+    <!-- Tab 2: Rekomendasi Konten -->
+    <section class="card flyer-tab-panel" id="panel-ideas" style="display: none;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-lightbulb"></i> Rekomendasi Ide Konten UMKM</h3>
+      </div>
+      <div class="checklist">
+        <div class="checklist-item">
+          <div>
+            <strong>Promo Flash Sale Akhir Pekan</strong>
+            <div class="text-sm text-muted">Diskon khusus 24 jam + bonus gratis ongkir untuk pelanggan WA.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm use-idea-btn"
+            data-title="Flash Sale Akhir Pekan!"
+            data-sub="Nikmati potongan harga spesial khusus pemesanan lewat WhatsApp hari ini."
+            data-p1="Diskon hingga 30% semua produk"
+            data-p2="Gratis ongkir minimal belanja Rp 100rb"
+            data-cta="Pesan Sekarang">Pakai Ide</button>
+        </div>
+        <div class="checklist-item">
+          <div>
+            <strong>Edukasi Produk &amp; Testimoni</strong>
+            <div class="text-sm text-muted">Bangun kepercayaan pelanggan dengan 2 manfaat utama produk Anda.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm use-idea-btn"
+            data-title="Kenapa Pilih Produk Kami?"
+            data-sub="Solusi praktis dan terpercaya untuk kebutuhan bisnis Anda setiap hari."
+            data-p1="Kualitas teruji &amp; garansi resmi"
+            data-p2="Respon cepat langsung dari tim CS"
+            data-cta="Konsultasi Gratis">Pakai Ide</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Kalender Konten -->
+    <section class="card flyer-tab-panel" id="panel-calendar" style="display: none;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-regular fa-calendar"></i> Kalender Konten Mingguan</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Tema Konten</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Senin</td><td>Edukasi &amp; Tips</td><td>Engagement</td></tr>
+            <tr><td>Rabu</td><td>Testimoni Pelanggan</td><td>Trust</td></tr>
+            <tr><td>Jumat</td><td>Promo Akhir Pekan</td><td>Konversi WA</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: Buat Flyer -->
+    <section class="card flyer-tab-panel" id="panel-create" style="display: none;">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Isi Konten Flyer</h3>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="flTitle">Judul Utama Flyer</label>
+        <input type="text" id="flTitle" class="form-control" value="Judul Utama Flyer Anda">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="flSubtitle">Subjudul Ringkas</label>
+        <textarea id="flSubtitle" class="form-control" rows="2">Subjudul ringkas yang menjelaskan manfaat utama konten.</textarea>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="flPoint1">Poin Penting 1</label>
+          <input type="text" id="flPoint1" class="form-control" value="Poin penting pertama yang padat">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="flPoint2">Poin Penting 2</label>
+          <input type="text" id="flPoint2" class="form-control" value="Poin kedua mudah dibaca">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="flCta">Teks Tombol CTA</label>
+        <input type="text" id="flCta" class="form-control" value="Hubungi Kami Sekarang">
+      </div>
+
+      <div class="flex gap-1" style="flex-wrap: wrap;">
+        <button type="button" id="downloadFlyerBtn" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-download"></i> Unduh Flyer PNG
+        </button>
+        <button type="button" id="copyFlyerCaptionBtn" class="btn btn-outline btn-sm">
+          <i class="fa-regular fa-copy"></i> Salin Caption WA
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Kolom Kanan: LIVE PREVIEW EXACT RENDER -->
+  <section class="card" style="text-align: center;">
+    <div style="text-align: left;" class="mb-2">
+      <div class="hero-eyebrow">LIVE PREVIEW &middot; EXACT RENDER</div>
+      <h3 style="font-size: 1.05rem; margin-bottom: 0.15rem;">Contoh Desain Flyer</h3>
+      <p id="previewMetaText" class="text-sm text-muted mono" style="margin-bottom: 0;">Render PNG Asli &middot; 1080&times;1350 px &middot; Rasio 4:5</p>
+    </div>
+
+    <canvas
+      id="flyerCanvas"
+      width="1080"
+      height="1350"
+      style="width: 100%; max-width: 340px; border-radius: var(--radius); box-shadow: var(--shadow-md);"
+    ></canvas>
+
+    <div class="mt-2 flex gap-1" style="justify-content: center; flex-wrap: wrap;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('downloadFlyerBtn').click()">
+        <i class="fa-solid fa-download"></i> Unduh PNG
+      </button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById("flyerCanvas");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    const STORAGE_KEY = "digihub_flyer_brand_kit";
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll(".flyer-tab-btn");
+    const tabPanels = document.querySelectorAll(".flyer-tab-panel");
+    function openTab(tabName) {
+      tabBtns.forEach((b) => {
+        const active = b.getAttribute("data-tab") === tabName;
+        b.className = "btn btn-sm flyer-tab-btn " + (active ? "btn-primary" : "btn-outline");
+      });
+      tabPanels.forEach((p) => {
+        p.style.display = p.id === "panel-" + tabName ? "block" : "none";
+      });
+    }
+    tabBtns.forEach((b) => b.addEventListener("click", () => openTab(b.getAttribute("data-tab"))));
+
+    // Use Idea buttons
+    document.querySelectorAll(".use-idea-btn").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        document.getElementById("flTitle").value = btn.getAttribute("data-title");
+        document.getElementById("flSubtitle").value = btn.getAttribute("data-sub");
+        document.getElementById("flPoint1").value = btn.getAttribute("data-p1");
+        document.getElementById("flPoint2").value = btn.getAttribute("data-p2");
+        document.getElementById("flCta").value = btn.getAttribute("data-cta");
+        openTab("create");
+        renderFlyer();
+      });
+    });
+
+    // Sync color pickers with hex inputs
+    const c1 = document.getElementById("bkColor1");
+    const c1Hex = document.getElementById("bkColor1Hex");
+    const c2 = document.getElementById("bkColor2");
+    const c2Hex = document.getElementById("bkColor2Hex");
+    if (c1 && c1Hex) {
+      c1.addEventListener("input", () => { c1Hex.value = c1.value; renderFlyer(); });
+      c1Hex.addEventListener("input", () => { if (/^#[0-9a-fA-F]{6}$/.test(c1Hex.value)) { c1.value = c1Hex.value; renderFlyer(); } });
+    }
+    if (c2 && c2Hex) {
+      c2.addEventListener("input", () => { c2Hex.value = c2.value; renderFlyer(); });
+      c2Hex.addEventListener("input", () => { if (/^#[0-9a-fA-F]{6}$/.test(c2Hex.value)) { c2.value = c2Hex.value; renderFlyer(); } });
+    }
+
+    // Load saved Brand Kit
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) {
+        if (saved.header) document.getElementById("bkHeader").value = saved.header;
+        if (saved.footer) document.getElementById("bkFooter").value = saved.footer;
+        if (saved.ratio) document.getElementById("bkRatio").value = saved.ratio;
+        if (saved.color1) { c1.value = saved.color1; c1Hex.value = saved.color1; }
+        if (saved.color2) { c2.value = saved.color2; c2Hex.value = saved.color2; }
+        if (saved.bgMode) document.getElementById("bkBgMode").value = saved.bgMode;
+        if (saved.ctaColor) document.getElementById("bkCtaColor").value = saved.ctaColor;
+      }
+    } catch (_err) {}
+
+    document.getElementById("saveBrandKitBtn").addEventListener("click", function () {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        header: document.getElementById("bkHeader").value,
+        footer: document.getElementById("bkFooter").value,
+        ratio: document.getElementById("bkRatio").value,
+        color1: c1.value,
+        color2: c2.value,
+        bgMode: document.getElementById("bkBgMode").value,
+        ctaColor: document.getElementById("bkCtaColor").value,
+      }));
+      window.showToast("Brand Kit berhasil disimpan.", "success");
+    });
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || "").split(" ");
+      let line = "";
+      let currY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (context.measureText(testLine).width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, currY);
+          line = words[n] + " ";
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      context.fillText(line.trim(), x, currY);
+      return currY;
+    }
+
+    function renderFlyer() {
+      if (!ctx || !canvas) return;
+      const ratio = document.getElementById("bkRatio").value || "4:5";
+      const dims = {
+        "4:5": [1080, 1350],
+        "1:1": [1080, 1080],
+        "9:16": [1080, 1920],
+      };
+      const [W, H] = dims[ratio] || [1080, 1350];
+      canvas.width = W;
+      canvas.height = H;
+      document.getElementById("kpiRatioLabel").textContent = ratio;
+      document.getElementById("previewMetaText").textContent =
+        "Render PNG Asli · " + W + "×" + H + " px · Rasio " + ratio;
+
+      const headerTxt = document.getElementById("bkHeader").value.trim() || "DigiHub WA";
+      const footerTxt = document.getElementById("bkFooter").value.trim() || "diginus.web.id";
+      const bgMode = document.getElementById("bkBgMode").value;
+      const col1 = c1.value || "#142b50";
+      const col2 = c2.value || "#0a829e";
+      const ctaCol = document.getElementById("bkCtaColor").value || "#ffba49";
+
+      const title = document.getElementById("flTitle").value.trim() || "Judul Utama Flyer Anda";
+      const sub = document.getElementById("flSubtitle").value.trim() || "Subjudul ringkas yang menjelaskan manfaat utama konten.";
+      const p1 = document.getElementById("flPoint1").value.trim() || "Poin penting pertama yang padat";
+      const p2 = document.getElementById("flPoint2").value.trim() || "Poin kedua mudah dibaca";
+      const cta = document.getElementById("flCta").value.trim() || "Hubungi Kami Sekarang";
+
+      // Background
+      if (bgMode === "gradient") {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, col1);
+        grad.addColorStop(1, col2);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = col1;
+      }
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle decorative circles
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      ctx.beginPath();
+      ctx.arc(W - 140, 220, 240, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(160, H - 220, 200, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Header Brand
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(headerTxt, 90, 120);
+
+      // Main Title
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 74px 'Plus Jakarta Sans', sans-serif";
+      const afterTitle = wrapText(ctx, title, 90, 290, W - 180, 88);
+
+      // Subtitle
+      ctx.fillStyle = "#cfe3f3";
+      ctx.font = "500 38px 'Plus Jakarta Sans', sans-serif";
+      const afterSub = wrapText(ctx, sub, 90, afterTitle + 75, W - 180, 52);
+
+      // Bullet points card
+      const boxY = afterSub + 70;
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.roundRect(90, boxY, W - 180, 200, 24);
+      ctx.fill();
+
+      ctx.fillStyle = ctaCol;
+      ctx.beginPath();
+      ctx.arc(135, boxY + 70, 10, 0, Math.PI * 2);
+      ctx.arc(135, boxY + 135, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 34px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(p1, 165, boxY + 82);
+      ctx.fillText(p2, 165, boxY + 147);
+
+      // CTA Pill Button
+      const ctaY = boxY + 255;
+      ctx.font = "bold 34px 'Plus Jakarta Sans', sans-serif";
+      const btnW = Math.min(Math.max(ctx.measureText(cta).width + 90, 340), W - 180);
+      ctx.fillStyle = ctaCol;
+      ctx.beginPath();
+      ctx.roundRect(90, ctaY, btnW, 88, 44);
+      ctx.fill();
+
+      ctx.fillStyle = "#142b50";
+      ctx.fillText(cta, 135, ctaY + 56);
+
+      // Footer strip
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(0, H - 110, W, 110);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 30px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(footerTxt, W / 2, H - 45);
+      ctx.textAlign = "left";
+    }
+
+    let madeCount = 0;
+    document.getElementById("downloadFlyerBtn").addEventListener("click", function () {
+      const link = document.createElement("a");
+      link.download = "flyer-digihub-wa.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      madeCount += 1;
+      document.getElementById("kpiFlyerCount").textContent = String(madeCount);
+      window.showToast("Flyer PNG berhasil diunduh.", "success");
+    });
+
+    document.getElementById("copyFlyerCaptionBtn").addEventListener("click", function () {
+      const title = document.getElementById("flTitle").value.trim();
+      const sub = document.getElementById("flSubtitle").value.trim();
+      const p1 = document.getElementById("flPoint1").value.trim();
+      const p2 = document.getElementById("flPoint2").value.trim();
+      const cta = document.getElementById("flCta").value.trim();
+      const caption = "*" + title + "*\n" + sub + "\n\n• " + p1 + "\n• " + p2 + "\n\n" + cta;
+      window.copyText(caption, "Caption Flyer");
+    });
+
+    ["bkHeader", "bkFooter", "bkRatio", "bkBgMode", "bkCtaColor", "flTitle", "flSubtitle", "flPoint1", "flPoint2", "flCta"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", renderFlyer);
+        el.addEventListener("change", renderFlyer);
+      }
+    });
+
+    renderFlyer();
+  });
+</script>
+{% endblock %}

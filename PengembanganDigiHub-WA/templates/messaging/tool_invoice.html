@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice WhatsApp — DigiHub WA{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">TOOLS &middot; INVOICE</div>
+    <h1 class="hero-title">Invoice WhatsApp</h1>
+    <p class="hero-subtitle">Buat ringkasan tagihan pelanggan dan kirim langsung ke WhatsApp.</p>
+  </div>
+</section>
+
+<div class="grid grid-2" style="align-items: start;">
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa-solid fa-receipt"></i> Buat &amp; Kirim Invoice</h3>
+    </div>
+    <form method="post" data-loading="true">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="invDevice">Perangkat Pengirim</label>
+        <select id="invDevice" name="device_id" class="form-select" required>
+          {% for dev in devices %}
+            <option value="{{ dev.pk }}">{{ dev.label }} ({{ dev.device_id }} — {{ dev.get_status_display }})</option>
+          {% empty %}
+            <option value="">Belum ada perangkat</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-2" style="align-items: start;">
+        <div class="form-group">
+          <label class="form-label" for="invNo">Nomor Invoice</label>
+          <input type="text" id="invNo" name="invoice_no" class="form-control mono" placeholder="INV-2026-001">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="invPhone">Nomor WA Pelanggan</label>
+          <input type="text" id="invPhone" name="to_number" class="form-control mono" placeholder="081234567890" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="invCustomer">Nama Pelanggan</label>
+        <input type="text" id="invCustomer" name="customer_name" class="form-control" placeholder="Budi Santoso" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="invItem">Rincian Item / Layanan</label>
+        <input type="text" id="invItem" name="item_desc" class="form-control" placeholder="Paket Layanan Diginus 1 Bulan">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="invAmount">Total Tagihan (Rp)</label>
+        <input type="text" id="invAmount" name="amount" class="form-control mono" placeholder="250.000" required>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading-text="Mengirim Invoice...">
+        <i class="fa-solid fa-paper-plane"></i> Kirim Invoice ke WA
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Live Preview Invoice</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('invPreview').textContent, 'Teks Invoice')">
+        <i class="fa-regular fa-copy"></i> Salin Teks
+      </button>
+    </div>
+    <div class="wa-preview-box">
+      <div class="wa-bubble">
+        <div id="invPreview">*INVOICE INV-2026-001*
+Kepada: Budi Santoso
+Rincian: Paket Layanan Diginus 1 Bulan
+Total Tagihan: *Rp 250.000*
+
+Terima kasih telah bertransaksi bersama kami.</div>
+        <div class="wa-bubble-time mono">11:40</div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const fields = ["invNo", "invCustomer", "invItem", "invAmount"];
+    function updateInvPreview() {
+      const no = document.getElementById("invNo").value.trim() || "INV-2026-001";
+      const cust = document.getElementById("invCustomer").value.trim() || "Budi Santoso";
+      const item = document.getElementById("invItem").value.trim() || "Paket Layanan Diginus 1 Bulan";
+      const amt = document.getElementById("invAmount").value.trim() || "250.000";
+      document.getElementById("invPreview").textContent =
+        "*INVOICE " + no + "*\n" +
+        "Kepada: " + cust + "\n" +
+        "Rincian: " + item + "\n" +
+        "Total Tagihan: *Rp " + amt + "*\n\n" +
+        "Terima kasih telah bertransaksi bersama kami.";
+    }
+    fields.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", updateInvPreview);
+    });
+  });
+</script>
+{% endblock %}

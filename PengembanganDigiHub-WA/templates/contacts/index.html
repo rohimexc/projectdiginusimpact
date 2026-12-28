@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}Kontak &amp; Template — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">05 &middot; KONTAK &amp; TEMPLATE</div>
+    <h1 class="hero-title">Kontak &amp; Template</h1>
+    <p class="hero-subtitle">Kelola daftar kontak, segmen label, import CSV, dan template pesan.</p>
+  </div>
+  <div class="flex gap-1" style="flex-wrap: wrap;">
+    <a href="{% url 'contacts:sample_csv' %}" class="btn btn-outline btn-sm" style="background-color: var(--surface);">
+      <i class="fa-solid fa-file-csv"></i> Download Template CSV
+    </a>
+    <a href="{% url 'contacts:export_csv' %}" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-download"></i> Export CSV
+    </a>
+  </div>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Kontak</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ total_contacts }}</span>
+      <span class="badge badge-teal">Nomor</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Label / Segmen</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ labels|length }}</span>
+      <span class="badge badge-teal">Grup</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Template Pesan</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ templates_list|length }}</span>
+      <span class="badge badge-success">Siap</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3 Tab Navigasi -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=contacts" class="btn btn-sm {% if active_tab == 'contacts' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-address-book"></i> Daftar Kontak
+  </a>
+  <a href="?tab=labels" class="btn btn-sm {% if active_tab == 'labels' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-tags"></i> Label / Segmen
+  </a>
+  <a href="?tab=templates" class="btn btn-sm {% if active_tab == 'templates' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-file-lines"></i> Template Pesan
+  </a>
+</div>
+
+<!-- TAB 1: Daftar Kontak & Import CSV -->
+{% if active_tab == 'contacts' %}
+  <div class="grid grid-aside">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Tambah Kontak</h3>
+      </div>
+      <form method="post" data-loading="true" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_contact">
+        {% for field in contact_form %}
+          {% if field.name == "labels" and not labels %}
+            <div class="form-group">
+              <label class="form-label">{{ field.label }}</label>
+              <div class="text-sm text-muted">
+                Belum ada label. <a href="?tab=labels">Buat label dulu</a>
+              </div>
+            </div>
+          {% else %}
+            <div class="form-group">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="form-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-full" data-loading-text="Menyimpan...">
+          <i class="fa-solid fa-plus"></i> Simpan Kontak
+        </button>
+      </form>
+    </section>
+
+    <div class="grid" style="align-content: start;">
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Daftar Kontak</h3>
+          <form method="get" class="filter-bar">
+            <input type="hidden" name="tab" value="contacts">
+            <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Cari nama / nomor">
+            <select name="label" class="form-select">
+              <option value="">Semua Label</option>
+              {% for lbl in labels %}
+                <option value="{{ lbl.pk }}" {% if label_filter == lbl.pk|stringformat:"s" %}selected{% endif %}>{{ lbl.name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+          </form>
+        </div>
+
+        {% if contacts %}
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Nomor WA</th>
+                  <th>Label</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in contacts %}
+                  <tr>
+                    <td>
+                      <strong>{{ c.name }}</strong>
+                      <div class="text-sm text-muted">{{ c.greeting }}</div>
+                    </td>
+                    <td class="mono">{{ c.phone_number }}</td>
+                    <td>
+                      {% for lbl in c.labels.all %}
+                        <span class="badge badge-{% if lbl.color_token == 'brand' %}accent{% elif lbl.color_token == 'navy' %}teal{% else %}{{ lbl.color_token }}{% endif %}">
+                          {{ lbl.name }}
+                        </span>
+                      {% empty %}
+                        <span class="text-sm text-muted">-</span>
+                      {% endfor %}
+                    </td>
+                    <td>
+                      <div class="table-actions">
+                        <a href="{% url 'contacts:contact_edit' c.pk %}" class="btn btn-outline btn-sm" title="Edit Kontak">
+                          <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                        <form method="post" action="{% url 'contacts:contact_delete' c.pk %}" style="display: inline;">
+                          {% csrf_token %}
+                          <button
+                            type="button"
+                            class="btn btn-outline btn-sm"
+                            data-confirm-title="Hapus Kontak"
+                            data-confirm="Hapus kontak '{{ c.name }}' ({{ c.phone_number }})?"
+                            title="Hapus Kontak"
+                          >
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state" style="padding: 1.5rem 1rem;">
+            <i class="fa-solid fa-address-book"></i>
+            <p style="margin-bottom: 0;">Belum ada kontak tersimpan. Tambahkan di samping atau import CSV di bawah.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Import Kontak CSV</h3>
+        </div>
+        <form method="post" enctype="multipart/form-data" data-loading="true">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="import_csv">
+          <div class="form-group">
+            <label class="form-label" for="csvFileInput">File CSV</label>
+            <input type="file" id="csvFileInput" name="csv_file" accept=".csv" class="form-control" required>
+            <div class="form-help">Nomor <code>08...</code> otomatis diubah menjadi <code>628...</code> dan duplikat dilewati.</div>
+          </div>
+          {% if labels %}
+            <div class="form-group">
+              <label class="form-label" for="importLabelSelect">Masukkan ke Label (Opsional)</label>
+              <select id="importLabelSelect" name="import_label" class="form-select">
+                <option value="">-- Tanpa Label --</option>
+                {% for lbl in labels %}
+                  <option value="{{ lbl.pk }}">{{ lbl.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+          <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Mengimpor...">
+            <i class="fa-solid fa-upload"></i> Upload &amp; Import CSV
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endif %}
+
+<!-- TAB 2: Label / Segmen -->
+{% if active_tab == 'labels' %}
+  <div class="grid grid-2">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Buat Label / Segmen</h3>
+      </div>
+      <form method="post" data-loading="true" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_label">
+        {% for field in label_form %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">
+          <i class="fa-solid fa-plus"></i> Simpan Label
+        </button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Daftar Label</h3>
+      </div>
+      {% if labels %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Jumlah Kontak</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for lbl in labels %}
+                <tr>
+                  <td>
+                    <span class="badge badge-{% if lbl.color_token == 'brand' %}accent{% elif lbl.color_token == 'navy' %}teal{% else %}{{ lbl.color_token }}{% endif %}">
+                      {{ lbl.name }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ lbl.contacts.count }}</td>
+                  <td>
+                    <form method="post" action="{% url 'contacts:label_delete' lbl.pk %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        data-confirm-title="Hapus Label"
+                        data-confirm="Hapus label '{{ lbl.name }}'?"
+                      >
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-tags"></i>
+          <p>Belum ada label. Buat label untuk mengelompokkan segmen broadcast.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endif %}
+
+<!-- TAB 3: Template Pesan + Live Preview Bubble WA -->
+{% if active_tab == 'templates' %}
+  <div class="grid grid-2 mb-2">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Buat Template Pesan</h3>
+      </div>
+      <form method="post" data-loading="true" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_template">
+        {% for field in template_form %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-help">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Template
+        </button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Live Preview Bubble WhatsApp</h3>
+        <span class="text-sm text-muted">Contoh: Budi (6281234567890)</span>
+      </div>
+      <div class="wa-preview-box">
+        <div class="wa-bubble">
+          <img id="tplPreviewImg" src="" alt="Preview Media" class="wa-bubble-media" style="display: none;">
+          <div id="tplPreviewText">Halo Kak Budi, ketik isi template di sebelah kiri untuk melihat pratinjau pesan...</div>
+          <div class="wa-bubble-time mono">13:45</div>
+        </div>
+      </div>
+      <div class="form-help mt-1">
+        Variabel tersedia: <code>{% verbatim %}{{nama}}{% endverbatim %}</code>, <code>{% verbatim %}{{nomor}}{% endverbatim %}</code>, <code>{% verbatim %}{{sapaan}}{% endverbatim %}</code>.
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Daftar Template Tersimpan</h3>
+    </div>
+    {% if templates_list %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Tipe</th>
+              <th>Isi Pesan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tpl in templates_list %}
+              <tr>
+                <td><strong>{{ tpl.title }}</strong></td>
+                <td class="mono text-sm">{{ tpl.msg_type }}</td>
+                <td class="text-sm text-muted">{{ tpl.content|truncatechars:80 }}</td>
+                <td>
+                  <form method="post" action="{% url 'contacts:template_delete' tpl.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      data-confirm-title="Hapus Template"
+                      data-confirm="Hapus template '{{ tpl.title }}'?"
+                    >
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-file-lines"></i>
+        <p>Belum ada template pesan tersimpan.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const contentInput = document.getElementById("id_content");
+    const mediaInput = document.getElementById("id_media_url");
+    const typeSelect = document.getElementById("id_msg_type");
+    const previewText = document.getElementById("tplPreviewText");
+    const previewImg = document.getElementById("tplPreviewImg");
+
+    function updatePreview() {
+      if (!contentInput || !previewText) return;
+      let txt = contentInput.value || "Ketik isi pesan template untuk melihat pratinjau...";
+      txt = txt
+        .replaceAll("{{nama}}", "Budi Santoso")
+        .replaceAll("{{nomor}}", "6281234567890")
+        .replaceAll("{{sapaan}}", "Pak");
+      previewText.textContent = txt;
+
+      if (previewImg && mediaInput && typeSelect) {
+        const url = mediaInput.value.trim();
+        if (typeSelect.value === "image" && url) {
+          previewImg.src = url;
+          previewImg.style.display = "block";
+        } else {
+          previewImg.style.display = "none";
+        }
+      }
+    }
+
+    if (contentInput) contentInput.addEventListener("input", updatePreview);
+    if (mediaInput) mediaInput.addEventListener("input", updatePreview);
+    if (typeSelect) typeSelect.addEventListener("change", updatePreview);
+  });
+</script>
+{% endblock %}

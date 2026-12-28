@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan Broadcast — {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-2 flex items-center justify-between" style="flex-wrap: wrap; gap: 0.75rem;">
+  <div>
+    <h2 style="font-size: 1.25rem;">{{ campaign.title }}</h2>
+    <p class="text-muted text-sm" style="margin: 0;">
+      Perangkat: <code class="mono">{{ campaign.device.device_id }}</code> &middot;
+      Jeda: <span class="mono">{{ campaign.delay_min_sec }}–{{ campaign.delay_max_sec }} detik</span>
+    </p>
+  </div>
+  <div class="flex gap-1" style="flex-wrap: wrap;">
+    {% if counts.pending > 0 %}
+      <form method="post" action="{% url 'messaging:broadcast_run' campaign.pk %}" data-loading="true" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Mengirim...">
+          <i class="fa-solid fa-play"></i> Jalankan Sekarang
+        </button>
+      </form>
+    {% endif %}
+    {% if counts.failed > 0 %}
+      <form method="post" action="{% url 'messaging:broadcast_retry' campaign.pk %}" data-loading="true" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm" data-loading-text="Menjadwalkan...">
+          <i class="fa-solid fa-rotate-right"></i> Kirim Ulang Pesan Gagal ({{ counts.failed }})
+        </button>
+      </form>
+    {% endif %}
+    <a href="{% url 'messaging:broadcast_list' %}" class="btn btn-outline btn-sm">Kembali</a>
+  </div>
+</div>
+
+<!-- Ringkasan Status -->
+<div class="grid grid-4 mb-2">
+  <div class="card stat-card">
+    <div class="stat-label">Total Penerima</div>
+    <div class="stat-value mono">{{ counts.total }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Menunggu</div>
+    <div class="stat-value mono">{{ counts.pending }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Terkirim</div>
+    <div class="stat-value mono" style="color: var(--success);">{{ counts.sent }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Gagal</div>
+    <div class="stat-value mono" style="color: var(--danger);">{{ counts.failed }}</div>
+  </div>
+</div>
+
+<!-- Tabel Status Per Penerima -->
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">Status Pengiriman Per Penerima</h3>
+  </div>
+  {% if recipients %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Kontak</th>
+            <th>Nomor WA</th>
+            <th>Status</th>
+            <th>Waktu</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recipients %}
+            <tr>
+              <td><strong>{{ r.contact.name }}</strong></td>
+              <td class="mono text-sm">{{ r.contact.phone_number }}</td>
+              <td>
+                {% if r.status == "sent" %}
+                  <span class="badge badge-success">Terkirim</span>
+                {% elif r.status == "failed" %}
+                  <span class="badge badge-danger">Gagal</span>
+                {% else %}
+                  <span class="badge badge-warning">Menunggu</span>
+                {% endif %}
+              </td>
+              <td class="mono text-sm">{{ r.sent_at|date:"d/m H:i:s"|default:"-" }}</td>
+              <td class="text-sm text-muted">{{ r.error_detail|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Tidak ada penerima pada campaign ini.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

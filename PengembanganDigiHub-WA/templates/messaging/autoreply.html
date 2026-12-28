@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Otomatisasi — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">04 &middot; OTOMATISASI</div>
+    <h1 class="hero-title">Otomatisasi</h1>
+    <p class="hero-subtitle">Atur Autoreply keyword, Template pesan, dan Manajemen Kontak.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Autoreply Aktif</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ active_rules_count }}</span>
+      <span class="badge badge-success">Bot</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Template Pesan</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ templates_count }}</span>
+      <span class="badge badge-teal">Simpan</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Kontak</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ contacts_count }}</span>
+      <span class="badge badge-teal">Nomor</span>
+    </div>
+  </div>
+</div>
+
+<!-- Pill Tabs -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-primary">
+    <i class="fa-solid fa-robot"></i> Autoreply
+  </a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-file-lines"></i> Template Pesan
+  </a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-address-book"></i> Kontak
+  </a>
+</div>
+
+<!-- Tambah Aturan Autoreply -->
+<section class="card mb-2">
+  <div class="mb-2">
+    <h2 style="font-size: 1.15rem; margin-bottom: 0.2rem;">Tambah Aturan Autoreply</h2>
+    <p class="text-sm text-muted" style="margin-bottom: 0;">
+      Atur balasan otomatis berdasarkan kata kunci per perangkat WhatsApp.
+    </p>
+  </div>
+
+  {% if devices %}
+    <form method="post" data-loading="true" novalidate>
+      {% csrf_token %}
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.device.id_for_label }}">Berlaku Untuk Device</label>
+          {{ form.device }}
+          {% for error in form.device.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.match_type.id_for_label }}">Tipe Pencocokan</label>
+          {{ form.match_type }}
+          {% for error in form.match_type.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.keyword.id_for_label }}">Kata Kunci (Keyword)</label>
+        {{ form.keyword }}
+        {% for error in form.keyword.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.reply_text.id_for_label }}">Balasan Otomatis</label>
+        {{ form.reply_text }}
+        {% for error in form.reply_text.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <div class="flex gap-2 mb-2" style="flex-wrap: wrap;">
+        <label class="form-check" for="{{ form.is_active.id_for_label }}">
+          {{ form.is_active }}
+          <span class="text-sm"><strong>Aktifkan Aturan</strong></span>
+        </label>
+        <label class="form-check" for="{{ form.use_ai_fallback.id_for_label }}">
+          {{ form.use_ai_fallback }}
+          <span class="text-sm">Dukungan Balasan AI (Opsional)</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">
+        <i class="fa-solid fa-floppy-disk"></i> Simpan Aturan
+      </button>
+    </form>
+  {% else %}
+    <div class="empty-state">
+      <p>Tambahkan perangkat WhatsApp terlebih dahulu sebelum membuat aturan autoreply.</p>
+      <a href="{% url 'devices:list' %}" class="btn btn-primary btn-sm">Tambah Device</a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Simulator Auto-Reply -->
+<section class="card mb-2">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa-solid fa-vial"></i> Simulator Auto-Reply</h3>
+    <span class="badge badge-teal">Uji Sebelum Aktif</span>
+  </div>
+
+  {% if devices %}
+    <form id="simForm" class="grid grid-aside" style="align-items: end;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="simDevice">Perangkat</label>
+        <select id="simDevice" class="form-select">
+          {% for dev in devices %}
+            <option value="{{ dev.pk }}">{{ dev.label }} ({{ dev.device_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="flex gap-1" style="flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+          <label class="form-label" for="simText">Pesan Uji Coba Pelanggan</label>
+          <input type="text" id="simText" class="form-control" placeholder="Contoh: halo kak mau tanya harga" required>
+        </div>
+        <button type="submit" id="simBtn" class="btn btn-outline" style="align-self: flex-end;">
+          <i class="fa-solid fa-play"></i> Simulasikan
+        </button>
+      </div>
+    </form>
+
+    <div id="simResultBox" class="mt-2" style="display: none;">
+      <div id="simAlert" class="alert" style="margin-bottom: 0;"></div>
+    </div>
+  {% else %}
+    <p class="text-sm text-muted" style="margin-bottom: 0;">Simulator tersedia setelah Anda memiliki perangkat WA.</p>
+  {% endif %}
+</section>
+
+<!-- Daftar Autoreply -->
+<section class="card">
+  <div class="card-header" style="flex-wrap: wrap;">
+    <h3 class="card-title">Daftar Autoreply</h3>
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Cari keyword atau isi balasan...">
+      <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+    </form>
+  </div>
+
+  {% if rules %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Perangkat</th>
+            <th>Kata Kunci</th>
+            <th>Tipe</th>
+            <th>Balasan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rule in rules %}
+            <tr>
+              <td class="mono text-sm">{{ rule.device.device_id }}</td>
+              <td><code>{{ rule.keyword }}</code></td>
+              <td class="text-sm">{{ rule.get_match_type_display }}</td>
+              <td class="text-sm text-muted">{{ rule.reply_text|truncatechars:60 }}</td>
+              <td>
+                {% if rule.is_active %}
+                  <span class="badge badge-success">Aktif</span>
+                {% else %}
+                  <span class="badge badge-danger">Nonaktif</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="table-actions">
+                  <form method="post" action="{% url 'messaging:autoreply_toggle' rule.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                      {% if rule.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'messaging:autoreply_delete' rule.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      data-confirm-title="Hapus Aturan"
+                      data-confirm="Hapus aturan auto-reply '{{ rule.keyword }}'?"
+                    >
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-robot"></i>
+      <p>Belum ada aturan auto-reply.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const simForm = document.getElementById("simForm");
+    if (!simForm) return;
+
+    simForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const resultBox = document.getElementById("simResultBox");
+      const alertBox = document.getElementById("simAlert");
+
+      const resp = await fetch("{% url 'messaging:autoreply_simulate' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({
+          device_id: document.getElementById("simDevice").value,
+          text: document.getElementById("simText").value,
+        }),
+      });
+      const data = await resp.json();
+      resultBox.style.display = "block";
+      if (data.matched) {
+        alertBox.className = "alert alert-success";
+        alertBox.innerHTML =
+          '<i class="fa-solid fa-circle-check"></i>' +
+          '<div><strong>Cocok dengan kata kunci "' + data.keyword + '"</strong> (' + data.match_type + ')<br>' +
+          'Balasan: ' + data.reply_text + '</div>';
+      } else {
+        alertBox.className = "alert alert-warning";
+        alertBox.innerHTML =
+          '<i class="fa-solid fa-circle-info"></i>' +
+          '<span>Tidak ada aturan aktif yang cocok dengan pesan uji coba tersebut.</span>';
+      }
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Daftar Akun — DigiHub WA{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-header">
+    <img src="{% static 'img/diginus-logo-full.jpg' %}" alt="DIGINUS" style="max-width: 210px; height: auto; border-radius: var(--radius-sm); margin: 0 auto 0.9rem; display: block;">
+    <h2>Daftar Akun Client</h2>
+    <p class="text-muted text-sm">Mulai integrasikan WhatsApp Gateway untuk bisnis Anda</p>
+  </div>
+
+  <form method="post" data-loading="true" novalidate>
+    {% csrf_token %}
+
+    {% for field in form %}
+      <div class="form-group">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+
+        {% if field.name == "password1" %}
+          <ul class="pw-rules" id="pwRules" aria-live="polite">
+            <li class="pw-rule" data-rule="length">
+              <i class="fa-regular fa-circle"></i>
+              <span>Minimal 8 karakter</span>
+            </li>
+            <li class="pw-rule" data-rule="upper">
+              <i class="fa-regular fa-circle"></i>
+              <span>Mengandung huruf besar</span>
+            </li>
+            <li class="pw-rule" data-rule="number">
+              <i class="fa-regular fa-circle"></i>
+              <span>Mengandung angka</span>
+            </li>
+            <li class="pw-rule" data-rule="symbol">
+              <i class="fa-regular fa-circle"></i>
+              <span>Mengandung simbol (contoh: ! , . +)</span>
+            </li>
+          </ul>
+        {% elif field.help_text %}
+          <div class="form-help">{{ field.help_text }}</div>
+        {% endif %}
+
+        {% for error in field.errors %}
+          <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary w-full" data-loading-text="Membuat akun...">
+      <i class="fa-solid fa-user-plus"></i> Buat Akun
+    </button>
+  </form>
+
+  <div class="mt-2 text-sm text-muted" style="text-align: center;">
+    Sudah memiliki akun?
+    <a href="{% url 'accounts:login' %}"><strong>Masuk di sini</strong></a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const pwInput = document.getElementById("id_password1");
+    const rulesList = document.getElementById("pwRules");
+    if (!pwInput || !rulesList) return;
+
+    const checks = {
+      length: (val) => val.length >= 8,
+      upper: (val) => /[A-Z]/.test(val),
+      number: (val) => /[0-9]/.test(val),
+      symbol: (val) => /[^A-Za-z0-9]/.test(val),
+    };
+
+    function updateRules() {
+      const val = pwInput.value || "";
+      rulesList.querySelectorAll(".pw-rule").forEach(function (item) {
+        const key = item.getAttribute("data-rule");
+        const passed = checks[key] ? checks[key](val) : false;
+        item.classList.toggle("valid", passed);
+        const icon = item.querySelector("i");
+        if (icon) {
+          icon.className = passed ? "fa-solid fa-circle-check" : "fa-regular fa-circle";
+        }
+      });
+    }
+
+    pwInput.addEventListener("input", updateRules);
+    updateRules();
+  });
+</script>
+{% endblock %}

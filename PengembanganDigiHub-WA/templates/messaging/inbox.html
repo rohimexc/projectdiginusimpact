@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block title %}Log &amp; Chat — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">05 &middot; RIWAYAT</div>
+    <h1 class="hero-title">Log Pesan &amp; Webhook</h1>
+    <p class="hero-subtitle">Pantau pesan masuk/keluar serta status pengiriman webhook real-time.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Pesan Terkirim</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ outbound_count }}</span>
+      <span class="badge badge-success">Keluar</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ quota_summary.percent|default:0 }}%;"></div>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Pesan Masuk</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ inbound_count }}</span>
+      <span class="badge badge-teal">Masuk</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Log Webhook</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ webhook_count }}</span>
+      <span class="badge badge-warning">Event</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3 Pill Tabs -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=chat" class="btn btn-sm {% if active_tab == 'chat' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-brands fa-whatsapp"></i> Live Chat
+  </a>
+  <a href="?tab=messages" class="btn btn-sm {% if active_tab == 'messages' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-list"></i> Log Pesan
+  </a>
+  <a href="?tab=webhooks" class="btn btn-sm {% if active_tab == 'webhooks' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-bolt"></i> Log Webhook
+  </a>
+</div>
+
+{% if active_tab == 'chat' %}
+  <div class="wa-web-shell">
+    <!-- Panel Kiri: Search, Filter Label, & Daftar Chat ala WhatsApp Web -->
+    <aside class="wa-web-sidebar">
+      <form method="get" class="wa-web-search">
+        <input type="hidden" name="tab" value="chat">
+        <div class="flex gap-1">
+          <input
+            type="text"
+            name="q"
+            value="{{ search_q }}"
+            class="form-control"
+            style="min-height: 36px;"
+            placeholder="Cari chat / nama / nomor..."
+          >
+          <button type="submit" class="btn-icon" style="width: 36px; height: 36px; flex-shrink: 0;" title="Refresh / Cari">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+        </div>
+        <select name="device" class="form-select" style="min-height: 34px; font-size: 0.84rem;" onchange="this.form.submit()">
+          <option value="">Semua Device</option>
+          {% for dev in devices %}
+            <option value="{{ dev.pk }}" {% if device_filter == dev.pk|stringformat:"s" %}selected{% endif %}>{{ dev.label }} ({{ dev.device_id }})</option>
+          {% endfor %}
+        </select>
+        <div class="flex gap-1">
+          <select name="label" class="form-select" style="min-height: 34px; font-size: 0.84rem;" onchange="this.form.submit()">
+            <option value="">Semua Label</option>
+            {% for lbl in labels %}
+              <option value="{{ lbl.pk }}" {% if label_id == lbl.pk|stringformat:"s" %}selected{% endif %}>{{ lbl.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+
+      <div id="conversationList" class="wa-conv-list">
+        {% for conv in conversations %}
+          <a
+            href="?tab=chat&phone={{ conv.phone_number }}{% if search_q %}&q={{ search_q }}{% endif %}{% if label_id %}&label={{ label_id }}{% endif %}{% if device_filter %}&device={{ device_filter }}{% endif %}"
+            class="wa-conv-item {% if active_phone == conv.phone_number %}active{% endif %}"
+          >
+            <span class="wa-avatar">{{ conv.display_name|slice:":1" }}</span>
+            <div class="wa-conv-body">
+              <div class="wa-conv-top">
+                <span class="wa-conv-name">{{ conv.display_name }}</span>
+                <span class="text-sm text-muted mono" style="font-size: 0.72rem;">{{ conv.last_time|date:"H:i" }}</span>
+              </div>
+              <div class="wa-conv-top">
+                <div class="wa-conv-preview {% if conv.unread_count > 0 %}unread{% endif %}">{{ conv.last_message }}</div>
+                {% if conv.unread_count > 0 %}
+                  <span class="wa-unread-badge mono">{{ conv.unread_count }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <div style="padding: 1rem; text-align: left;" class="text-sm text-muted">
+            Belum ada percakapan.
+          </div>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Panel Kanan: Ruang Chat ala WhatsApp Web -->
+    <section class="wa-web-main">
+      {% if active_phone %}
+        <header class="wa-chat-header">
+          <div class="flex items-center gap-1">
+            <span class="wa-avatar">{{ active_contact.name|default:active_phone|slice:":1" }}</span>
+            <div>
+              <div style="font-weight: 700; font-size: 0.95rem;">{{ active_contact.name|default:active_phone }}</div>
+              <div class="text-sm text-muted mono" style="font-size: 0.78rem;">{{ active_phone }}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <span class="text-sm text-muted">Perangkat:</span>
+            <select id="inboxDeviceHeader" class="form-select" style="min-height: 34px; width: auto; font-size: 0.84rem;" onchange="document.getElementById('inboxDevice').value = this.value">
+              {% for dev in devices %}
+                <option value="{{ dev.pk }}">{{ dev.label }} ({{ dev.get_status_display }})</option>
+              {% endfor %}
+            </select>
+            <form method="post" action="{% url 'messaging:inbox_delete' %}" style="display: inline;">
+              {% csrf_token %}
+              <input type="hidden" name="phone_number" value="{{ active_phone }}">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                style="min-height: 34px;"
+                data-confirm-title="Hapus Riwayat Chat"
+                data-confirm="Hapus seluruh riwayat chat dengan {{ active_contact.name|default:active_phone }}?"
+                title="Hapus Chat"
+              >
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </header>
+
+        <div id="chatThread" class="wa-chat-body">
+          {% for msg in thread %}
+            <div class="chat-bubble {% if msg.direction == 'outbound' %}outbound{% else %}inbound{% endif %}">
+              <div class="chat-msg-text">{{ msg.message|default:"[Media]" }}</div>
+              <div class="chat-msg-meta mono">
+                <span>{{ msg.created_at|date:"H:i" }}</span>
+                {% if msg.direction == 'outbound' %}
+                  <i class="fa-solid fa-check-double"></i>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-sm text-muted" style="margin: auto;">Belum ada pesan pada percakapan ini.</p>
+          {% endfor %}
+        </div>
+
+        <footer class="wa-chat-composer">
+          {% if quick_templates %}
+            <div class="mb-1 flex gap-1" style="flex-wrap: wrap; align-items: center;">
+              <span class="text-sm text-muted" style="font-size: 0.78rem;">Quick Reply:</span>
+              {% for tpl in quick_templates %}
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  style="min-height: 28px; padding: 0.15rem 0.55rem; font-size: 0.78rem;"
+                  onclick="insertQuickReply('{{ tpl.content|escapejs }}')"
+                >
+                  {{ tpl.title }}
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form id="inboxReplyForm" method="post" data-loading="true">
+            {% csrf_token %}
+            <input type="hidden" name="to_phone" value="{{ active_phone }}">
+            <input type="hidden" id="inboxDevice" name="device_id" value="{% if devices %}{{ devices.0.pk }}{% endif %}">
+
+            <div class="wa-composer-row">
+              <textarea
+                id="inboxReplyText"
+                name="reply_text"
+                class="wa-composer-input"
+                rows="1"
+                placeholder="Ketik pesan..."
+                required
+              ></textarea>
+              <button type="submit" class="wa-send-btn" title="Kirim Pesan" aria-label="Kirim Pesan">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+          </form>
+        </footer>
+      {% else %}
+        <div class="empty-state" style="margin: auto;">
+          <i class="fa-solid fa-comments" style="font-size: 2.5rem;"></i>
+          <h3>Pilih percakapan</h3>
+          <p>Pilih kontak di sebelah kiri untuk melihat chat real-time &amp; membalas.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endif %}
+
+{% if active_tab == 'messages' %}
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Log Pesan (50 Terbaru)</h3>
+    </div>
+    {% if message_logs %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Arah</th>
+              <th>Device</th>
+              <th>Nomor</th>
+              <th>Tipe</th>
+              <th>Status</th>
+              <th>Pesan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in message_logs %}
+              <tr>
+                <td class="mono text-sm">{{ log.created_at|date:"d/m H:i:s" }}</td>
+                <td>{{ log.get_direction_display }}</td>
+                <td class="mono text-sm">{{ log.device.device_id|default:"-" }}</td>
+                <td class="mono text-sm">{{ log.to_or_from }}</td>
+                <td class="mono text-sm">{{ log.msg_type }}</td>
+                <td>
+                  {% if log.status == "success" %}
+                    <span class="badge badge-success">Berhasil ({{ log.http_status }})</span>
+                  {% else %}
+                    <span class="badge badge-danger">Gagal ({{ log.http_status }})</span>
+                  {% endif %}
+                </td>
+                <td class="text-sm text-muted">{{ log.error_detail|default:log.message|truncatechars:60 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada log pesan.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% if active_tab == 'webhooks' %}
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Log Webhook Keluar (50 Terbaru)</h3>
+    </div>
+    {% if webhook_logs %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Target URL</th>
+              <th>HTTP</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wlog in webhook_logs %}
+              <tr>
+                <td class="mono text-sm">{{ wlog.created_at|date:"d/m H:i:s" }}</td>
+                <td class="mono text-sm">{{ wlog.target_url|truncatechars:45 }}</td>
+                <td class="mono text-sm">{{ wlog.response_status|default:"-" }}</td>
+                <td>
+                  {% if wlog.is_success %}
+                    <span class="badge badge-success">Berhasil</span>
+                  {% else %}
+                    <span class="badge badge-danger">Gagal</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if not wlog.is_success %}
+                    <form method="post" action="{% url 'api:webhook_retry' wlog.pk %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-rotate-right"></i> Kirim Ulang
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="text-sm text-muted">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada log webhook keluar.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function insertQuickReply(text) {
+    const box = document.getElementById("inboxReplyText");
+    if (box) {
+      box.value = text;
+      box.focus();
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const threadEl = document.getElementById("chatThread");
+    const convListEl = document.getElementById("conversationList");
+    const replyInput = document.getElementById("inboxReplyText");
+    const replyForm = document.getElementById("inboxReplyForm");
+
+    if (threadEl) {
+      threadEl.scrollTop = threadEl.scrollHeight;
+    }
+
+    if (replyInput && replyForm) {
+      replyInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          if (replyInput.value.trim()) {
+            replyForm.submit();
+          }
+        }
+      });
+    }
+
+    const activeTab = "{{ active_tab|escapejs }}";
+    if (activeTab !== "chat") return;
+
+    const activePhone = "{{ active_phone|escapejs }}";
+    const searchQ = "{{ search_q|escapejs }}";
+    const labelId = "{{ label_id|escapejs }}";
+    let lastThreadSignature = "";
+
+    if (threadEl) {
+      lastThreadSignature = String(threadEl.querySelectorAll(".chat-bubble").length);
+    }
+
+    setInterval(async function () {
+      try {
+        const params = new URLSearchParams({
+          phone: activePhone,
+          q: searchQ,
+          label: labelId,
+        });
+        const resp = await fetch("{% url 'messaging:inbox_poll' %}?" + params.toString(), {
+          headers: { "Accept": "application/json" },
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        if (convListEl && Array.isArray(data.conversations)) {
+          convListEl.innerHTML = data.conversations
+            .map(function (c) {
+              const isActive = c.phone_number === activePhone ? "active" : "";
+              const initial = (c.display_name || "?").charAt(0);
+              const href =
+                "?tab=chat&phone=" +
+                encodeURIComponent(c.phone_number) +
+                (searchQ ? "&q=" + encodeURIComponent(searchQ) : "") +
+                (labelId ? "&label=" + encodeURIComponent(labelId) : "");
+              const unread = Number(c.unread_count || 0);
+              const badgeHtml = unread > 0 ? '<span class="wa-unread-badge mono">' + unread + "</span>" : "";
+              const previewCls = unread > 0 ? "wa-conv-preview unread" : "wa-conv-preview";
+              return (
+                '<a href="' +
+                href +
+                '" class="wa-conv-item ' +
+                isActive +
+                '">' +
+                '<span class="wa-avatar">' +
+                escapeHtml(initial) +
+                "</span>" +
+                '<div class="wa-conv-body">' +
+                '<div class="wa-conv-top">' +
+                '<span class="wa-conv-name">' +
+                escapeHtml(c.display_name) +
+                "</span>" +
+                '<span class="text-sm text-muted mono" style="font-size: 0.72rem;">' +
+                escapeHtml(c.last_time) +
+                "</span>" +
+                "</div>" +
+                '<div class="wa-conv-top">' +
+                '<div class="' +
+                previewCls +
+                '">' +
+                escapeHtml(c.last_message) +
+                "</div>" +
+                badgeHtml +
+                "</div>" +
+                "</div>" +
+                "</a>"
+              );
+            })
+            .join("");
+        }
+
+        if (threadEl && Array.isArray(data.thread)) {
+          const newSig =
+            data.thread.length +
+            ":" +
+            (data.thread.length ? data.thread[data.thread.length - 1].id : "0");
+          if (newSig !== lastThreadSignature) {
+            lastThreadSignature = newSig;
+            const wasNearBottom =
+              threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight < 80;
+
+            if (data.thread.length === 0) {
+              threadEl.innerHTML =
+                '<p class="text-sm text-muted" style="margin: auto;">Belum ada pesan pada percakapan ini.</p>';
+            } else {
+              threadEl.innerHTML = data.thread
+                .map(function (m) {
+                  const cls = m.direction === "outbound" ? "outbound" : "inbound";
+                  const check =
+                    m.direction === "outbound"
+                      ? '<i class="fa-solid fa-check-double"></i>'
+                      : "";
+                  return (
+                    '<div class="chat-bubble ' +
+                    cls +
+                    '">' +
+                    '<div class="chat-msg-text">' +
+                    escapeHtml(m.message) +
+                    "</div>" +
+                    '<div class="chat-msg-meta mono"><span>' +
+                    escapeHtml(m.time) +
+                    "</span>" +
+                    check +
+                    "</div></div>"
+                  );
+                })
+                .join("");
+            }
+
+            if (wasNearBottom) {
+              threadEl.scrollTop = threadEl.scrollHeight;
+            }
+          }
+        }
+      } catch (_err) {
+        // Silent retry on transient error
+      }
+    }, 3000);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}API &amp; Webhook — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">06 &middot; DEVELOPER</div>
+    <h1 class="hero-title">REST API &amp; Webhook</h1>
+    <p class="hero-subtitle">Integrasi REST API &amp; Webhook standar DigiPost AI dengan tanda tangan HMAC-SHA256.</p>
+  </div>
+  <a href="?tab=webhook" class="btn btn-primary">
+    <i class="fa-solid fa-book"></i> Dokumentasi API
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Autentikasi API</div>
+    <div class="kpi-row">
+      <span class="kpi-value">Aktif</span>
+      <span class="badge badge-success">Bearer</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Webhook DigiPost AI</div>
+    <div class="kpi-row">
+      <span class="kpi-value">{% if user.webhook_url %}Terpasang{% else %}Belum Diatur{% endif %}</span>
+      <span class="badge {% if user.webhook_url %}badge-teal{% else %}badge-warning{% endif %}">HMAC</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Log API &amp; Webhook</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ message_logs|length }} / {{ webhook_logs|length }}</span>
+      <span class="badge badge-teal">Event</span>
+    </div>
+  </div>
+</div>
+
+<!-- Kredensial API Key & Webhook Secret (Mask/Reveal + Copy 1 Klik) -->
+<div class="grid grid-2 mb-2">
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">API Key (Bearer Token)</h3>
+      <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="regen_api_key">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-confirm-title="Buat Ulang API Key"
+          data-confirm="API Key lama akan langsung nonaktif. Lanjutkan?"
+        >
+          <i class="fa-solid fa-rotate"></i> Reset
+        </button>
+      </form>
+    </div>
+    <div class="flex items-center gap-1">
+      <input
+        type="password"
+        id="apiKeyInput"
+        class="form-control mono"
+        value="{{ user.api_key }}"
+        readonly
+      >
+      <button type="button" class="btn-icon" onclick="toggleSecret('apiKeyInput', this)" title="Tampilkan / Sembunyikan">
+        <i class="fa-regular fa-eye"></i>
+      </button>
+      <button type="button" class="btn-icon" onclick="copyText('{{ user.api_key }}', 'API Key')" title="Salin API Key">
+        <i class="fa-regular fa-copy"></i>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Webhook Secret (HMAC-SHA256)</h3>
+      <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="regen_webhook_secret">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-confirm-title="Buat Ulang Webhook Secret"
+          data-confirm="Pastikan Anda memperbarui secret di sistem DigiPost AI. Lanjutkan?"
+        >
+          <i class="fa-solid fa-rotate"></i> Reset
+        </button>
+      </form>
+    </div>
+    <div class="flex items-center gap-1">
+      <input
+        type="password"
+        id="webhookSecretInput"
+        class="form-control mono"
+        value="{{ user.webhook_secret }}"
+        readonly
+      >
+      <button type="button" class="btn-icon" onclick="toggleSecret('webhookSecretInput', this)" title="Tampilkan / Sembunyikan">
+        <i class="fa-regular fa-eye"></i>
+      </button>
+      <button type="button" class="btn-icon" onclick="copyText('{{ user.webhook_secret }}', 'Webhook Secret')" title="Salin Webhook Secret">
+        <i class="fa-regular fa-copy"></i>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- 3 Tab Navigasi -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=playground" class="btn btn-sm {% if active_tab == 'playground' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-terminal"></i> API Playground
+  </a>
+  <a href="?tab=webhook" class="btn btn-sm {% if active_tab == 'webhook' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-webhook"></i> Webhook Tester &amp; Dokumentasi
+  </a>
+  <a href="?tab=logs" class="btn btn-sm {% if active_tab == 'logs' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-clock-rotate-left"></i> Log Aktivitas
+  </a>
+</div>
+
+<!-- TAB 1: API Playground -->
+{% if active_tab == 'playground' %}
+  <div class="grid grid-2" style="align-items: start;">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Uji Kirim Pesan</h3>
+        <code class="mono">POST /api/v1/messages/send</code>
+      </div>
+
+      {% if devices %}
+        <form id="playgroundForm">
+          <div class="form-group">
+            <label class="form-label" for="pgDevice">Perangkat (device_id)</label>
+            <select id="pgDevice" class="form-select mono" required>
+              {% for dev in devices %}
+                <option value="{{ dev.device_id }}">{{ dev.label }} ({{ dev.device_id }} — {{ dev.get_status_display }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pgTo">Nomor Tujuan (to)</label>
+            <input type="text" id="pgTo" class="form-control mono" placeholder="6281234567890" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pgType">Tipe Pesan (type)</label>
+            <select id="pgType" class="form-select">
+              <option value="text">text</option>
+              <option value="image">image</option>
+              <option value="file">file</option>
+              <option value="document">document</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="pgMediaGroup" style="display: none;">
+            <label class="form-label" for="pgMediaUrl">URL Media (media_url)</label>
+            <input type="url" id="pgMediaUrl" class="form-control mono" placeholder="https://domain.com/file.png">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pgMessage">Isi Pesan / Caption (message)</label>
+            <textarea id="pgMessage" class="form-control" rows="3" placeholder="Halo, ini pesan uji coba dari DigiHub WA."></textarea>
+          </div>
+
+          <button type="submit" id="pgSubmitBtn" class="btn btn-primary">
+            <i class="fa-solid fa-paper-plane"></i> Kirim Uji Coba
+          </button>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <p>Tambahkan perangkat WhatsApp terlebih dahulu sebelum menggunakan API Playground.</p>
+          <a href="{% url 'devices:list' %}" class="btn btn-primary btn-sm">Tambah Perangkat</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Response JSON</h3>
+        <span id="pgStatusBadge" class="badge badge-teal mono">Menunggu uji coba</span>
+      </div>
+      <pre id="pgResponseBox" class="mono" style="background-color: var(--code-bg); color: var(--code-text); padding: 0.9rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.84rem; min-height: 220px; margin: 0;">{
+  "info": "Klik 'Kirim Uji Coba' untuk melihat response API."
+}</pre>
+    </section>
+  </div>
+{% endif %}
+
+<!-- TAB 2: Webhook Tester & Dokumentasi -->
+{% if active_tab == 'webhook' %}
+  <div class="grid grid-2 mb-2">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Konfigurasi &amp; Tester Webhook</h3>
+      </div>
+
+      <form method="post" data-loading="true" class="mb-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_webhook">
+        {% for field in webhook_form %}
+          <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <div class="form-error">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <div class="flex gap-1" style="flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Menyimpan...">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan URL Webhook
+          </button>
+          <button type="button" id="testWebhookBtn" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-bolt"></i> Kirim Payload Dummy Webhook
+          </button>
+        </div>
+      </form>
+
+      <div id="webhookTestResult" style="display: none;">
+        <div class="text-sm text-muted mb-1">Hasil Pengujian Webhook:</div>
+        <pre id="webhookTestBox" class="mono" style="background-color: var(--code-bg); color: var(--code-text); padding: 0.75rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.82rem; margin: 0;"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Contoh Integrasi (cURL &amp; Python)</h3>
+      </div>
+
+      <div class="mb-2">
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-sm">cURL — Kirim Pesan</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyElementText('curlSnippet', 'Contoh cURL')">
+            <i class="fa-regular fa-copy"></i> Salin
+          </button>
+        </div>
+        <pre id="curlSnippet" class="mono" style="background-color: var(--code-bg); color: var(--code-text); padding: 0.75rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.8rem; margin: 0;">curl -X POST {{ request.scheme }}://{{ request.get_host }}/api/v1/messages/send \
+  -H "Authorization: Bearer {{ user.api_key }}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "device_id": "diginus-bot-01",
+    "to": "6281234567890",
+    "type": "image",
+    "message": "Preview konten #1 siap dicek.",
+    "media_url": "https://post.domain-diginus.com/media/draft/post_101.png"
+  }'</pre>
+      </div>
+
+      <div class="mb-2">
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-sm">Python Requests</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyElementText('pythonSnippet', 'Kode Python')">
+            <i class="fa-regular fa-copy"></i> Salin
+          </button>
+        </div>
+        <pre id="pythonSnippet" class="mono" style="background-color: var(--code-bg); color: var(--code-text); padding: 0.75rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.8rem; margin: 0;">import requests
+
+resp = requests.post(
+    "{{ request.scheme }}://{{ request.get_host }}/api/v1/messages/send",
+    headers={"Authorization": "Bearer {{ user.api_key }}"},
+    json={
+        "device_id": "diginus-bot-01",
+        "to": "6281234567890",
+        "type": "text",
+        "message": "Halo dari DigiPost AI!",
+    },
+    timeout=10,
+)
+print(resp.status_code, resp.json())</pre>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-sm">Verifikasi HMAC Webhook (DigiPost AI)</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyElementText('hmacSnippet', 'Kode Verifikasi HMAC')">
+            <i class="fa-regular fa-copy"></i> Salin
+          </button>
+        </div>
+        <pre id="hmacSnippet" class="mono" style="background-color: var(--code-bg); color: var(--code-text); padding: 0.75rem; border-radius: var(--radius-sm); overflow-x: auto; font-size: 0.8rem; margin: 0;">import hmac, hashlib
+
+expected = hmac.new(
+    b"{{ user.webhook_secret }}",
+    request.body,
+    hashlib.sha256,
+).hexdigest()
+is_valid = hmac.compare_digest(expected, request.headers.get("X-Digihub-Signature", ""))</pre>
+      </div>
+    </section>
+  </div>
+{% endif %}
+
+<!-- TAB 3: Log Aktivitas API & Webhook -->
+{% if active_tab == 'logs' %}
+  <div class="mb-2 flex items-center gap-1" style="flex-wrap: wrap;">
+    <span class="text-sm text-muted">Filter Status:</span>
+    <a href="?tab=logs&status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+    <a href="?tab=logs&status=success" class="btn btn-sm {% if status_filter == 'success' %}btn-primary{% else %}btn-outline{% endif %}">Berhasil</a>
+    <a href="?tab=logs&status=failed" class="btn btn-sm {% if status_filter == 'failed' %}btn-primary{% else %}btn-outline{% endif %}">Gagal</a>
+  </div>
+
+  <section class="card mb-2">
+    <div class="card-header">
+      <h3 class="card-title">Log Pesan API (50 Terbaru)</h3>
+    </div>
+    {% if message_logs %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Arah</th>
+              <th>Device</th>
+              <th>Nomor</th>
+              <th>Tipe</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in message_logs %}
+              <tr>
+                <td class="mono text-sm">{{ log.created_at|date:"d/m H:i:s" }}</td>
+                <td>{{ log.get_direction_display }}</td>
+                <td class="mono text-sm">{{ log.device.device_id|default:"-" }}</td>
+                <td class="mono text-sm">{{ log.to_or_from }}</td>
+                <td class="mono text-sm">{{ log.msg_type }}</td>
+                <td>
+                  {% if log.status == "success" %}
+                    <span class="badge badge-success">Berhasil ({{ log.http_status }})</span>
+                  {% else %}
+                    <span class="badge badge-danger">Gagal ({{ log.http_status }})</span>
+                  {% endif %}
+                </td>
+                <td class="text-sm text-muted">{{ log.error_detail|default:log.message|truncatechars:60 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada log pengiriman atau penerimaan pesan API.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Log Webhook Keluar (50 Terbaru)</h3>
+    </div>
+    {% if webhook_logs %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Target URL</th>
+              <th>HTTP</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for wlog in webhook_logs %}
+              <tr>
+                <td class="mono text-sm">{{ wlog.created_at|date:"d/m H:i:s" }}</td>
+                <td class="mono text-sm">{{ wlog.target_url|truncatechars:45 }}</td>
+                <td class="mono text-sm">{{ wlog.response_status|default:"-" }}</td>
+                <td>
+                  {% if wlog.is_success %}
+                    <span class="badge badge-success">Berhasil</span>
+                  {% else %}
+                    <span class="badge badge-danger">Gagal</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if not wlog.is_success %}
+                    <form method="post" action="{% url 'api:webhook_retry' wlog.pk %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-rotate-right"></i> Kirim Ulang
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="text-sm text-muted">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>Belum ada log pengiriman webhook ke DigiPost AI.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function toggleSecret(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const isPassword = input.type === "password";
+    input.type = isPassword ? "text" : "password";
+    const icon = btn.querySelector("i");
+    if (icon) {
+      icon.className = isPassword ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+    }
+  }
+
+  function copyElementText(elId, label) {
+    const el = document.getElementById(elId);
+    if (el) window.copyText(el.textContent, label);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const csrfToken = "{{ csrf_token }}";
+
+    // Toggle media_url input in Playground
+    const pgType = document.getElementById("pgType");
+    const pgMediaGroup = document.getElementById("pgMediaGroup");
+    if (pgType && pgMediaGroup) {
+      pgType.addEventListener("change", function () {
+        pgMediaGroup.style.display = pgType.value === "text" ? "none" : "block";
+      });
+    }
+
+    // Playground Submit
+    const pgForm = document.getElementById("playgroundForm");
+    if (pgForm) {
+      pgForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("pgSubmitBtn");
+        const badge = document.getElementById("pgStatusBadge");
+        const box = document.getElementById("pgResponseBox");
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+        try {
+          const resp = await fetch("{% url 'api:playground_send' %}", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": csrfToken,
+            },
+            body: JSON.stringify({
+              device_id: document.getElementById("pgDevice").value,
+              to: document.getElementById("pgTo").value,
+              type: document.getElementById("pgType").value,
+              media_url: document.getElementById("pgMediaUrl").value,
+              message: document.getElementById("pgMessage").value,
+            }),
+          });
+          const data = await resp.json();
+          const code = data.http_status || resp.status;
+          badge.textContent = "HTTP " + code;
+          badge.className = "badge mono " + (code >= 200 && code < 300 ? "badge-success" : "badge-danger");
+          box.textContent = JSON.stringify(data.body, null, 2);
+        } catch (err) {
+          badge.textContent = "Error";
+          badge.className = "badge mono badge-danger";
+          box.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Uji Coba';
+        }
+      });
+    }
+
+    // Webhook Dummy Tester
+    const testWebhookBtn = document.getElementById("testWebhookBtn");
+    if (testWebhookBtn) {
+      testWebhookBtn.addEventListener("click", async function () {
+        const resultWrap = document.getElementById("webhookTestResult");
+        const resultBox = document.getElementById("webhookTestBox");
+        testWebhookBtn.disabled = true;
+        testWebhookBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+        try {
+          const resp = await fetch("{% url 'api:webhook_test' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken },
+          });
+          const data = await resp.json();
+          resultWrap.style.display = "block";
+          resultBox.textContent = JSON.stringify(data, null, 2);
+          window.showToast(
+            data.ok ? "Dummy webhook berhasil terkirim!" : "Dummy webhook gagal dikirim.",
+            data.ok ? "success" : "danger"
+          );
+        } catch (err) {
+          resultWrap.style.display = "block";
+          resultBox.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+        } finally {
+          testWebhookBtn.disabled = false;
+          testWebhookBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Kirim Payload Dummy Webhook';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

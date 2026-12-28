@@ -1,0 +1,20 @@
+# Checklist Uji Coba Akhir (UAT End-to-End) — DigiHub WA
+
+Gunakan daftar skenario di bawah ini sebelum demo akhir ke mentor dan tim **DigiPost AI**.
+
+| No | Fitur / Modul | Langkah Uji | Hasil yang Diharapkan | Status |
+| :-: | :--- | :--- | :--- | :---: |
+| 1 | **Registrasi & Validasi Password** | Buka `/register/`, isi username, email, lalu ketik password bertahap hingga memenuhi 4 syarat. | 4 indikator (8 karakter, huruf besar, angka, simbol) berubah hijau; akun Client terbuat & masuk ke Dashboard. | [ ] |
+| 2 | **Role & Isolasi Multi-Tenant** | Login sebagai `Client A` dan buat 1 device/kontak. Login sebagai `Client B` dan coba akses menu atau URL ID milik `Client A`. | `Client B` tidak dapat melihat/mengubah/menghapus data `Client A` (muncul 404/ditolak); menu *Kelola Pengguna* hanya tampil untuk `Admin`. | [ ] |
+| 3 | **Kuota Harian & Batas Perangkat** | Login sebagai `Admin` di `/users/`, ubah `max_devices = 1` pada akun Client. Coba tambah perangkat ke-2 di akun Client. | Sistem menolak penambahan perangkat ke-2 dengan pesan batas kuota perangkat penuh. | [ ] |
+| 4 | **Koneksi WA (Scan QR Code)** | Buka `/devices/`, tambah `diginus-bot-01`, klik *Buat / Muat Ulang QR Code*, lalu scan dari WhatsApp HP. | Countdown QR 60 detik berjalan; status otomatis berubah ke *Terhubung* dalam 3–5 detik & nomor WA tersimpan. | [ ] |
+| 5 | **Koneksi WA (Pairing Code)** | Buka tab *Pairing Code*, masukkan nomor `628...`, klik *Minta Pairing Code*, lalu masukkan kode di WhatsApp HP. | Kode pairing tampil jelas (`JetBrains Mono`) dan status berubah menjadi *Terhubung*. | [ ] |
+| 6 | **Auto-Reconnect WA Engine** | Matikan internet HP sebentar atau restart koneksi WA, lalu nyalakan kembali tanpa klik *Putuskan*. | `wa_engine` melakukan reconnect otomatis di log terminal dan status kembali *Terhubung*. | [ ] |
+| 7 | **Import CSV & Auto-Format** | Di `/contacts/`, klik *Download Template CSV*, isi nomor `0812-3456-789` dan 1 duplikat, lalu upload di *Import Kontak CSV*. | Nomor `08...` otomatis menjadi `628123456789`, duplikat dilewati, dan tampil ringkasan jumlah diimpor/dilewati. | [ ] |
+| 8 | **Template & Live Preview WA** | Buka `/contacts/?tab=templates`, ketik isi template memakai `{{nama}}` & `{{sapaan}}`, serta isi URL gambar. | Bubble preview WhatsApp di sebelah kanan langsung memperbarui teks dan pratinjau gambar secara real-time. | [ ] |
+| 9 | **Auto-Reply & Simulator** | Di `/messaging/autoreply/`, buat aturan kata kunci `harga`. Uji di *Simulator Auto-Reply*, lalu kirim pesan WA asli berisi `harga`. | Simulator menampilkan kecocokan rule; saat pesan WA masuk, bot membalas otomatis. | [ ] |
+| 10 | **Broadcast Anti-Ban & Retry** | Di `/messaging/broadcast/`, pilih label target, atur jeda `< 3` detik (cek peringatan skor), lalu ubah ke `5–15` detik dan jalankan worker. | Kalkulator anti-ban memberi peringatan saat jeda `< 3` detik; pengiriman berjalan berjeda aman; tombol *Kirim Ulang Pesan Gagal* berfungsi. | [ ] |
+| 11 | **Inbox Live Chat & Quick Reply** | Buka `/messaging/inbox/`, cari kontak di search, filter label, klik tombol *Quick Reply*, lalu klik *Kirim Balasan*. | Percakapan tampil dua arah, balasan terkirim ke WA pelanggan, dan muncul di thread chat. | [ ] |
+| 12 | **REST API `POST /api/v1/messages/send`** | Kirim request `POST` (teks & gambar) dengan header `Authorization: Bearer <API_KEY>` dari DigiPost AI atau *API Playground*. | HTTP `200 OK`, pesan terkirim ke WA tujuan, kuota harian berkurang 1, dan tercatat di *Log Pesan API*. | [ ] |
+| 13 | **Webhook Masuk & HMAC Signature** | Kirim pesan WA ke nomor bot saat `webhook_url` terisi. Cek log di DigiPost AI & tab *Log Aktivitas*. | DigiHub WA mengirim payload `message.received` dengan header `X-Digihub-Signature` (HMAC-SHA256 valid) dan tercatat di *Log Webhook*. | [ ] |
+| 14 | **Responsivitas & Dark/Light Mode** | Buka aplikasi di ukuran `375px` (HP), `768px` (Tablet), `1280px+` (Desktop), serta toggle *Dark/Light Mode* lalu refresh halaman. | Tidak ada horizontal overflow, sidebar menjadi drawer di HP, tabel dapat di-scroll horizontal, dan tema tersimpan di `localStorage`. | [ ] |

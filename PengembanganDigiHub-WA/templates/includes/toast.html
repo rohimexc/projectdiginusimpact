@@ -1,0 +1,12 @@
+<div id="toastContainer" class="toast-container" aria-live="polite">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="toast toast-{{ message.tags|default:'info' }}" data-autohide="true" role="status">
+        <span>{{ message }}</span>
+        <button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Konverter PDF — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">TOOLS &middot; UTILITAS</div>
+    <h1 class="hero-title">Konverter PDF</h1>
+    <p class="hero-subtitle">Konverter Gambar ke PDF dan penggabungan PDF langsung dari browser.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Bot Gambar &rarr; PDF</div>
+    <div class="kpi-row">
+      <span class="kpi-value">Aktif</span>
+      <span class="badge badge-teal">WA Tool</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Ukuran Default</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">A4</span>
+      <span class="badge badge-warning">Kertas</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Maks. Gambar / PDF</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">30</span>
+      <span class="badge badge-teal">Batch</span>
+    </div>
+  </div>
+</div>
+
+<!-- Form 1: Ubah Gambar ke PDF dari Browser -->
+<section class="card mb-2">
+  <div class="mb-2">
+    <div class="hero-eyebrow">KONVERSI LANGSUNG</div>
+    <h2 style="font-size: 1.15rem; margin-bottom: 0.2rem;">Ubah Gambar ke PDF dari Browser</h2>
+    <p class="text-sm text-muted" style="margin-bottom: 0;">
+      Pilih 1 atau banyak gambar sekaligus untuk langsung dirapikan dan diunduh menjadi 1 file PDF.
+    </p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="images_to_pdf">
+
+    <div class="form-group">
+      <label class="form-label" for="pdfImagesInput">Pilih Gambar <span class="text-muted">(Bisa lebih dari 1 file, maks 30)</span></label>
+      <div style="border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+        <input type="file" id="pdfImagesInput" name="images" accept="image/*" multiple style="width: 100%; font-size: 0.88rem;" required>
+      </div>
+      <div id="selectedImagesInfo" class="form-help">Belum ada gambar dipilih.</div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label" for="paperSizeSelect">Ukuran Kertas</label>
+        <select id="paperSizeSelect" name="paper_size" class="form-select">
+          <option value="A4" selected>A4</option>
+          <option value="Letter">Letter</option>
+          <option value="F4">F4</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="orientationSelect">Orientasi</label>
+        <select id="orientationSelect" name="orientation" class="form-select">
+          <option value="auto" selected>Otomatis (Ikuti Gambar)</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="marginSelect">Margin</label>
+        <select id="marginSelect" name="margin_pt" class="form-select">
+          <option value="20" selected>Rapi (20 pt)</option>
+          <option value="0">Tanpa Margin (0 pt)</option>
+          <option value="36">Lebar (36 pt)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex gap-2 mb-2" style="flex-wrap: wrap;">
+      <label class="form-check">
+        <input type="checkbox" checked disabled>
+        <span class="text-sm">Rapikan pinggir otomatis</span>
+      </label>
+      <label class="form-check" for="enhanceContrastCheck">
+        <input type="checkbox" id="enhanceContrastCheck" name="enhance_contrast" value="1">
+        <span class="text-sm">Pertajam kontras dokumen</span>
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-file-pdf"></i> Buat &amp; Unduh PDF
+    </button>
+  </form>
+</section>
+
+<!-- Form 2: Gabungkan Beberapa File PDF -->
+<section class="card">
+  <div class="mb-2">
+    <div class="hero-eyebrow">GABUNG DOKUMEN</div>
+    <h2 style="font-size: 1.15rem; margin-bottom: 0.2rem;">Gabungkan Beberapa File PDF</h2>
+    <p class="text-sm text-muted" style="margin-bottom: 0;">
+      Pilih minimal 2 file PDF untuk digabungkan menjadi 1 dokumen siap unduh.
+    </p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="merge_pdfs">
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="mergePdfInput">Pilih File PDF <span class="text-muted">(Minimal 2 file)</span></label>
+        <div style="border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+          <input type="file" id="mergePdfInput" name="pdfs" accept=".pdf,application/pdf" multiple style="width: 100%; font-size: 0.88rem;" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="mergeOutName">Nama File Hasil <span class="text-muted">(Opsional)</span></label>
+        <input type="text" id="mergeOutName" name="output_name" class="form-control" placeholder="Dokumen Gabungan">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-object-group"></i> Gabungkan PDF
+    </button>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const imgInput = document.getElementById("pdfImagesInput");
+    const imgInfo = document.getElementById("selectedImagesInfo");
+    if (imgInput && imgInfo) {
+      imgInput.addEventListener("change", function () {
+        const count = imgInput.files ? imgInput.files.length : 0;
+        imgInfo.textContent = count > 0 ? count + " gambar dipilih." : "Belum ada gambar dipilih.";
+      });
+    }
+  });
+</script>
+{% endblock %}

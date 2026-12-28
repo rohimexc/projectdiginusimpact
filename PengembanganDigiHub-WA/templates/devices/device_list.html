@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Devices — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner (Diginus Style) -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">01 &middot; MULTI-DEVICE</div>
+    <h1 class="hero-title">Devices</h1>
+    <p class="hero-subtitle">Kelola nomor WhatsApp, Pairing Code, Auto-Reply, Broadcast &amp; Live Chat.</p>
+  </div>
+  {% if can_add %}
+    <button type="button" id="openAddDeviceModal" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Tambah Device
+    </button>
+  {% else %}
+    <span class="badge badge-warning">Kuota Device Penuh ({{ user.max_devices }})</span>
+  {% endif %}
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Device</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ devices|length }} / {{ user.max_devices }}</span>
+      <span class="badge badge-teal">Kuota</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Antrian Queue</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ pending_queue }}</span>
+      <span class="badge badge-warning">Pending</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Pesan Terkirim / Masuk</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ outbound_count }} / {{ inbound_count }}</span>
+      <span class="badge badge-teal">Total</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ quota_summary.percent|default:0 }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar Device -->
+{% if devices %}
+  <section class="card mb-2">
+    <div class="card-header">
+      <h3 class="card-title">Daftar Perangkat Terdaftar</h3>
+      <span class="text-sm text-muted mono">{{ devices|length }} unit</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Perangkat</th>
+            <th>Device ID</th>
+            <th>Nomor WA</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dev in devices %}
+            <tr>
+              <td><strong>{{ dev.label }}</strong></td>
+              <td>
+                <div class="flex items-center gap-1">
+                  <code class="mono">{{ dev.device_id }}</code>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    style="width: 30px; height: 30px;"
+                    onclick="copyText('{{ dev.device_id }}', 'Device ID')"
+                    title="Salin Device ID"
+                    aria-label="Salin Device ID"
+                  >
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                </div>
+              </td>
+              <td class="mono">{{ dev.phone_number|default:"-" }}</td>
+              <td>
+                {% if dev.status == "connected" %}
+                  <span class="badge badge-success">Terhubung</span>
+                {% elif dev.status == "qr_ready" or dev.status == "pairing" or dev.status == "connecting" %}
+                  <span class="badge badge-warning">{{ dev.get_status_display }}</span>
+                {% else %}
+                  <span class="badge badge-danger">Terputus</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="table-actions">
+                  <a href="{% url 'devices:connect' dev.pk %}" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-qrcode"></i>
+                    {% if dev.status == "connected" %}Detail{% else %}Hubungkan{% endif %}
+                  </a>
+
+                  {% if dev.status != "disconnected" %}
+                    <form method="post" action="{% url 'devices:disconnect' dev.pk %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        data-confirm-title="Putuskan Koneksi WA"
+                        data-confirm="Putuskan koneksi WhatsApp untuk '{{ dev.label }}'?"
+                      >
+                        Putuskan
+                      </button>
+                    </form>
+                  {% endif %}
+
+                  <form method="post" action="{% url 'devices:delete' dev.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      data-confirm-title="Hapus Perangkat"
+                      data-confirm="Hapus permanen perangkat '{{ dev.label }}' ({{ dev.device_id }})?"
+                      title="Hapus Perangkat"
+                    >
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+
+<!-- Panduan 3 Langkah Selamat Datang di DigiHub WA -->
+<section class="card" style="text-align: center; padding: 2rem 1.5rem;">
+  <div class="stat-icon teal" style="margin: 0 auto 0.85rem; width: 48px; height: 48px; font-size: 1.3rem;">
+    <i class="fa-solid fa-mobile-screen-button"></i>
+  </div>
+  <h2 style="font-size: 1.15rem;">Selamat Datang di DigiHub WA</h2>
+  <p class="text-sm text-muted" style="margin-bottom: 0;">
+    Ikuti 3 langkah singkat berikut untuk mulai mengelola WhatsApp Anda:
+  </p>
+
+  <div class="welcome-steps-grid">
+    <div class="welcome-step-card">
+      <span class="welcome-step-num">1</span>
+      <div>
+        <div class="text-sm"><strong>Tambah Device</strong></div>
+        <div class="text-sm text-muted">Beri nama nomor WA Anda (misal: Toko Utama)</div>
+      </div>
+    </div>
+    <div class="welcome-step-card">
+      <span class="welcome-step-num">2</span>
+      <div>
+        <div class="text-sm"><strong>Scan QR / Pairing Code</strong></div>
+        <div class="text-sm text-muted">Tautkan langsung dari aplikasi WhatsApp di HP</div>
+      </div>
+    </div>
+    <div class="welcome-step-card">
+      <span class="welcome-step-num">3</span>
+      <div>
+        <div class="text-sm"><strong>Mulai Balas &amp; Otomatisasi</strong></div>
+        <div class="text-sm text-muted">Gunakan Live Chat, Broadcast, &amp; Auto-Reply</div>
+      </div>
+    </div>
+  </div>
+
+  {% if can_add %}
+    <div class="mt-2">
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('addDeviceModal').classList.add('open')">
+        <i class="fa-solid fa-plus"></i> Tambah Device
+      </button>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Modal Tambah Device -->
+<div id="addDeviceModal" class="modal-backdrop {% if form.errors %}open{% endif %}" role="dialog" aria-modal="true" aria-label="Tambah Device">
+  <div class="modal-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa-solid fa-plus"></i> Tambah Device Baru</h3>
+      <button type="button" id="closeAddDeviceModal" class="btn-icon" style="width: 32px; height: 32px;" aria-label="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form method="post" data-loading="true" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <div class="form-help">{{ field.help_text }}</div>
+          {% endif %}
+          {% for error in field.errors %}
+            <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="modal-actions">
+        <button type="button" id="cancelAddDeviceModal" class="btn btn-outline">Batal</button>
+        <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">
+          <i class="fa-solid fa-plus"></i> Tambah &amp; Hubungkan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("addDeviceModal");
+    const openBtn = document.getElementById("openAddDeviceModal");
+    const closeBtn = document.getElementById("closeAddDeviceModal");
+    const cancelBtn = document.getElementById("cancelAddDeviceModal");
+
+    function setOpen(val) {
+      if (modal) modal.classList.toggle("open", val);
+    }
+
+    if (openBtn) openBtn.addEventListener("click", () => setOpen(true));
+    if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+    if (cancelBtn) cancelBtn.addEventListener("click", () => setOpen(false));
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) setOpen(false);
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Hubungkan {{ device.label }} — DigiHub WA{% endblock %}
+
+{% block content %}
+<div class="mb-2 flex items-center justify-between" style="flex-wrap: wrap; gap: 0.75rem;">
+  <div>
+    <h2 style="font-size: 1.25rem;">{{ device.label }}</h2>
+    <div class="flex items-center gap-1 text-sm text-muted">
+      <code class="mono">{{ device.device_id }}</code>
+      <button
+        type="button"
+        class="btn-icon"
+        style="width: 28px; height: 28px;"
+        onclick="copyText('{{ device.device_id }}', 'Device ID')"
+        title="Salin Device ID"
+      >
+        <i class="fa-regular fa-copy"></i>
+      </button>
+    </div>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar
+  </a>
+</div>
+
+<div class="grid grid-2">
+  <!-- Panel Koneksi QR / Pairing -->
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Metode Koneksi</h3>
+      <span id="liveStatusBadge" class="badge {% if device.status == 'connected' %}badge-success{% elif device.status == 'disconnected' %}badge-danger{% else %}badge-warning{% endif %}">
+        {{ device.get_status_display }}
+      </span>
+    </div>
+
+    {% if session_data.error %}
+      <div class="alert alert-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ session_data.error }}</span>
+      </div>
+    {% endif %}
+
+    <!-- Tab Switcher -->
+    <div class="flex gap-1 mb-2">
+      <button type="button" id="tabQrBtn" class="btn btn-sm {% if active_tab == 'qr' %}btn-primary{% else %}btn-outline{% endif %}">
+        <i class="fa-solid fa-qrcode"></i> Scan QR Code
+      </button>
+      <button type="button" id="tabPairingBtn" class="btn btn-sm {% if active_tab == 'pairing' %}btn-primary{% else %}btn-outline{% endif %}">
+        <i class="fa-solid fa-key"></i> Pairing Code
+      </button>
+    </div>
+
+    <!-- Tab 1: QR Code -->
+    <div id="tabQrPanel" {% if active_tab != 'qr' %}style="display: none;"{% endif %}>
+      <form method="post" data-loading="true" class="mb-2">
+        {% csrf_token %}
+        <input type="hidden" name="method" value="qr">
+        <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Membuat QR...">
+          <i class="fa-solid fa-rotate"></i> Buat / Muat Ulang QR Code
+        </button>
+      </form>
+
+      <div id="qrBox" style="text-align: center; padding: 1rem; border: 1px dashed var(--line); border-radius: var(--radius-sm);">
+        {% if session_data.qr_data_url %}
+          <img id="qrImage" src="{{ session_data.qr_data_url }}" alt="QR Code WhatsApp" style="max-width: 240px; border-radius: var(--radius-sm);">
+          <div class="mt-1 text-sm text-muted">
+            Masa berlaku QR: <strong id="qrCountdown" class="mono">60</strong> detik
+          </div>
+        {% elif device.status == 'connected' %}
+          <div class="text-sm">
+            <i class="fa-solid fa-circle-check" style="font-size: 2rem; color: var(--success);"></i>
+            <p class="mt-1" style="margin-bottom: 0;">WhatsApp sudah terhubung (<strong class="mono">{{ device.phone_number }}</strong>).</p>
+          </div>
+        {% else %}
+          <p class="text-sm text-muted" style="margin: 0;">
+            Klik tombol <strong>Buat / Muat Ulang QR Code</strong> untuk menampilkan QR, lalu scan dari aplikasi WhatsApp Anda.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Tab 2: Pairing Code -->
+    <div id="tabPairingPanel" {% if active_tab != 'pairing' %}style="display: none;"{% endif %}>
+      <form method="post" data-loading="true">
+        {% csrf_token %}
+        <input type="hidden" name="method" value="pairing">
+        <div class="form-group">
+          <label class="form-label" for="pairingPhoneInput">Nomor WhatsApp</label>
+          <input
+            type="text"
+            id="pairingPhoneInput"
+            name="phone_number"
+            class="form-control mono"
+            placeholder="6281234567890"
+            required
+          >
+          <div class="form-help">Gunakan kode negara tanpa tanda + (contoh: 6281234567890).</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Meminta kode...">
+          <i class="fa-solid fa-key"></i> Minta Pairing Code
+        </button>
+      </form>
+
+      <div id="pairingBox" class="mt-2" style="text-align: center; padding: 1rem; border: 1px dashed var(--line); border-radius: var(--radius-sm);">
+        {% if session_data.pairing_code %}
+          <div class="text-sm text-muted">Masukkan kode berikut di WhatsApp &rarr; Perangkat Tertaut:</div>
+          <div id="pairingCodeText" class="mono mt-1" style="font-size: 1.6rem; font-weight: 700; letter-spacing: 0.15em;">
+            {{ session_data.pairing_code }}
+          </div>
+        {% else %}
+          <p class="text-sm text-muted" style="margin: 0;">Kode pairing 8 digit akan tampil di sini.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Status Real-Time -->
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Status Koneksi Real-Time</h3>
+      <span class="text-sm text-muted">Auto-refresh 3 detik</span>
+    </div>
+
+    <div class="mb-2">
+      <div class="text-sm text-muted">Nomor Terhubung</div>
+      <div id="connectedPhone" class="mono"><strong>{{ device.phone_number|default:"Belum terhubung" }}</strong></div>
+    </div>
+
+    <div class="mb-2">
+      <div class="text-sm text-muted">Panduan Singkat</div>
+      <ol class="text-sm text-muted" style="padding-left: 1.2rem; margin: 0.35rem 0 0 0;">
+        <li>Buka WhatsApp di HP Anda &rarr; <strong>Perangkat Tertaut</strong>.</li>
+        <li>Pilih <strong>Tautkan Perangkat</strong> lalu scan QR Code atau masukkan Pairing Code.</li>
+        <li>Halaman ini otomatis memperbarui status menjadi <strong>Terhubung</strong>.</li>
+      </ol>
+    </div>
+
+    {% if device.status == 'connected' %}
+      <form method="post" action="{% url 'devices:disconnect' device.pk %}">
+        {% csrf_token %}
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          data-confirm-title="Putuskan Koneksi WA"
+          data-confirm="Putuskan koneksi WhatsApp untuk '{{ device.label }}'?"
+        >
+          <i class="fa-solid fa-link-slash"></i> Putuskan Koneksi
+        </button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabQrBtn = document.getElementById("tabQrBtn");
+    const tabPairingBtn = document.getElementById("tabPairingBtn");
+    const tabQrPanel = document.getElementById("tabQrPanel");
+    const tabPairingPanel = document.getElementById("tabPairingPanel");
+
+    function switchTab(tab) {
+      const isQr = tab === "qr";
+      tabQrPanel.style.display = isQr ? "block" : "none";
+      tabPairingPanel.style.display = isQr ? "none" : "block";
+      tabQrBtn.className = "btn btn-sm " + (isQr ? "btn-primary" : "btn-outline");
+      tabPairingBtn.className = "btn btn-sm " + (isQr ? "btn-outline" : "btn-primary");
+    }
+
+    if (tabQrBtn) tabQrBtn.addEventListener("click", () => switchTab("qr"));
+    if (tabPairingBtn) tabPairingBtn.addEventListener("click", () => switchTab("pairing"));
+
+    // 60-second QR countdown
+    let countdownTimer = null;
+    function startQrCountdown() {
+      const countdownEl = document.getElementById("qrCountdown");
+      if (!countdownEl) return;
+      if (countdownTimer) clearInterval(countdownTimer);
+      let qrSeconds = 60;
+      countdownEl.textContent = "60";
+      countdownTimer = setInterval(function () {
+        qrSeconds -= 1;
+        if (qrSeconds <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          countdownEl.textContent = "0";
+          const qrBox = document.getElementById("qrBox");
+          if (qrBox) {
+            qrBox.innerHTML = '<p class="text-sm text-muted" style="margin:0;">QR Code kedaluwarsa. Klik <strong>Buat / Muat Ulang QR Code</strong> untuk membuat baru.</p>';
+          }
+        } else {
+          countdownEl.textContent = String(qrSeconds);
+        }
+      }, 1000);
+    }
+    startQrCountdown();
+
+    // Auto-refresh status polling every 2 seconds
+    const statusUrl = "{% url 'devices:status_api' device.pk %}";
+    const statusBadge = document.getElementById("liveStatusBadge");
+    const phoneEl = document.getElementById("connectedPhone");
+    const qrBox = document.getElementById("qrBox");
+    const pairingBox = document.getElementById("pairingBox");
+    let currentStatus = "{{ device.status }}";
+
+    if (currentStatus !== "connected") {
+      const poller = setInterval(async function () {
+        try {
+          const resp = await fetch(statusUrl, { headers: { "Accept": "application/json" } });
+          const data = await resp.json();
+          if (statusBadge && data.status_label) {
+            statusBadge.textContent = data.status_label;
+            statusBadge.className =
+              "badge " +
+              (data.status === "connected"
+                ? "badge-success"
+                : data.status === "disconnected"
+                ? "badge-danger"
+                : "badge-warning");
+          }
+          if (phoneEl && data.phone_number) {
+            phoneEl.innerHTML = "<strong>" + data.phone_number + "</strong>";
+          }
+          if (data.qr_data_url && qrBox) {
+            const existingImg = document.getElementById("qrImage");
+            if (existingImg) {
+              if (existingImg.src !== data.qr_data_url) {
+                existingImg.src = data.qr_data_url;
+                startQrCountdown();
+              }
+            } else {
+              qrBox.innerHTML =
+                '<img id="qrImage" src="' + data.qr_data_url + '" alt="QR Code WhatsApp" style="max-width: 240px; border-radius: var(--radius-sm);">' +
+                '<div class="mt-1 text-sm text-muted">Masa berlaku QR: <strong id="qrCountdown" class="mono">60</strong> detik</div>';
+              startQrCountdown();
+            }
+          }
+          if (data.pairing_code && pairingBox) {
+            const existingCode = document.getElementById("pairingCodeText");
+            if (existingCode) {
+              existingCode.textContent = data.pairing_code;
+            } else {
+              pairingBox.innerHTML =
+                '<div class="text-sm text-muted">Masukkan kode berikut di WhatsApp &rarr; Perangkat Tertaut:</div>' +
+                '<div id="pairingCodeText" class="mono mt-1" style="font-size: 1.6rem; font-weight: 700; letter-spacing: 0.15em;">' +
+                data.pairing_code +
+                '</div>';
+            }
+          }
+          if (data.status === "connected") {
+            clearInterval(poller);
+            window.showToast("Perangkat WhatsApp berhasil terhubung!", "success");
+            setTimeout(() => {
+              window.location.href = window.location.pathname;
+            }, 1000);
+          }
+        } catch (_err) {
+          // Silent retry on transient network error
+        }
+      }, 2000);
+    }
+  });
+</script>
+{% endblock %}

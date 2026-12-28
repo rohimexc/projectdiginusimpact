@@ -1,0 +1,97 @@
+{% load static %}
+<aside id="appSidebar" class="sidebar" aria-label="Menu Navigasi">
+  <div class="sidebar-brand">
+    <a href="{% url 'devices:list' %}" class="brand-logo">
+      <img src="{% static 'img/diginus-icon.png' %}" alt="DigiHub WA" style="width: 38px; height: 38px; border-radius: var(--radius-sm); object-fit: contain; background: #ffffff; padding: 3px; flex-shrink: 0;">
+      <div>
+        <div style="line-height: 1.1;">DigiHub <span style="color: var(--brand);">WA</span></div>
+        <div style="font-size: 0.72rem; font-weight: 500; color: var(--nav-muted);">wa.diginus.store</div>
+      </div>
+    </a>
+    <button type="button" id="closeDrawerBtn" class="btn-icon mobile-only" aria-label="Tutup Menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Workspace</div>
+    <a href="{% url 'devices:list' %}" class="nav-link {% if request.resolver_match.app_name == 'devices' %}active{% endif %}">
+      <i class="fa-solid fa-mobile-screen-button"></i>
+      <span>Devices</span>
+    </a>
+    <a href="{% url 'messaging:send' %}" class="nav-link {% if request.resolver_match.url_name == 'send' %}active{% endif %}">
+      <i class="fa-solid fa-paper-plane"></i>
+      <span>Kirim Pesan</span>
+    </a>
+    <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}">
+      <i class="fa-solid fa-address-book"></i>
+      <span>Kontak &amp; Template</span>
+    </a>
+    <a href="{% url 'messaging:broadcast_list' %}" class="nav-link {% if request.resolver_match.url_name == 'broadcast_list' or request.resolver_match.url_name == 'broadcast_detail' %}active{% endif %}">
+      <i class="fa-solid fa-bullhorn"></i>
+      <span>Broadcast</span>
+    </a>
+    <a href="{% url 'messaging:autoreply' %}" class="nav-link {% if request.resolver_match.url_name == 'autoreply' %}active{% endif %}">
+      <i class="fa-solid fa-robot"></i>
+      <span>Otomatisasi</span>
+    </a>
+
+    {% with uname=request.resolver_match.url_name %}
+      <button
+        type="button"
+        class="nav-link nav-group-toggle {% if uname == 'tool_converter' or uname == 'tool_flyer' or uname == 'tool_invoice' %}open{% endif %}"
+        onclick="this.classList.toggle('open'); document.getElementById('toolsSubmenu').classList.toggle('open');"
+      >
+        <i class="fa-solid fa-briefcase"></i>
+        <span>Tools</span>
+        <i class="fa-solid fa-chevron-down nav-group-chevron"></i>
+      </button>
+      <div id="toolsSubmenu" class="nav-submenu {% if uname == 'tool_converter' or uname == 'tool_flyer' or uname == 'tool_invoice' %}open{% endif %}">
+        <a href="{% url 'messaging:tool_converter' %}" class="nav-link {% if uname == 'tool_converter' %}active{% endif %}">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Konverter</span>
+        </a>
+        <a href="{% url 'messaging:tool_flyer' %}" class="nav-link {% if uname == 'tool_flyer' %}active{% endif %}">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Flyer AI</span>
+        </a>
+        <a href="{% url 'messaging:tool_invoice' %}" class="nav-link {% if uname == 'tool_invoice' %}active{% endif %}">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Invoice</span>
+        </a>
+      </div>
+    {% endwith %}
+
+    <a href="{% url 'messaging:inbox' %}" class="nav-link {% if request.resolver_match.url_name == 'inbox' %}active{% endif %}">
+      <i class="fa-solid fa-comments"></i>
+      <span>Log &amp; Chat</span>
+    </a>
+
+    <div class="nav-section-label">Developer</div>
+    <a href="{% url 'api:index' %}" class="nav-link {% if request.resolver_match.app_name == 'api' %}active{% endif %}">
+      <i class="fa-solid fa-code"></i>
+      <span>REST API</span>
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <i class="fa-solid fa-user-gear"></i>
+      <span>Profil &amp; Kuota</span>
+    </a>
+
+    {% if user.is_admin_role %}
+      <a href="{% url 'accounts:user_list' %}" class="nav-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Kelola Pengguna</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="sidebar-logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Keluar</span>
+      </button>
+    </form>
+  </div>
+</aside>

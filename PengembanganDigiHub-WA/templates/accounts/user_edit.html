@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Pengguna — DigiHub WA{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 620px;">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="fa-solid fa-sliders"></i> Atur Kuota &amp; Peran: <span class="mono">{{ target_user.username }}</span>
+    </h3>
+    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> Kembali
+    </a>
+  </div>
+
+  <form method="post" data-loading="true" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        {% if field.field.widget.input_type == "checkbox" %}
+          <label class="form-check" for="{{ field.id_for_label }}">
+            {{ field }}
+            <span class="form-label" style="margin: 0;">{{ field.label }}</span>
+          </label>
+        {% else %}
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% for error in field.errors %}
+          <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <div class="flex gap-1 mt-2">
+      <button type="submit" class="btn btn-primary" data-loading-text="Menyimpan...">
+        <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+      </button>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

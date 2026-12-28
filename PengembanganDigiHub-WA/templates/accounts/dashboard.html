@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">00 &middot; OVERVIEW</div>
+    <h1 class="hero-title">Halo, {{ user.first_name|default:user.username }}</h1>
+    <p class="hero-subtitle">
+      {% if user.company_name %}{{ user.company_name }} &middot; {% endif %}
+      {{ user.get_role_display }} &middot; Isolasi multi-tenant aktif
+    </p>
+  </div>
+  <div class="flex gap-1" style="flex-wrap: wrap;">
+    <a href="{% url 'devices:list' %}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Kelola Device
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline" style="background-color: var(--surface);">
+      <i class="fa-solid fa-user-gear"></i> Pengaturan Akun
+    </a>
+  </div>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Device</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ device_count }} / {{ quota.max_devices }}</span>
+      <span class="badge badge-teal">Kuota</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Antrian Queue</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ pending_queue }}</span>
+      <span class="badge badge-warning">Pending</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Pesan Terkirim / Masuk</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ outbound_count }} / {{ inbound_count }}</span>
+      <span class="badge badge-teal">Total</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill {% if quota.is_over_limit %}danger{% elif quota.is_near_limit %}warning{% endif %}" style="width: {{ quota.percent }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Checklist Onboarding & Kuota Harian -->
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Checklist Mulai Cepat</h3>
+      <span class="text-sm text-muted mono">{{ onboarding.completed_count }}/{{ onboarding.total_count }}</span>
+    </div>
+
+    <div class="checklist">
+      {% for step in onboarding.steps %}
+        <div class="checklist-item {% if step.done %}done{% endif %}">
+          <div class="checklist-left">
+            <span class="checklist-icon">
+              {% if step.done %}
+                <i class="fa-solid fa-check"></i>
+              {% else %}
+                <span class="mono">{{ step.number }}</span>
+              {% endif %}
+            </span>
+            <div>
+              <div class="text-sm"><strong>{{ step.title }}</strong></div>
+              <div class="text-sm text-muted">{{ step.description }}</div>
+            </div>
+          </div>
+          {% if step.done %}
+            <span class="badge badge-success">Selesai</span>
+          {% elif step.available and step.cta_url %}
+            <a href="{{ step.cta_url }}" class="btn btn-primary btn-sm">{{ step.cta_label }}</a>
+          {% elif step.available %}
+            <button type="button" class="btn btn-primary btn-sm">{{ step.cta_label }}</button>
+          {% else %}
+            <span class="text-sm text-muted">Segera</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Penggunaan Kuota Harian</h3>
+      <span class="text-sm mono text-muted">{{ quota.percent }}%</span>
+    </div>
+
+    <div class="progress-track mb-1" role="progressbar" aria-valuenow="{{ quota.percent }}" aria-valuemin="0" aria-valuemax="100">
+      <div
+        class="progress-fill {% if quota.is_over_limit %}danger{% elif quota.is_near_limit %}warning{% endif %}"
+        style="width: {{ quota.percent }}%;"
+      ></div>
+    </div>
+
+    <div class="flex items-center justify-between text-sm text-muted mb-2">
+      <span>Terpakai <strong class="mono">{{ quota.sent_today }}</strong> pesan</span>
+      <span>Batas <strong class="mono">{{ quota.daily_quota }}</strong>/hari</span>
+    </div>
+
+    <p class="text-sm text-muted" style="margin-bottom: 0;">
+      Kuota direset otomatis setiap hari pukul 00:00 WITA.
+    </p>
+
+    {% if quota.is_over_limit %}
+      <div class="alert alert-danger mt-2" style="margin-bottom: 0;">
+        <i class="fa-solid fa-circle-xmark"></i>
+        <span>Kuota pesan harian habis. Hubungi Admin untuk penambahan kapasitas.</span>
+      </div>
+    {% elif quota.is_near_limit %}
+      <div class="alert alert-warning mt-2" style="margin-bottom: 0;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Kuota harian tersisa {{ quota.remaining }} pesan lagi.</span>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

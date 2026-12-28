@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" id="openDrawerBtn" class="btn-icon mobile-only" aria-label="Buka Menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <form action="{% url 'messaging:inbox' %}" method="get" class="topbar-search">
+      <i class="fa-solid fa-magnifying-glass text-muted" style="font-size: 0.85rem;"></i>
+      <input type="text" name="q" placeholder="Cari log pesan atau nomor..." aria-label="Cari log pesan atau nomor">
+    </form>
+
+    <button type="button" id="openQuickMenuBtn" class="btn btn-outline btn-sm" style="border-radius: 999px; min-height: 36px;">
+      <i class="fa-solid fa-bolt" style="color: var(--teal);"></i>
+      <span>Menu Cepat</span>
+      <span class="kbd-pill">Ctrl K</span>
+    </button>
+  </div>
+
+  <div class="topbar-right">
+    <button type="button" id="themeToggleBtn" class="btn-icon" style="border-radius: 50%;" aria-label="Ubah Tema" title="Ubah Tema">
+      <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+    </button>
+
+    <a href="{% url 'accounts:profile' %}" class="user-pill" title="Profil & Kuota ({{ quota_summary.sent_today|default:0 }}/{{ quota_summary.daily_quota|default:0 }})">
+      <span class="user-pill-avatar">{{ user.username|slice:":1"|upper }}</span>
+      <span>{{ user.username|upper }}</span>
+      <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.7rem;"></i>
+    </a>
+  </div>
+</header>

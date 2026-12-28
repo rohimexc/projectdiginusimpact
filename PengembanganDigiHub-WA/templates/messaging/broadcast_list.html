@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}Broadcast — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">03 &middot; BROADCAST &amp; QUEUE</div>
+    <h1 class="hero-title">Broadcast</h1>
+    <p class="hero-subtitle">Kirim massal via CSV atau grup kontak dengan jeda acak anti-banned.</p>
+  </div>
+  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Tambah Device
+  </a>
+</section>
+
+<!-- 3 KPI Cards -->
+<div class="grid grid-3 mb-2">
+  <div class="card kpi-card">
+    <div class="kpi-label">Antrian Queue</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ pending_queue }}</span>
+      <span class="badge badge-warning">Pending</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Campaign Aktif</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ active_campaigns }} / {{ campaigns|length }}</span>
+      <span class="badge badge-teal">Blast</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-label">Grup Kontak</div>
+    <div class="kpi-row">
+      <span class="kpi-value mono">{{ label_count }}</span>
+      <span class="badge badge-teal">Target</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3 Pill Tabs -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=send" class="btn btn-sm {% if active_tab == 'send' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-bullhorn"></i> Kirim Broadcast
+  </a>
+  <a href="?tab=history" class="btn btn-sm {% if active_tab == 'history' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Campaign
+  </a>
+  <a href="?tab=queue" class="btn btn-sm {% if active_tab == 'queue' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-list-check"></i> Antrian Pesan
+  </a>
+</div>
+
+<!-- TAB 1: Kirim Broadcast -->
+{% if active_tab == 'send' %}
+  <section class="card">
+    <div class="mb-2">
+      <div class="hero-eyebrow">03 &middot; BROADCAST ANTI-BANNED</div>
+      <h2 style="font-size: 1.15rem; margin-bottom: 0.2rem;">Buat Campaign / Blast Massal</h2>
+      <p class="text-sm text-muted" style="margin-bottom: 0;">
+        Pilih grup kontak atau upload file CSV. Gunakan variabel <code>{% verbatim %}{{nama}}{% endverbatim %}</code>, <code>{% verbatim %}{{nomor}}{% endverbatim %}</code>, <code>{% verbatim %}{{sapaan}}{% endverbatim %}</code> untuk personalisasi.
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" data-loading="true" novalidate>
+      {% csrf_token %}
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.device.id_for_label }}">Device Pengirim</label>
+          {{ form.device }}
+          {% for error in form.device.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Nama Campaign</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.target_label.id_for_label }}">Target Grup Kontak <span class="text-muted">(Opsional)</span></label>
+          {{ form.target_label }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.scheduled_at.id_for_label }}">Jadwalkan Mulai <span class="text-muted">(Opsional)</span></label>
+          {{ form.scheduled_at }}
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.delay_min_sec.id_for_label }}">Jeda Minimal (detik)</label>
+          {{ form.delay_min_sec }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.delay_max_sec.id_for_label }}">Jeda Maksimal (detik)</label>
+          {{ form.delay_max_sec }}
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.media_url.id_for_label }}">URL Media <span class="text-muted">(Opsional)</span></label>
+          {{ form.media_url }}
+        </div>
+
+        <div class="form-group">
+          <div class="flex items-center justify-between">
+            <label class="form-label" for="bcCsvInput">Import CSV <span class="text-muted">(nama, nomor, sapaan)</span></label>
+            <a href="{% url 'contacts:sample_csv' %}" class="text-sm"><i class="fa-solid fa-file-csv"></i> Contoh CSV</a>
+          </div>
+          <div style="border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem;">
+            <input type="file" id="bcCsvInput" name="csv_file" accept=".csv" style="width: 100%; font-size: 0.86rem;">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pastedRecipients">Atau Tempel Daftar Penerima <span class="text-muted">(1 baris = nomor,nama,sapaan)</span></label>
+        <textarea
+          id="pastedRecipients"
+          name="pasted_recipients"
+          class="form-control mono"
+          rows="3"
+          placeholder="6281234567890,Budi,Pak&#10;6289876543210,Siti,Bu"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.message_content.id_for_label }}">Isi Pesan Broadcast</label>
+        {{ form.message_content }}
+        {% for error in form.message_content.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+      </div>
+
+      <!-- Kalkulator Estimasi & Skor Aman Anti-Ban -->
+      <div class="alert alert-info mb-2" id="antiBanAdvice" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div class="flex items-center gap-1">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span id="antiBanText">Estimasi <strong id="calcRecipients" class="mono">{{ total_contacts }}</strong> penerima &middot; Durasi <strong id="calcDuration" class="mono">-</strong></span>
+        </div>
+        <span id="antiBanBadge" class="badge badge-success">Aman</span>
+      </div>
+
+      <div class="flex gap-1" style="flex-wrap: wrap;">
+        <button type="button" id="openPreviewModalBtn" class="btn btn-outline">
+          <i class="fa-regular fa-eye"></i> Preview Pesan
+        </button>
+        <button type="submit" class="btn btn-primary" data-loading-text="Menjadwalkan...">
+          <i class="fa-solid fa-bullhorn"></i> Jalankan Broadcast ke Antrian
+        </button>
+      </div>
+    </form>
+  </section>
+{% endif %}
+
+<!-- TAB 2: Riwayat Campaign -->
+{% if active_tab == 'history' %}
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Riwayat Campaign Broadcast</h3>
+      <span class="text-sm text-muted mono">{{ campaigns|length }} campaign</span>
+    </div>
+    {% if campaigns %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Perangkat</th>
+              <th>Target</th>
+              <th>Jadwal</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in campaigns %}
+              <tr>
+                <td><strong>{{ c.title }}</strong></td>
+                <td class="mono text-sm">{{ c.device.device_id }}</td>
+                <td class="text-sm">{{ c.target_label.name|default:"Semua Kontak" }}</td>
+                <td class="mono text-sm">{{ c.scheduled_at|date:"d/m/Y H:i" }}</td>
+                <td>
+                  {% if c.status == "completed" %}
+                    <span class="badge badge-success">Selesai</span>
+                  {% elif c.status == "running" or c.status == "scheduled" %}
+                    <span class="badge badge-warning">{{ c.get_status_display }}</span>
+                  {% else %}
+                    <span class="badge badge-accent">{{ c.get_status_display }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{% url 'messaging:broadcast_detail' c.pk %}" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-chart-bar"></i> Laporan
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-bullhorn"></i>
+        <p>Belum ada campaign broadcast.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+<!-- TAB 3: Antrian Pesan -->
+{% if active_tab == 'queue' %}
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Antrian Pesan (50 Terbaru)</h3>
+    </div>
+    {% if queue_items %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Penerima</th>
+              <th>Status</th>
+              <th>Waktu Terkirim</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in queue_items %}
+              <tr>
+                <td><strong>{{ item.campaign.title }}</strong></td>
+                <td class="mono text-sm">{{ item.contact.name }} ({{ item.contact.phone_number }})</td>
+                <td>
+                  {% if item.status == "sent" %}
+                    <span class="badge badge-success">Terkirim</span>
+                  {% elif item.status == "failed" %}
+                    <span class="badge badge-danger">Gagal</span>
+                  {% else %}
+                    <span class="badge badge-warning">Menunggu</span>
+                  {% endif %}
+                </td>
+                <td class="mono text-sm">{{ item.sent_at|date:"d/m H:i:s"|default:"-" }}</td>
+                <td>
+                  <a href="{% url 'messaging:broadcast_detail' item.campaign.pk %}" class="btn btn-outline btn-sm">Detail</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-list-check"></i>
+        <p>Antrian pesan masih kosong.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+<!-- Modal Live Preview Bubble WhatsApp -->
+<div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Preview Pesan Broadcast">
+  <div class="modal-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa-brands fa-whatsapp"></i> Live Preview WhatsApp</h3>
+      <button type="button" id="closePreviewModal" class="btn-icon" style="width: 32px; height: 32px;" aria-label="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="wa-preview-box">
+      <div class="wa-bubble">
+        <img id="bcPreviewImg" src="" alt="Preview" class="wa-bubble-media" style="display: none;">
+        <div id="bcPreviewText">Ketik isi pesan broadcast untuk melihat pratinjau...</div>
+        <div class="wa-bubble-time mono">11:30</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const labelCounts = JSON.parse('{{ label_counts_json|escapejs }}');
+    const totalAll = {{ total_contacts }};
+
+    const targetSelect = document.getElementById("id_target_label");
+    const delayMinInput = document.getElementById("id_delay_min_sec");
+    const delayMaxInput = document.getElementById("id_delay_max_sec");
+    const msgInput = document.getElementById("id_message_content");
+    const mediaInput = document.getElementById("id_media_url");
+    const pastedInput = document.getElementById("pastedRecipients");
+
+    const calcRecipients = document.getElementById("calcRecipients");
+    const calcDuration = document.getElementById("calcDuration");
+    const antiBanBadge = document.getElementById("antiBanBadge");
+    const antiBanAdvice = document.getElementById("antiBanAdvice");
+    const previewText = document.getElementById("bcPreviewText");
+    const previewImg = document.getElementById("bcPreviewImg");
+
+    function updateCalculator() {
+      if (!calcRecipients || !calcDuration) return;
+      const pastedLines = pastedInput
+        ? pastedInput.value.split(/\r?\n/).filter((l) => l.trim().length > 0).length
+        : 0;
+      const selectedLabel = targetSelect ? targetSelect.value : "";
+      const recipients = pastedLines > 0
+        ? pastedLines
+        : (selectedLabel && labelCounts[selectedLabel] !== undefined ? labelCounts[selectedLabel] : totalAll);
+
+      const dMin = Math.max(1, Number(delayMinInput?.value || 5));
+      const dMax = Math.max(dMin, Number(delayMaxInput?.value || 15));
+      const avgDelay = (dMin + dMax) / 2;
+      const estSeconds = Math.max(0, (recipients - 1) * avgDelay);
+      const mins = Math.ceil(estSeconds / 60);
+
+      calcRecipients.textContent = String(recipients);
+      calcDuration.textContent = recipients <= 1 ? "< 1 mnt" : "~" + mins + " mnt";
+
+      if (dMin < 3 || recipients > 300) {
+        antiBanBadge.className = "badge badge-danger";
+        antiBanBadge.textContent = "Risiko Tinggi";
+        antiBanAdvice.className = "alert alert-danger mb-2";
+      } else if (dMin < 5 || recipients > 150) {
+        antiBanBadge.className = "badge badge-warning";
+        antiBanBadge.textContent = "Perlu Hati-hati";
+        antiBanAdvice.className = "alert alert-warning mb-2";
+      } else {
+        antiBanBadge.className = "badge badge-success";
+        antiBanBadge.textContent = "Aman";
+        antiBanAdvice.className = "alert alert-info mb-2";
+      }
+    }
+
+    function updatePreview() {
+      if (previewText && msgInput) {
+        let txt = msgInput.value || "Ketik pesan broadcast untuk melihat pratinjau...";
+        txt = txt
+          .replaceAll("{{nama}}", "Budi Santoso")
+          .replaceAll("{{nomor}}", "6281234567890")
+          .replaceAll("{{sapaan}}", "Pak");
+        previewText.textContent = txt;
+      }
+      if (previewImg && mediaInput) {
+        const url = mediaInput.value.trim();
+        if (url) {
+          previewImg.src = url;
+          previewImg.style.display = "block";
+        } else {
+          previewImg.style.display = "none";
+        }
+      }
+    }
+
+    [targetSelect, delayMinInput, delayMaxInput, pastedInput].forEach((el) => {
+      if (el) el.addEventListener("input", updateCalculator);
+      if (el) el.addEventListener("change", updateCalculator);
+    });
+    if (msgInput) msgInput.addEventListener("input", updatePreview);
+    if (mediaInput) mediaInput.addEventListener("input", updatePreview);
+
+    const previewModal = document.getElementById("previewModal");
+    const openPreviewBtn = document.getElementById("openPreviewModalBtn");
+    const closePreviewBtn = document.getElementById("closePreviewModal");
+    if (openPreviewBtn && previewModal) {
+      openPreviewBtn.addEventListener("click", function () {
+        updatePreview();
+        previewModal.classList.add("open");
+      });
+    }
+    if (closePreviewBtn && previewModal) {
+      closePreviewBtn.addEventListener("click", () => previewModal.classList.remove("open"));
+    }
+    if (previewModal) {
+      previewModal.addEventListener("click", function (e) {
+        if (e.target === previewModal) previewModal.classList.remove("open");
+      });
+    }
+
+    updateCalculator();
+  });
+</script>
+{% endblock %}

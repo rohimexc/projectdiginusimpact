@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DigiHub WA — WhatsApp Gateway Diginus{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6.7.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Official Diginus Theme -->
+  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=9">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% if user.is_authenticated %}
+    <div class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+      {% include "includes/sidebar.html" %}
+
+      <div class="main-wrapper">
+        {% include "includes/navbar.html" %}
+
+        <main class="page-content">
+          {% if quota_summary and quota_summary.is_near_limit %}
+            <div class="alert alert-warning" role="alert">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>
+                <strong>Kuota Pesan Harian Hampir Habis!</strong>
+                Anda telah menggunakan <strong>{{ quota_summary.sent_today }}</strong> dari
+                <strong>{{ quota_summary.daily_quota }}</strong> pesan hari ini ({{ quota_summary.percent }}%).
+                Hubungi Admin jika membutuhkan penambahan kuota.
+              </div>
+            </div>
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  {% else %}
+    <div class="auth-shell">
+      {% block auth_content %}{% endblock %}
+    </div>
+  {% endif %}
+
+  {% include "includes/toast.html" %}
+  {% include "includes/confirm_modal.html" %}
+
+  <!-- Quick Menu Modal (Ctrl + K) -->
+  {% if user.is_authenticated %}
+    <div id="quickMenuModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Menu Cepat">
+      <div class="modal-card" style="max-width: 420px;">
+        <div class="card-header" style="margin-bottom: 0.75rem;">
+          <h3 class="card-title"><i class="fa-solid fa-bolt" style="color: var(--teal);"></i> Menu Cepat</h3>
+          <button type="button" id="closeQuickMenuBtn" class="btn-icon" style="width: 32px; height: 32px;" aria-label="Tutup">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="checklist">
+          <a href="{% url 'devices:list' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-mobile-screen-button text-muted"></i> &nbsp;<strong>Devices</strong></span>
+            <span class="text-sm text-muted">Kelola Nomor WA</span>
+          </a>
+          <a href="{% url 'messaging:send' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-paper-plane text-muted"></i> &nbsp;<strong>Kirim Pesan</strong></span>
+            <span class="text-sm text-muted">Pesan / Media</span>
+          </a>
+          <a href="{% url 'contacts:index' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-address-book text-muted"></i> &nbsp;<strong>Kontak &amp; Template</strong></span>
+            <span class="text-sm text-muted">CSV &amp; Label</span>
+          </a>
+          <a href="{% url 'messaging:broadcast_list' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-bullhorn text-muted"></i> &nbsp;<strong>Broadcast</strong></span>
+            <span class="text-sm text-muted">Campaign Anti-Ban</span>
+          </a>
+          <a href="{% url 'messaging:autoreply' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-robot text-muted"></i> &nbsp;<strong>Otomatisasi</strong></span>
+            <span class="text-sm text-muted">Auto-Reply</span>
+          </a>
+          <a href="{% url 'messaging:inbox' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-comments text-muted"></i> &nbsp;<strong>Log &amp; Chat</strong></span>
+            <span class="text-sm text-muted">Inbox Live Chat</span>
+          </a>
+          <a href="{% url 'api:index' %}" class="checklist-item" style="text-decoration: none; color: inherit;">
+            <span><i class="fa-solid fa-code text-muted"></i> &nbsp;<strong>REST API</strong></span>
+            <span class="text-sm text-muted">Playground &amp; Webhook</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}?v=3"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

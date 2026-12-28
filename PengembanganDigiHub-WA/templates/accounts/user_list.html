@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Pengguna — DigiHub WA{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="page-hero">
+  <div>
+    <div class="hero-eyebrow">08 &middot; ADMIN</div>
+    <h1 class="hero-title">Kelola Pengguna</h1>
+    <p class="hero-subtitle">Atur peran akun, batas maksimal perangkat WA, dan kuota pesan harian multi-tenant.</p>
+  </div>
+  <span class="badge badge-teal mono">{{ users|length }} akun terdaftar</span>
+</section>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa-solid fa-users-gear"></i> Daftar Akun &amp; Kuota Multi-Tenant</h3>
+    <span class="badge badge-teal mono">{{ users|length }} akun</span>
+  </div>
+
+  {% if users %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Bisnis / Divisi</th>
+            <th>Peran</th>
+            <th>Maks Device</th>
+            <th>Kuota Hari Ini</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in users %}
+            <tr>
+              <td>
+                <strong class="mono">{{ account.username }}</strong>
+                <div class="text-sm text-muted">{{ account.email|default:"-" }}</div>
+              </td>
+              <td>{{ account.company_name|default:"-" }}</td>
+              <td>
+                <span class="badge {% if account.is_admin_role %}badge-accent{% else %}badge-teal{% endif %}">
+                  {{ account.get_role_display }}
+                </span>
+              </td>
+              <td class="mono">{{ account.max_devices }}</td>
+              <td class="mono">{{ account.messages_sent_today }}/{{ account.daily_message_quota }}</td>
+              <td>
+                {% if account.is_account_active %}
+                  <span class="badge badge-success">Aktif</span>
+                {% else %}
+                  <span class="badge badge-danger">Nonaktif</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'accounts:user_edit' account.id %}" class="btn btn-outline btn-sm">
+                  <i class="fa-solid fa-pen-to-square"></i> Atur Kuota
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-users"></i>
+      <p>Belum ada pengguna terdaftar.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

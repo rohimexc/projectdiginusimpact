@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Diginus Logo">
+  <rect width="64" height="64" rx="14" fill="#ffffff"/>
+  <!-- Pixel dots on top-left of D -->
+  <rect x="15" y="16" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <rect x="21" y="16" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <rect x="13" y="22" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <rect x="19" y="22" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <rect x="16" y="28" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <rect x="21" y="28" width="4" height="4" rx="0.8" fill="#1454e9"/>
+  <!-- Main D curve & stem -->
+  <path d="M27 16h8c9.94 0 17 6.8 17 16s-7.06 16-17 16H17v-6h18c6.2 0 10.6-4.1 10.6-10S41.2 22 35 22h-8v-6z" fill="#1454e9"/>
+  <rect x="27" y="26" width="6" height="12" rx="1" fill="#1454e9"/>
+</svg>
