@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login Cepat WhatsApp — DigiHub WA{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-top-bar">
+    <span class="hero-eyebrow" style="margin: 0;">DIGINUS.STORE &middot; WHATSAPP GATEWAY</span>
+    <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
+      <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+
+  <div class="auth-header">
+    <img
+      src="{% static 'img/diginus-icon.png' %}"
+      alt="DIGINUS"
+      style="width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 4px; background: #ffffff; margin: 0 auto 0.85rem; display: block; box-shadow: var(--shadow-sm);"
+    >
+    <h2 style="font-size: 1.35rem;">Login Cepat <span style="color: var(--success);">WhatsApp</span></h2>
+    <p class="text-sm text-muted" style="margin: 0;">Masuk menggunakan kode OTP 6 digit yang dikirim ke WhatsApp Anda.</p>
+  </div>
+
+  {% if step == "verify" %}
+    <form method="post" data-loading="true">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="verify_otp">
+      <div class="form-group">
+        <label class="form-label" for="otpCodeInput">Kode OTP (dikirim ke <span class="mono">{{ wa_phone }}</span>)</label>
+        <input
+          type="text"
+          id="otpCodeInput"
+          name="otp_code"
+          maxlength="6"
+          class="form-control mono"
+          style="text-align: center; font-size: 1.25rem; letter-spacing: 0.25em;"
+          placeholder="123456"
+          required
+          autofocus
+        >
+      </div>
+      <button type="submit" class="btn btn-primary w-full mb-2" data-loading-text="Memverifikasi...">
+        <i class="fa-solid fa-circle-check"></i> Verifikasi &amp; Masuk
+      </button>
+    </form>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="reset">
+      <button type="submit" class="btn btn-outline btn-sm w-full">
+        <i class="fa-solid fa-rotate-left"></i> Ganti Nomor WhatsApp
+      </button>
+    </form>
+  {% else %}
+    <form method="post" data-loading="true">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="send_otp">
+      <div class="form-group">
+        <label class="form-label" for="waPhoneInput">Nomor WhatsApp Terdaftar</label>
+        <input
+          type="text"
+          id="waPhoneInput"
+          name="phone"
+          class="form-control mono"
+          placeholder="081234567890"
+          required
+          autofocus
+        >
+      </div>
+      <button type="submit" class="btn btn-primary w-full mb-2" data-loading-text="Mengirim OTP...">
+        <i class="fa-brands fa-whatsapp"></i> Kirim Kode OTP
+      </button>
+    </form>
+  {% endif %}
+
+  <div class="grid grid-2 mt-2">
+    <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-user-plus"></i> Daftar Akun
+    </a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> Kembali Login
+    </a>
+  </div>
+</div>
+{% endblock %}

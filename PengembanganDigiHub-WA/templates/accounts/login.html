@@ -5,39 +5,131 @@
 
 {% block auth_content %}
 <div class="auth-card">
+  <!-- Top Bar: Brand Eyebrow + Dark/Light Mode Toggle -->
+  <div class="auth-top-bar">
+    <span class="hero-eyebrow" style="margin: 0;">DIGINUS.STORE &middot; WHATSAPP GATEWAY</span>
+    <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
+      <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+
+  <!-- Logo & Heading -->
   <div class="auth-header">
-    <img src="{% static 'img/diginus-logo-full.jpg' %}" alt="DIGINUS" style="max-width: 210px; height: auto; border-radius: var(--radius-sm); margin: 0 auto 0.9rem; display: block;">
-    <h2>Masuk ke DigiHub WA</h2>
-    <p class="text-muted text-sm">Platform WhatsApp Gateway Multi-Device Diginus</p>
+    <img
+      src="{% static 'img/diginus-icon.png' %}"
+      alt="DIGINUS"
+      style="width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 4px; background: #ffffff; margin: 0 auto 0.85rem; display: block; box-shadow: var(--shadow-sm);"
+    >
+    <h2 style="font-size: 1.4rem;">Masuk ke DigiHub <span style="color: var(--brand);">WA</span></h2>
   </div>
 
   <form method="post" data-loading="true" novalidate>
     {% csrf_token %}
 
     <div class="form-group">
-      <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-      {{ form.username }}
-      {% for error in form.username.errors %}
-        <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
-      {% endfor %}
+      <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+      <input
+        type="text"
+        name="username"
+        id="{{ form.username.id_for_label }}"
+        value="{{ form.username.value|default:'' }}"
+        class="form-control"
+        placeholder="Username / No. WA / Email"
+        autocomplete="username"
+        required
+      >
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-      {{ form.password }}
-      {% for error in form.password.errors %}
-        <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
-      {% endfor %}
+      <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+      <div class="pw-input-wrap">
+        <input
+          type="password"
+          name="password"
+          id="{{ form.password.id_for_label }}"
+          class="form-control"
+          placeholder="Masukkan password"
+          autocomplete="current-password"
+          required
+        >
+        <button type="button" id="toggleLoginPwBtn" class="pw-eye-btn" aria-label="Tampilkan Password">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="captchaInput">Kode Verifikasi (CAPTCHA)</label>
+      <div class="captcha-row">
+        <img id="captchaImg" src="{% url 'accounts:captcha' %}" alt="CAPTCHA" class="captcha-img">
+        <button type="button" id="refreshCaptchaBtn" class="btn-icon" title="Muat Ulang Kode" aria-label="Muat Ulang Kode">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <input
+          type="text"
+          id="captchaInput"
+          name="captcha"
+          maxlength="5"
+          class="form-control mono"
+          style="text-transform: uppercase; text-align: center; letter-spacing: 0.12em;"
+          placeholder="5 HURUF"
+          autocomplete="off"
+          required
+        >
+      </div>
     </div>
 
     <button type="submit" class="btn btn-primary w-full" data-loading-text="Memeriksa akun...">
-      <i class="fa-solid fa-right-to-bracket"></i> Masuk
+      <i class="fa-solid fa-right-to-bracket"></i> Masuk Dashboard
     </button>
   </form>
 
-  <div class="mt-2 text-sm text-muted" style="text-align: center;">
-    Belum punya akun?
-    <a href="{% url 'accounts:register' %}"><strong>Daftar Akun Client</strong></a>
+  <div class="auth-divider">atau masuk dengan</div>
+
+  <div class="grid grid-2 mb-2">
+    <a href="{% url 'accounts:wa_login' %}" class="btn btn-outline btn-sm">
+      <i class="fa-brands fa-whatsapp" style="color: var(--success);"></i> WhatsApp
+    </a>
+    <a href="{% url 'accounts:google_login' %}" class="btn btn-outline btn-sm">
+      <i class="fa-brands fa-google" style="color: var(--danger);"></i> Google
+    </a>
+  </div>
+
+  <div class="grid grid-2">
+    <button
+      type="button"
+      class="btn btn-outline btn-sm"
+      onclick="window.showToast('Hubungi Admin Diginus untuk reset password akun Anda.', 'info')"
+    >
+      <i class="fa-solid fa-key" style="color: var(--teal);"></i> Lupa Password?
+    </button>
+    <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-user-plus" style="color: var(--teal);"></i> Belum punya akun? Daftar
+    </a>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const pwInput = document.getElementById("{{ form.password.id_for_label }}");
+    const eyeBtn = document.getElementById("toggleLoginPwBtn");
+    if (pwInput && eyeBtn) {
+      eyeBtn.addEventListener("click", function () {
+        const isPw = pwInput.type === "password";
+        pwInput.type = isPw ? "text" : "password";
+        eyeBtn.querySelector("i").className = isPw ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+      });
+    }
+
+    const captchaImg = document.getElementById("captchaImg");
+    const refreshBtn = document.getElementById("refreshCaptchaBtn");
+    if (captchaImg && refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        captchaImg.src = "{% url 'accounts:captcha' %}?t=" + Date.now();
+      });
+    }
+  });
+</script>
 {% endblock %}

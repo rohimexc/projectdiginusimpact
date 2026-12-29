@@ -5,10 +5,22 @@
 
 {% block auth_content %}
 <div class="auth-card">
+  <!-- Top Bar: Brand Eyebrow + Dark/Light Mode Toggle -->
+  <div class="auth-top-bar">
+    <span class="hero-eyebrow" style="margin: 0;">DIGINUS.STORE &middot; WHATSAPP GATEWAY</span>
+    <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
+      <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+
+  <!-- Logo & Heading -->
   <div class="auth-header">
-    <img src="{% static 'img/diginus-logo-full.jpg' %}" alt="DIGINUS" style="max-width: 210px; height: auto; border-radius: var(--radius-sm); margin: 0 auto 0.9rem; display: block;">
-    <h2>Daftar Akun Client</h2>
-    <p class="text-muted text-sm">Mulai integrasikan WhatsApp Gateway untuk bisnis Anda</p>
+    <img
+      src="{% static 'img/diginus-icon.png' %}"
+      alt="DIGINUS"
+      style="width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 4px; background: #ffffff; margin: 0 auto 0.85rem; display: block; box-shadow: var(--shadow-sm);"
+    >
+    <h2 style="font-size: 1.4rem;">Daftar ke DigiHub <span style="color: var(--brand);">WA</span></h2>
   </div>
 
   <form method="post" data-loading="true" novalidate>
@@ -17,7 +29,17 @@
     {% for field in form %}
       <div class="form-group">
         <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
+
+        {% if field.name == "password1" or field.name == "password2" %}
+          <div class="pw-input-wrap">
+            {{ field }}
+            <button type="button" class="pw-eye-btn toggle-reg-pw" data-target="{{ field.id_for_label }}" aria-label="Tampilkan Password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        {% else %}
+          {{ field }}
+        {% endif %}
 
         {% if field.name == "password1" %}
           <ul class="pw-rules" id="pwRules" aria-live="polite">
@@ -48,14 +70,18 @@
       </div>
     {% endfor %}
 
-    <button type="submit" class="btn btn-primary w-full" data-loading-text="Membuat akun...">
-      <i class="fa-solid fa-user-plus"></i> Buat Akun
+    <button type="submit" class="btn btn-primary w-full mb-2" data-loading-text="Membuat akun...">
+      <i class="fa-brands fa-whatsapp"></i> Buat Akun
     </button>
   </form>
 
-  <div class="mt-2 text-sm text-muted" style="text-align: center;">
-    Sudah memiliki akun?
-    <a href="{% url 'accounts:login' %}"><strong>Masuk di sini</strong></a>
+  <div class="grid grid-2">
+    <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> Pilihan Daftar
+    </a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-right-to-bracket" style="color: var(--teal);"></i> Kembali Login
+    </a>
   </div>
 </div>
 {% endblock %}
@@ -63,6 +89,16 @@
 {% block extra_js %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".toggle-reg-pw").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = document.getElementById(btn.getAttribute("data-target"));
+        if (!target) return;
+        const isPw = target.type === "password";
+        target.type = isPw ? "text" : "password";
+        btn.querySelector("i").className = isPw ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+      });
+    });
+
     const pwInput = document.getElementById("id_password1");
     const rulesList = document.getElementById("pwRules");
     if (!pwInput || !rulesList) return;

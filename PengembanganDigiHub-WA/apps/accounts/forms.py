@@ -31,8 +31,19 @@ class LoginForm(AuthenticationForm):
 
 
 class RegisterForm(UserCreationForm):
-    """Client registration form with company/division name."""
+    """Client registration form with full name, WhatsApp number, and strong password."""
 
+    first_name = forms.CharField(
+        label="Nama Lengkap",
+        max_length=120,
+        required=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Nama Anda",
+            }
+        ),
+    )
     email = forms.EmailField(
         label="Email",
         required=True,
@@ -44,20 +55,20 @@ class RegisterForm(UserCreationForm):
         ),
     )
     company_name = forms.CharField(
-        label="Nama Bisnis / Divisi",
+        label="Nomor WhatsApp",
         max_length=120,
         required=False,
         widget=forms.TextInput(
             attrs={
-                "class": "form-control",
-                "placeholder": "Contoh: Diginus Store / Tim CS",
+                "class": "form-control mono",
+                "placeholder": "081234567890",
             }
         ),
     )
 
     class Meta:
         model = User
-        fields = ("username", "email", "company_name")
+        fields = ("first_name", "username", "email", "company_name")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
