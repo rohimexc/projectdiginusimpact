@@ -1,0 +1,544 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id" data-theme="light" class="landing-html">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiHub WA — Platform WhatsApp Gateway Multi-Device &amp; Otomasi Diginus</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome 6.7.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- AOS (Animate On Scroll) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+
+  <!-- Official Diginus Theme -->
+  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=34">
+</head>
+
+<body id="top" class="landing-body">
+  <!-- Header: Mobile minimal (logo + toggle tema), Desktop 3-slot -->
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="{% url 'accounts:home' %}" class="landing-brand">
+        <img src="{% static 'img/diginus-icon.png' %}" alt="DigiHub WA"
+          style="width: 32px; height: 32px; border-radius: var(--radius-sm); object-fit: contain; background: var(--surface); padding: 2px; flex-shrink: 0;">
+        <span>DigiHub <span style="color: var(--gold);">WA</span></span>
+      </a>
+
+      <nav class="landing-links" aria-label="Navigasi Utama">
+        <a href="#fitur">Fitur Wajib</a>
+        <a href="#integrasi">Integrasi API</a>
+        <a href="#alur">Alur Kerja</a>
+        <a href="#mulai">Mulai</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <button type="button" id="themeToggleBtn" class="landing-ghost-btn" aria-label="Ubah Tema" title="Ubah Tema">
+          <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'devices:list' %}" class="btn btn-primary landing-cta-btn landing-desktop-cta">
+          <span>Buka Dashboard</span>
+          <i class="fa-solid fa-arrow-right" style="font-size: 0.8em;"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-primary landing-cta-btn landing-desktop-cta">
+          <span>Buka Dashboard</span>
+          <i class="fa-solid fa-arrow-right" style="font-size: 0.8em;"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation Bar (Hanya < 768px) -->
+  <nav class="landing-bottom-nav" aria-label="Navigasi Bawah Mobile">
+    <a href="#top" class="landing-bottom-item active">
+      <i class="fa-solid fa-house"></i>
+      <span>Beranda</span>
+    </a>
+    <a href="#fitur" class="landing-bottom-item">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Fitur</span>
+    </a>
+    <a href="#integrasi" class="landing-bottom-item">
+      <i class="fa-solid fa-code"></i>
+      <span>API</span>
+    </a>
+    <a href="{% if user.is_authenticated %}{% url 'devices:list' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="landing-bottom-item">
+      <i class="fa-solid fa-right-to-bracket"></i>
+      <span>{% if user.is_authenticated %}Dashboard{% else %}Masuk{% endif %}</span>
+    </a>
+  </nav>
+
+  <!-- Hero Section (Menggunakan --hero-bg / --sky sesuai Panduan Bagian 7) -->
+  <section class="landing-hero-band">
+    <div class="landing-section">
+      <div class="landing-hero">
+        <div data-aos="fade-right">
+          <span class="badge badge-teal mb-2">
+            <i class="fa-solid fa-tower-broadcast"></i> PROYEK 01 &middot; DIGIHUB WA
+          </span>
+          <h1 class="landing-hero-title"
+            style="font-size: clamp(2.1rem, 4vw, 3.15rem); line-height: 1.1; letter-spacing: -0.025em;">
+            Platform WhatsApp Gateway <span style="color: var(--teal);">Multi-Device</span> &amp; Otomasi Layanan
+            Pelanggan.
+          </h1>
+          <p style="font-size: 1.02rem; line-height: 1.65; margin-bottom: 1.65rem; max-width: 560px;">
+            Kelola banyak nomor WhatsApp sekaligus dalam satu web dashboard terintegrasi untuk individu, UMKM, instansi,
+            dan sistem internal Diginus. Dilengkapi QR/Pairing Code, Auto-Reply, Broadcast Antrean Anti-Ban, Live Chat,
+            serta REST API &amp; Webhook.
+          </p>
+
+          <div class="flex gap-1" style="flex-wrap: wrap;">
+            {% if user.is_authenticated %}
+            <a href="{% url 'devices:list' %}" class="btn btn-primary">
+              <i class="fa-solid fa-gauge-high"></i> Buka Dashboard
+            </a>
+            {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+              <i class="fa-solid fa-user-plus"></i> Daftar Sekarang
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline" style="background-color: var(--surface);">
+              <i class="fa-solid fa-right-to-bracket"></i> Masuk Akun
+            </a>
+            {% endif %}
+            <a href="#integrasi" class="btn btn-outline" style="background-color: var(--surface);">
+              <i class="fa-solid fa-code"></i> Kontrak API
+            </a>
+          </div>
+
+          <div class="landing-hero-stats">
+            <div class="landing-hero-stat">
+              <strong>Multi-Device</strong>
+              <span>Scan QR &amp; Pairing Code</span>
+            </div>
+            <div class="landing-hero-stat">
+              <strong>Anti-Ban Queue</strong>
+              <span>Jeda acak &amp; simulasi mengetik</span>
+            </div>
+            <div class="landing-hero-stat">
+              <strong>REST API &amp; Webhook</strong>
+              <span>Bearer Key + HMAC-SHA256</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Arsitektur Sistem (Sesuai Panduan Bagian 5) -->
+        <div class="landing-arch-card" data-aos="fade-left" data-aos-delay="120">
+          <div class="landing-arch-topbar">
+            <div class="landing-arch-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="mono text-sm text-muted" style="font-size: 0.75rem;">digihub-wa.internal</span>
+            <span class="badge badge-success" style="font-size: 0.72rem; padding: 0.2rem 0.55rem;">
+              <span class="landing-live-dot"></span> Online
+            </span>
+          </div>
+
+          <div class="landing-arch-body">
+            <div class="flex items-center justify-between" style="padding-bottom: 0.35rem;">
+              <strong style="color: var(--ink); font-size: 0.96rem;">
+                <i class="fa-solid fa-microchip" style="color: var(--teal); margin-right: 0.35rem;"></i> Arsitektur
+                DigiHub WA
+              </strong>
+              <span class="text-sm text-muted" style="font-size: 0.76rem;">End-to-End</span>
+            </div>
+
+            <div class="landing-arch-item">
+              <div class="landing-arch-item-left">
+                <span class="landing-mini-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                <div>
+                  <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">WA Engine Multi-Device</div>
+                  <div class="text-sm text-muted" style="font-size: 0.79rem;">Node.js (Baileys) &middot; QR &amp;
+                    Pairing Code</div>
+                </div>
+              </div>
+              <span class="mono badge badge-teal">Real-Time</span>
+            </div>
+
+            <div class="landing-arch-item">
+              <div class="landing-arch-item-left">
+                <span class="landing-mini-icon accent"><i class="fa-solid fa-bullhorn"></i></span>
+                <div>
+                  <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Antrean Broadcast Aman</div>
+                  <div class="text-sm text-muted" style="font-size: 0.79rem;">Queue + jeda waktu &amp; simulasi mengetik
+                  </div>
+                </div>
+              </div>
+              <span class="mono badge badge-accent">Anti-Ban</span>
+            </div>
+
+            <div class="landing-arch-item">
+              <div class="landing-arch-item-left">
+                <span class="landing-mini-icon gold"><i class="fa-solid fa-plug"></i></span>
+                <div>
+                  <div style="font-weight: 700; font-size: 0.9rem; color: var(--ink);">Satu Pintu API &amp; Webhook
+                  </div>
+                  <div class="text-sm text-muted" style="font-size: 0.79rem;">REST API Bearer Key &middot; DigiPost AI
+                  </div>
+                </div>
+              </div>
+              <span class="mono badge badge-gold">DRF + HMAC</span>
+            </div>
+          </div>
+
+          <div class="landing-arch-flow mono">
+            <span>Django DRF</span>
+            <i class="fa-solid fa-arrow-right-long" style="color: var(--teal);"></i>
+            <span>WA Engine</span>
+            <i class="fa-solid fa-arrow-right-long" style="color: var(--teal);"></i>
+            <span>DigiPost AI</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center;" data-aos="fade-up" data-aos-delay="220">
+        <a href="#fitur" class="landing-scroll-cue">
+          <span>Lihat 7 Fitur Wajib</span>
+          <i class="fa-solid fa-arrow-down"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: 7 Ruang Lingkup & Fitur Wajib (Panduan Bagian 1.2) -->
+  <section id="fitur" class="landing-section">
+    <div class="landing-features-head" data-aos="fade-up">
+      <div style="max-width: 680px;">
+        <div class="page-head-eyebrow">RUANG LINGKUP &amp; FITUR WAJIB</div>
+        <h2 style="font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; margin-bottom: 0.5rem;">
+          Fungsionalitas Inti Stabil &amp; End-to-End
+        </h2>
+        <p class="text-muted" style="margin-bottom: 0;">
+          Geser kartu ke kiri atau kanan untuk melihat seluruh modul standar Proyek 01 DigiHub WA.
+        </p>
+      </div>
+
+      <div class="landing-slider-controls">
+        <button type="button" id="fiturPrevBtn" class="landing-slider-btn" aria-label="Geser ke kiri">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" id="fiturNextBtn" class="landing-slider-btn" aria-label="Geser ke kanan">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="fiturSlider" class="landing-features-slider" data-aos="fade-up" data-aos-delay="100">
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Manajemen Akun &amp; Multi-Device</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Login, registrasi, hak akses Admin &amp; User, koneksi nomor WA via Scan QR Code atau Pairing Code, status
+          real-time, dan reconnect otomatis.
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-robot"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Auto-Reply / Chatbot</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Balasan otomatis berdasarkan kata kunci (keyword) per nomor WhatsApp, lengkap dengan dukungan balasan AI
+          opsional (toggle aktif/nonaktif).
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-address-book"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Manajemen Kontak &amp; Template</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Simpan daftar kontak, pengelompokan label/segmen pelanggan, serta template pesan siap pakai (teks, gambar, dan
+          dokumen).
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-bullhorn"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Broadcast / Campaign Terjadwal</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Kirim pesan massal ke banyak kontak dengan antrean (queue) dan jeda waktu aman (delay/anti-ban), lengkap
+          dengan laporan status terkirim/gagal.
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-comments"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Inbox / Live Chat</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Pantau daftar pesan masuk secara langsung dan balas percakapan pelanggan dari web dashboard dengan antarmuka
+          yang bersih.
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-plug"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">REST API &amp; Webhook</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          REST API terdokumentasi untuk kirim pesan teks/gambar/file dengan API Key serta Webhook real-time untuk
+          integrasi ke DigiPost AI.
+        </p>
+      </div>
+
+      <div class="card landing-feature-card">
+        <div class="landing-feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3 style="font-size: 1.02rem; font-weight: 700; margin-bottom: 0.4rem;">Paket &amp; Kuota Multi-Tenant</h3>
+        <p class="text-sm text-muted" style="margin: 0;">
+          Isolasi data per pengguna dengan batas maksimal device, kuota pesan harian, serta kontrol status aktif akun
+          oleh Admin.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Integrasi Ekosistem & Kontrak JSON (Panduan Bagian 3) -->
+  <section id="integrasi" class="landing-section">
+    <div class="card" style="padding: 2rem;" data-aos="fade-up">
+      <div class="landing-api-grid">
+        <div>
+          <div class="page-head-eyebrow">INTEGRASI EKOSISTEM DIGINUS</div>
+          <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.75rem;">
+            Satu Pintu WhatsApp untuk DigiPost AI &amp; Aplikasi Eksternal
+          </h2>
+          <p class="text-muted" style="margin-bottom: 1.25rem;">
+            Seluruh pesan keluar dan pesan masuk melewati REST API &amp; Webhook milik DigiHub WA dengan autentikasi
+            Bearer API Key dan verifikasi signature HMAC.
+          </p>
+
+          <ul
+            style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.92rem;">
+            <li><i class="fa-solid fa-check" style="color: var(--teal); margin-right: 0.5rem;"></i> Endpoint kirim pesan
+              teks, gambar, dan dokumen</li>
+            <li><i class="fa-solid fa-check" style="color: var(--teal); margin-right: 0.5rem;"></i> Webhook real-time
+              <span class="mono">event: message.received</span>
+            </li>
+            <li><i class="fa-solid fa-check" style="color: var(--teal); margin-right: 0.5rem;"></i> Log aktivitas
+              pengiriman &amp; status pesan lengkap</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="text-sm text-muted mono mb-1">POST /api/v1/messages/send</div>
+          <pre class="landing-code-box">{
+  "device_id": "diginus-bot-01",
+  "to": "6281234567890",
+  "type": "image",
+  "message": "Preview konten #1 siap dicek.",
+  "media_url": "https://post.domain-diginus.com/media/draft/post_101.png"
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Alur Kerja Singkat (Panduan Bagian 1.3) -->
+  <section id="alur" class="landing-section">
+    <div class="landing-features-head" data-aos="fade-up">
+      <div style="max-width: 680px;">
+        <div class="page-head-eyebrow">ALUR KERJA SINGKAT</div>
+        <h2 style="font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; margin-bottom: 0.5rem;">
+          Dari Daftar hingga Siap Pakai
+        </h2>
+        <p class="text-muted" style="margin-bottom: 0;">
+          Geser kartu ke kiri atau kanan untuk melihat 5 langkah penggunaan DigiHub WA.
+        </p>
+      </div>
+
+      <div class="landing-slider-controls">
+        <button type="button" id="alurPrevBtn" class="landing-slider-btn" aria-label="Geser ke kiri">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" id="alurNextBtn" class="landing-slider-btn" aria-label="Geser ke kanan">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="alurSlider" class="landing-features-slider" data-aos="fade-up" data-aos-delay="100">
+      <div class="card landing-feature-card landing-step-card">
+        <span class="landing-step-num mono">1</span>
+        <h3>Daftar &amp; Login</h3>
+        <p>Masuk ke akun DigiHub WA sesuai peran Admin atau User dengan akses aman.</p>
+      </div>
+
+      <div class="card landing-feature-card landing-step-card">
+        <span class="landing-step-num mono">2</span>
+        <h3>Hubungkan Nomor WA</h3>
+        <p>Scan QR Code atau masukkan Pairing Code pada menu Perangkat hingga status online.</p>
+      </div>
+
+      <div class="card landing-feature-card landing-step-card">
+        <span class="landing-step-num mono">3</span>
+        <h3>Atur Kontak &amp; Otomasi</h3>
+        <p>Kelola daftar kontak, label segmen, kata kunci Auto-Reply, dan URL Webhook.</p>
+      </div>
+
+      <div class="card landing-feature-card landing-step-card">
+        <span class="landing-step-num mono">4</span>
+        <h3>Broadcast &amp; Integrasi API</h3>
+        <p>Jalankan broadcast terjadwal anti-ban atau hubungkan sistem luar melalui API Key.</p>
+      </div>
+
+      <div class="card landing-feature-card landing-step-card">
+        <span class="landing-step-num mono">5</span>
+        <h3>Pantau Dashboard</h3>
+        <p>Awasi status koneksi perangkat, kuota harian, dan riwayat pengiriman secara real-time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Penutup -->
+  <section id="mulai" class="landing-section">
+    <div class="landing-cta-card" data-aos="zoom-in">
+      <span class="badge badge-teal">
+        <i class="fa-solid fa-rocket"></i> SIAP DIGUNAKAN
+      </span>
+      <h2 class="landing-cta-title">
+        Mulai Kelola <span style="color: var(--teal);">WhatsApp Gateway</span> Anda
+      </h2>
+      <p class="landing-cta-desc">
+        Akses dashboard DigiHub WA untuk menghubungkan perangkat WhatsApp, mengirim broadcast terjadwal, dan
+        mengaktifkan integrasi REST API &amp; Webhook.
+      </p>
+
+      <div class="landing-cta-actions">
+        {% if user.is_authenticated %}
+        <a href="{% url 'devices:list' %}" class="btn btn-primary">
+          <i class="fa-solid fa-gauge-high"></i> Masuk ke Dashboard
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+          <i class="fa-solid fa-user-plus"></i> Buat Akun Gratis
+        </a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline" style="background-color: var(--surface);">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="landing-cta-trust">
+        <span><i class="fa-solid fa-circle-check"></i> Multi-Device QR &amp; Pairing</span>
+        <span><i class="fa-solid fa-circle-check"></i> Antrean Anti-Ban Aman</span>
+        <span><i class="fa-solid fa-circle-check"></i> Light &amp; Dark Mode</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Resmi Diginus -->
+  <footer class="landing-footer">
+    <div class="landing-nav-inner" style="padding: 0; flex-wrap: wrap;">
+      <div>
+        <strong>DigiHub <span style="color: var(--gold);">WA</span></strong> &middot;
+        <span style="color: var(--nav-muted);">Proyek 01: Platform WhatsApp Gateway Multi-Device &amp; Otomasi Layanan
+          Pelanggan</span>
+      </div>
+      <div class="text-sm" style="color: var(--nav-muted);">
+        &copy; 2026 Diginus &middot; Light &amp; Dark Mode Ready
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="{% static 'js/app.js' %}?v=4"></script>
+  <script>
+    AOS.init({
+      duration: 650,
+      easing: "ease-out-cubic",
+      once: true,
+      offset: 50,
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const mobileBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileMenuDrawer");
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener("click", function () {
+          const isOpen = mobileDrawer.classList.toggle("open");
+          mobileBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+        mobileDrawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileDrawer.classList.remove("open");
+            mobileBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      // Reusable horizontal draggable slider for landing sections
+      function initLandingSlider(sliderId, prevBtnId, nextBtnId) {
+        const slider = document.getElementById(sliderId);
+        const prevBtn = document.getElementById(prevBtnId);
+        const nextBtn = document.getElementById(nextBtnId);
+        if (!slider) return;
+
+        const updateSliderButtons = function () {
+          if (!prevBtn || !nextBtn) return;
+          const maxScroll = slider.scrollWidth - slider.clientWidth;
+          prevBtn.disabled = slider.scrollLeft <= 2;
+          nextBtn.disabled = slider.scrollLeft >= maxScroll - 2;
+        };
+
+        const scrollStep = function () {
+          const firstCard = slider.querySelector(".landing-feature-card");
+          return firstCard ? firstCard.offsetWidth + 20 : 340;
+        };
+
+        if (prevBtn) {
+          prevBtn.addEventListener("click", function () {
+            slider.scrollBy({ left: -scrollStep(), behavior: "smooth" });
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function () {
+            slider.scrollBy({ left: scrollStep(), behavior: "smooth" });
+          });
+        }
+
+        let isDown = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+
+        slider.addEventListener("mousedown", function (e) {
+          isDown = true;
+          startX = e.pageX - slider.offsetLeft;
+          startScrollLeft = slider.scrollLeft;
+          slider.classList.add("is-dragging");
+        });
+
+        window.addEventListener("mouseup", function () {
+          if (!isDown) return;
+          isDown = false;
+          slider.classList.remove("is-dragging");
+        });
+
+        slider.addEventListener("mousemove", function (e) {
+          if (!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - slider.offsetLeft;
+          const walk = (x - startX) * 1.25;
+          slider.scrollLeft = startScrollLeft - walk;
+        });
+
+        slider.addEventListener("scroll", updateSliderButtons, { passive: true });
+        window.addEventListener("resize", updateSliderButtons);
+        updateSliderButtons();
+      }
+
+      initLandingSlider("fiturSlider", "fiturPrevBtn", "fiturNextBtn");
+      initLandingSlider("alurSlider", "alurPrevBtn", "alurNextBtn");
+    });
+  </script>
+</body>
+
+</html>

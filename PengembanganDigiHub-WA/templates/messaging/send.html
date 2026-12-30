@@ -3,42 +3,38 @@
 {% block title %}Kirim Pesan — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">02 &middot; PENGIRIMAN</div>
-    <h1 class="hero-title">Kirim Pesan</h1>
-    <p class="hero-subtitle">Kirim langsung, lewat antrian anti-banned, atau jadwalkan otomatis.</p>
+    <div class="page-head-eyebrow">Pengiriman Langsung &amp; Terjadwal</div>
+    <h1 class="page-head-title">Kirim Pesan &amp; Media</h1>
+    <p class="page-head-sub">Kirim teks, gambar, atau dokumen ke nomor tujuan maupun kontak tersimpan.</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Tambah Device
+  <a href="{% url 'devices:list' %}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-mobile-screen-button"></i> Kelola Device
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Device Siap Kirim</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ connected_count }} / {{ devices|length }}</span>
-      <span class="badge badge-success">Aktif</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Device Siap Kirim</div>
+      <div class="metric-cell-val mono">{{ connected_count }} / {{ devices|length }}</div>
     </div>
+    <span class="badge badge-success">Aktif</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Template Pesan</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ templates_list|length }}</span>
-      <span class="badge badge-teal">Siap</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Template Tersedia</div>
+      <div class="metric-cell-val mono">{{ templates_list|length }}</div>
     </div>
+    <span class="badge badge-teal">Siap</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Antrian Queue</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ pending_queue }}</span>
-      <span class="badge badge-warning">Pending</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Antrian Terjadwal</div>
+      <div class="metric-cell-val mono">{{ pending_queue }}</div>
     </div>
+    <span class="badge badge-warning">Pending</span>
   </div>
 </div>
 

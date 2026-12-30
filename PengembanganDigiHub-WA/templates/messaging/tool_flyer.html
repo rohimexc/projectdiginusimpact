@@ -3,42 +3,38 @@
 {% block title %}Flyer AI — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">TOOLS &middot; KONTEN AI</div>
-    <h1 class="hero-title">Flyer AI</h1>
-    <p class="hero-subtitle">Buat flyer siap posting dari ide konten atau promo dengan Brand Kit &amp; Google Fonts.</p>
+    <div class="page-head-eyebrow">Tools &middot; Konten Promosi</div>
+    <h1 class="page-head-title">Flyer AI &amp; Brand Kit</h1>
+    <p class="page-head-sub">Desain flyer PNG siap posting dengan Brand Kit Anda beserta caption WhatsApp.</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Tambah Device
+  <a href="{% url 'messaging:broadcast_list' %}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-bullhorn"></i> Buka Broadcast
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Bot Flyer AI</div>
-    <div class="kpi-row">
-      <span class="kpi-value">Aktif</span>
-      <span class="badge badge-teal">WA Tool</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Generator Flyer</div>
+      <div class="metric-cell-val">Siap</div>
     </div>
+    <span class="badge badge-teal">PNG</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Rasio Default</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono" id="kpiRatioLabel">4:5</span>
-      <span class="badge badge-warning">Brand Kit</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Rasio Default</div>
+      <div class="metric-cell-val mono" id="kpiRatioLabel">4:5</div>
     </div>
+    <span class="badge badge-warning">Brand Kit</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Flyer Dibuat</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono" id="kpiFlyerCount">0</span>
-      <span class="badge badge-teal">Riwayat</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Flyer Dibuat</div>
+      <div class="metric-cell-val mono" id="kpiFlyerCount">0</div>
     </div>
+    <span class="badge badge-accent">Riwayat</span>
   </div>
 </div>
 

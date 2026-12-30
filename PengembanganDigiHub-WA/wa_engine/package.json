@@ -1,6 +1,7 @@
 {
   "name": "digihub-wa-engine",
   "version": "1.0.0",
+  "type": "module",
   "description": "Microservice Node.js + Baileys untuk DigiHub WA",
   "main": "index.js",
   "scripts": {
@@ -8,7 +9,7 @@
     "dev": "node --watch index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.16",
+    "@whiskeysockets/baileys": "^7.3.1",
     "axios": "^1.7.9",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

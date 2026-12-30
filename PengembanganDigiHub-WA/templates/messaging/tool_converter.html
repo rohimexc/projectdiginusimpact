@@ -3,42 +3,35 @@
 {% block title %}Konverter PDF — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">TOOLS &middot; UTILITAS</div>
-    <h1 class="hero-title">Konverter PDF</h1>
-    <p class="hero-subtitle">Konverter Gambar ke PDF dan penggabungan PDF langsung dari browser.</p>
+    <div class="page-head-eyebrow">Tools &middot; Utilitas PDF</div>
+    <h1 class="page-head-title">Konverter PDF</h1>
+    <p class="page-head-sub">Ubah banyak gambar ke PDF dan gabungkan beberapa dokumen PDF langsung dari browser.</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Tambah Device
-  </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Bot Gambar &rarr; PDF</div>
-    <div class="kpi-row">
-      <span class="kpi-value">Aktif</span>
-      <span class="badge badge-teal">WA Tool</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Konverter Gambar</div>
+      <div class="metric-cell-val">Aktif</div>
     </div>
+    <span class="badge badge-teal">PDF</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Ukuran Default</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">A4</span>
-      <span class="badge badge-warning">Kertas</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Ukuran Default</div>
+      <div class="metric-cell-val mono">A4</div>
     </div>
+    <span class="badge badge-warning">Kertas</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Maks. Gambar / PDF</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">30</span>
-      <span class="badge badge-teal">Batch</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Maks. Gambar / PDF</div>
+      <div class="metric-cell-val mono">30</div>
     </div>
+    <span class="badge badge-accent">Batch</span>
   </div>
 </div>
 

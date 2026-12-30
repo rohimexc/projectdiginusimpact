@@ -5,7 +5,8 @@ from . import views
 app_name = "accounts"
 
 urlpatterns = [
-    path("", RedirectView.as_view(pattern_name="devices:list", permanent=False), name="home"),
+    path("", views.landing_view, name="home"),
+    path("landing/", views.landing_view, name="landing"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     path("login/", views.login_view, name="login"),
     path("login/wa/", views.wa_otp_login_view, name="wa_login"),

@@ -3,42 +3,38 @@
 {% block title %}API &amp; Webhook — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">06 &middot; DEVELOPER</div>
-    <h1 class="hero-title">REST API &amp; Webhook</h1>
-    <p class="hero-subtitle">Integrasi REST API &amp; Webhook standar DigiPost AI dengan tanda tangan HMAC-SHA256.</p>
+    <div class="page-head-eyebrow">Integrasi Sistem</div>
+    <h1 class="page-head-title">REST API &amp; Webhook</h1>
+    <p class="page-head-sub">Integrasi DigiPost AI dengan Bearer Token, tanda tangan HMAC-SHA256, dan API Playground.</p>
   </div>
-  <a href="?tab=webhook" class="btn btn-primary">
+  <a href="?tab=webhook" class="btn btn-primary btn-sm">
     <i class="fa-solid fa-book"></i> Dokumentasi API
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Autentikasi API</div>
-    <div class="kpi-row">
-      <span class="kpi-value">Aktif</span>
-      <span class="badge badge-success">Bearer</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Autentikasi API</div>
+      <div class="metric-cell-val">Aktif</div>
     </div>
+    <span class="badge badge-success">Bearer</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Webhook DigiPost AI</div>
-    <div class="kpi-row">
-      <span class="kpi-value">{% if user.webhook_url %}Terpasang{% else %}Belum Diatur{% endif %}</span>
-      <span class="badge {% if user.webhook_url %}badge-teal{% else %}badge-warning{% endif %}">HMAC</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Webhook DigiPost AI</div>
+      <div class="metric-cell-val">{% if user.webhook_url %}Terpasang{% else %}Belum Diatur{% endif %}</div>
     </div>
+    <span class="badge {% if user.webhook_url %}badge-teal{% else %}badge-warning{% endif %}">HMAC</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Total Log API &amp; Webhook</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ message_logs|length }} / {{ webhook_logs|length }}</span>
-      <span class="badge badge-teal">Event</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Log API / Webhook</div>
+      <div class="metric-cell-val mono">{{ message_logs|length }} / {{ webhook_logs|length }}</div>
     </div>
+    <span class="badge badge-accent">Event</span>
   </div>
 </div>
 

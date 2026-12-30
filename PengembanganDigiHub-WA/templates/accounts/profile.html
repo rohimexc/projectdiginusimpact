@@ -3,45 +3,38 @@
 {% block title %}Profil &amp; Kuota — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">07 &middot; AKUN</div>
-    <h1 class="hero-title">Profil &amp; Kuota</h1>
-    <p class="hero-subtitle">Kelola informasi akun dan pantau batas pemakaian pesan harian (reset 00:00 WITA).</p>
+    <div class="page-head-eyebrow">Pengaturan Akun</div>
+    <h1 class="page-head-title">Profil &amp; Kuota Harian</h1>
+    <p class="page-head-sub">Kelola informasi akun dan pantau batas pemakaian pesan harian (reset 00:00 WITA).</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
+  <a href="{% url 'devices:list' %}" class="btn btn-outline btn-sm">
     <i class="fa-solid fa-mobile-screen-button"></i> Lihat Devices
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Kuota Pesan Harian</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ quota.sent_today }} / {{ quota.daily_quota }}</span>
-      <span class="badge {% if quota.is_over_limit %}badge-danger{% elif quota.is_near_limit %}badge-warning{% else %}badge-teal{% endif %}">{{ quota.percent }}%</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Kuota Pesan Harian</div>
+      <div class="metric-cell-val mono">{{ quota.sent_today }} / {{ quota.daily_quota }}</div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill {% if quota.is_over_limit %}danger{% elif quota.is_near_limit %}warning{% endif %}" style="width: {{ quota.percent }}%;"></div>
-    </div>
+    <span class="badge {% if quota.is_over_limit %}badge-danger{% elif quota.is_near_limit %}badge-warning{% else %}badge-teal{% endif %}">{{ quota.percent }}%</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Batas Perangkat WA</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ quota.max_devices }}</span>
-      <span class="badge badge-teal">Nomor</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Batas Perangkat WA</div>
+      <div class="metric-cell-val mono">{{ quota.max_devices }}</div>
     </div>
+    <span class="badge badge-accent">Nomor</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Status Akun</div>
-    <div class="kpi-row">
-      <span class="kpi-value">{% if quota.is_account_active %}Aktif{% else %}Nonaktif{% endif %}</span>
-      <span class="badge {% if quota.is_account_active %}badge-success{% else %}badge-danger{% endif %}">{{ user.get_role_display }}</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Status Akun</div>
+      <div class="metric-cell-val">{% if quota.is_account_active %}Aktif{% else %}Nonaktif{% endif %}</div>
     </div>
+    <span class="badge {% if quota.is_account_active %}badge-success{% else %}badge-danger{% endif %}">{{ user.get_role_display }}</span>
   </div>
 </div>
 

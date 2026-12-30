@@ -3,15 +3,38 @@
 {% block title %}Kelola Pengguna — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">08 &middot; ADMIN</div>
-    <h1 class="hero-title">Kelola Pengguna</h1>
-    <p class="hero-subtitle">Atur peran akun, batas maksimal perangkat WA, dan kuota pesan harian multi-tenant.</p>
+    <div class="page-head-eyebrow">Administrasi Multi-Tenant</div>
+    <h1 class="page-head-title">Kelola Pengguna</h1>
+    <p class="page-head-sub">Atur peran akun, batas maksimal perangkat WA, dan kuota pesan harian.</p>
   </div>
   <span class="badge badge-teal mono">{{ users|length }} akun terdaftar</span>
 </section>
+
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Total Pengguna</div>
+      <div class="metric-cell-val mono">{{ users|length }}</div>
+    </div>
+    <span class="badge badge-teal">Akun</span>
+  </div>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Akun Aktif</div>
+      <div class="metric-cell-val mono">{{ active_users_count }}</div>
+    </div>
+    <span class="badge badge-success">Aktif</span>
+  </div>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Role Admin</div>
+      <div class="metric-cell-val mono">{{ admin_users_count }}</div>
+    </div>
+    <span class="badge badge-accent">Admin</span>
+  </div>
+</div>
 
 <div class="card">
   <div class="card-header">
@@ -20,56 +43,56 @@
   </div>
 
   {% if users %}
-    <div class="table-responsive">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Bisnis / Divisi</th>
-            <th>Peran</th>
-            <th>Maks Device</th>
-            <th>Kuota Hari Ini</th>
-            <th>Status</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for account in users %}
-            <tr>
-              <td>
-                <strong class="mono">{{ account.username }}</strong>
-                <div class="text-sm text-muted">{{ account.email|default:"-" }}</div>
-              </td>
-              <td>{{ account.company_name|default:"-" }}</td>
-              <td>
-                <span class="badge {% if account.is_admin_role %}badge-accent{% else %}badge-teal{% endif %}">
-                  {{ account.get_role_display }}
-                </span>
-              </td>
-              <td class="mono">{{ account.max_devices }}</td>
-              <td class="mono">{{ account.messages_sent_today }}/{{ account.daily_message_quota }}</td>
-              <td>
-                {% if account.is_account_active %}
-                  <span class="badge badge-success">Aktif</span>
-                {% else %}
-                  <span class="badge badge-danger">Nonaktif</span>
-                {% endif %}
-              </td>
-              <td>
-                <a href="{% url 'accounts:user_edit' account.id %}" class="btn btn-outline btn-sm">
-                  <i class="fa-solid fa-pen-to-square"></i> Atur Kuota
-                </a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Bisnis / Divisi</th>
+          <th>Peran</th>
+          <th>Maks Device</th>
+          <th>Kuota Hari Ini</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in users %}
+        <tr>
+          <td>
+            <strong class="mono">{{ account.username }}</strong>
+            <div class="text-sm text-muted">{{ account.email|default:"-" }}</div>
+          </td>
+          <td>{{ account.company_name|default:"-" }}</td>
+          <td>
+            <span class="badge {% if account.is_admin_role %}badge-accent{% else %}badge-teal{% endif %}">
+              {{ account.get_role_display }}
+            </span>
+          </td>
+          <td class="mono">{{ account.max_devices }}</td>
+          <td class="mono">{{ account.messages_sent_today }}/{{ account.daily_message_quota }}</td>
+          <td>
+            {% if account.is_account_active %}
+            <span class="badge badge-success">Aktif</span>
+            {% else %}
+            <span class="badge badge-danger">Nonaktif</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'accounts:user_edit' account.id %}" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-pen-to-square"></i> Atur Kuota
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
   {% else %}
-    <div class="empty-state">
-      <i class="fa-solid fa-users"></i>
-      <p>Belum ada pengguna terdaftar.</p>
-    </div>
+  <div class="empty-state">
+    <i class="fa-solid fa-users"></i>
+    <p>Belum ada pengguna terdaftar.</p>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

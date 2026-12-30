@@ -3,42 +3,38 @@
 {% block title %}Broadcast — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">03 &middot; BROADCAST &amp; QUEUE</div>
-    <h1 class="hero-title">Broadcast</h1>
-    <p class="hero-subtitle">Kirim massal via CSV atau grup kontak dengan jeda acak anti-banned.</p>
+    <div class="page-head-eyebrow">Pengiriman Massal Anti-Ban</div>
+    <h1 class="page-head-title">Broadcast &amp; Antrian</h1>
+    <p class="page-head-sub">Kirim pesan terjadwal ke segmen kontak atau CSV dengan jeda acak aman.</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Tambah Device
+  <a href="{% url 'devices:list' %}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-mobile-screen-button"></i> Kelola Device
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Antrian Queue</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ pending_queue }}</span>
-      <span class="badge badge-warning">Pending</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Antrian Queue</div>
+      <div class="metric-cell-val mono">{{ pending_queue }}</div>
     </div>
+    <span class="badge badge-warning">Pending</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Campaign Aktif</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ active_campaigns }} / {{ campaigns|length }}</span>
-      <span class="badge badge-teal">Blast</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Campaign Aktif</div>
+      <div class="metric-cell-val mono">{{ active_campaigns }} / {{ campaigns|length }}</div>
     </div>
+    <span class="badge badge-teal">Blast</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Grup Kontak</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ label_count }}</span>
-      <span class="badge badge-teal">Target</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Segmen Kontak</div>
+      <div class="metric-cell-val mono">{{ label_count }}</div>
     </div>
+    <span class="badge badge-accent">Target</span>
   </div>
 </div>
 

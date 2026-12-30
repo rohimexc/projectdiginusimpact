@@ -4,23 +4,33 @@
 {% block title %}Login Cepat WhatsApp — DigiHub WA{% endblock %}
 
 {% block auth_content %}
-<div class="auth-card">
-  <div class="auth-top-bar">
-    <span class="hero-eyebrow" style="margin: 0;">DIGINUS.STORE &middot; WHATSAPP GATEWAY</span>
-    <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
-      <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
-    </button>
+<div class="auth-split">
+  <div class="auth-brand-panel">
+    <div>
+      <img src="{% static 'img/diginus-logo-full.jpg' %}" alt="DIGINUS" style="max-width: 190px; border-radius: var(--radius-sm); margin-bottom: 1.5rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 0.6rem;">Login Cepat WhatsApp OTP</h2>
+      <p style="color: var(--nav-muted); font-size: 0.9rem;">
+        Masuk tanpa mengetik password menggunakan kode verifikasi 6 digit yang dikirim langsung ke WhatsApp Anda.
+      </p>
+    </div>
+    <ul class="auth-feature-list">
+      <li><i class="fa-solid fa-bolt"></i> Kode OTP 6 Digit Berlaku 5 Menit</li>
+      <li><i class="fa-solid fa-lock"></i> Verifikasi Langsung via WA Engine</li>
+    </ul>
+    <div class="text-sm" style="color: var(--nav-muted);">
+      &copy; 2026 Diginus &middot; Empowering Skills, Elevating Digital Future
+    </div>
   </div>
 
-  <div class="auth-header">
-    <img
-      src="{% static 'img/diginus-icon.png' %}"
-      alt="DIGINUS"
-      style="width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 4px; background: #ffffff; margin: 0 auto 0.85rem; display: block; box-shadow: var(--shadow-sm);"
-    >
-    <h2 style="font-size: 1.35rem;">Login Cepat <span style="color: var(--success);">WhatsApp</span></h2>
-    <p class="text-sm text-muted" style="margin: 0;">Masuk menggunakan kode OTP 6 digit yang dikirim ke WhatsApp Anda.</p>
-  </div>
+  <div class="auth-form-panel">
+    <div class="auth-top-bar">
+      <span class="hero-eyebrow" style="margin: 0;">WHATSAPP OTP</span>
+      <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
+        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+    <h2 style="font-size: 1.35rem; margin-bottom: 0.5rem;">Masuk dengan WhatsApp</h2>
+    <p class="text-sm text-muted mb-2">Masukkan nomor WhatsApp yang terdaftar pada akun Anda.</p>
 
   {% if step == "verify" %}
     <form method="post" data-loading="true">
@@ -81,6 +91,7 @@
     <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">
       <i class="fa-solid fa-arrow-left"></i> Kembali Login
     </a>
+  </div>
   </div>
 </div>
 {% endblock %}

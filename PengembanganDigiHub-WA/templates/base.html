@@ -15,34 +15,29 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
   <!-- Official Diginus Theme -->
-  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=34">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
   {% if user.is_authenticated %}
-    <div class="app-shell">
-      <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
-      {% include "includes/sidebar.html" %}
+    <div class="top-shell">
+      {% include "includes/navbar.html" %}
 
-      <div class="main-wrapper">
-        {% include "includes/navbar.html" %}
-
-        <main class="page-content">
-          {% if quota_summary and quota_summary.is_near_limit %}
-            <div class="alert alert-warning" role="alert">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-              <div>
-                <strong>Kuota Pesan Harian Hampir Habis!</strong>
-                Anda telah menggunakan <strong>{{ quota_summary.sent_today }}</strong> dari
-                <strong>{{ quota_summary.daily_quota }}</strong> pesan hari ini ({{ quota_summary.percent }}%).
-                Hubungi Admin jika membutuhkan penambahan kuota.
-              </div>
+      <main class="page-content" style="max-width: 1280px;">
+        {% if quota_summary and quota_summary.is_near_limit %}
+          <div class="alert alert-warning" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+              <strong>Kuota Pesan Harian Hampir Habis!</strong>
+              Anda telah menggunakan <strong>{{ quota_summary.sent_today }}</strong> dari
+              <strong>{{ quota_summary.daily_quota }}</strong> pesan hari ini ({{ quota_summary.percent }}%).
+              Hubungi Admin jika membutuhkan penambahan kuota.
             </div>
-          {% endif %}
+          </div>
+        {% endif %}
 
-          {% block content %}{% endblock %}
-        </main>
-      </div>
+        {% block content %}{% endblock %}
+      </main>
     </div>
   {% else %}
     <div class="auth-shell">
@@ -97,7 +92,7 @@
     </div>
   {% endif %}
 
-  <script src="{% static 'js/app.js' %}?v=3"></script>
+  <script src="{% static 'js/app.js' %}?v=4"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

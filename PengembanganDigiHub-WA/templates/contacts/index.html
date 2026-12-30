@@ -3,15 +3,14 @@
 {% block title %}Kontak &amp; Template — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">05 &middot; KONTAK &amp; TEMPLATE</div>
-    <h1 class="hero-title">Kontak &amp; Template</h1>
-    <p class="hero-subtitle">Kelola daftar kontak, segmen label, import CSV, dan template pesan.</p>
+    <div class="page-head-eyebrow">Database Pelanggan</div>
+    <h1 class="page-head-title">Kontak, Label &amp; Template</h1>
+    <p class="page-head-sub">Kelola daftar kontak, segmen label, import/export CSV, dan template pesan.</p>
   </div>
   <div class="flex gap-1" style="flex-wrap: wrap;">
-    <a href="{% url 'contacts:sample_csv' %}" class="btn btn-outline btn-sm" style="background-color: var(--surface);">
+    <a href="{% url 'contacts:sample_csv' %}" class="btn btn-outline btn-sm">
       <i class="fa-solid fa-file-csv"></i> Download Template CSV
     </a>
     <a href="{% url 'contacts:export_csv' %}" class="btn btn-primary btn-sm">
@@ -20,30 +19,27 @@
   </div>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Total Kontak</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ total_contacts }}</span>
-      <span class="badge badge-teal">Nomor</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Total Kontak</div>
+      <div class="metric-cell-val mono">{{ total_contacts }}</div>
     </div>
+    <span class="badge badge-teal">Nomor</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Label / Segmen</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ labels|length }}</span>
-      <span class="badge badge-teal">Grup</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Label / Segmen</div>
+      <div class="metric-cell-val mono">{{ labels|length }}</div>
     </div>
+    <span class="badge badge-accent">Grup</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Template Pesan</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ templates_list|length }}</span>
-      <span class="badge badge-success">Siap</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Template Pesan</div>
+      <div class="metric-cell-val mono">{{ templates_list|length }}</div>
     </div>
+    <span class="badge badge-success">Siap</span>
   </div>
 </div>
 

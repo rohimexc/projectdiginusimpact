@@ -3,45 +3,38 @@
 {% block title %}Log &amp; Chat — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<section class="page-hero">
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">05 &middot; RIWAYAT</div>
-    <h1 class="hero-title">Log Pesan &amp; Webhook</h1>
-    <p class="hero-subtitle">Pantau pesan masuk/keluar serta status pengiriman webhook real-time.</p>
+    <div class="page-head-eyebrow">Layanan Pelanggan &amp; Riwayat</div>
+    <h1 class="page-head-title">Log Pesan &amp; Live Chat</h1>
+    <p class="page-head-sub">Balas pesan masuk real-time ala WhatsApp Web dan pantau log pengiriman webhook.</p>
   </div>
-  <a href="{% url 'devices:list' %}" class="btn btn-primary">
-    <i class="fa-solid fa-plus"></i> Tambah Device
+  <a href="{% url 'messaging:send' %}" class="btn btn-primary btn-sm">
+    <i class="fa-solid fa-paper-plane"></i> Kirim Pesan Baru
   </a>
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Pesan Terkirim</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ outbound_count }}</span>
-      <span class="badge badge-success">Keluar</span>
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Pesan Terkirim</div>
+      <div class="metric-cell-val mono">{{ outbound_count }}</div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" style="width: {{ quota_summary.percent|default:0 }}%;"></div>
-    </div>
+    <span class="badge badge-success">Keluar</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Pesan Masuk</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ inbound_count }}</span>
-      <span class="badge badge-teal">Masuk</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Pesan Masuk</div>
+      <div class="metric-cell-val mono">{{ inbound_count }}</div>
     </div>
+    <span class="badge badge-teal">Masuk</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Log Webhook</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ webhook_count }}</span>
-      <span class="badge badge-warning">Event</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Log Webhook</div>
+      <div class="metric-cell-val mono">{{ webhook_count }}</div>
     </div>
+    <span class="badge badge-warning">Event</span>
   </div>
 </div>
 

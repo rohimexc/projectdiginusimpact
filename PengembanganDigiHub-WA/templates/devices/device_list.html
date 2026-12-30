@@ -3,12 +3,12 @@
 {% block title %}Devices — DigiHub WA{% endblock %}
 
 {% block content %}
-<!-- Hero Banner (Diginus Style) -->
-<section class="page-hero">
+<!-- Editorial Page Header -->
+<section class="page-head">
   <div>
-    <div class="hero-eyebrow">01 &middot; MULTI-DEVICE</div>
-    <h1 class="hero-title">Devices</h1>
-    <p class="hero-subtitle">Kelola nomor WhatsApp, Pairing Code, Auto-Reply, Broadcast &amp; Live Chat.</p>
+    <div class="page-head-eyebrow">Manajemen Perangkat</div>
+    <h1 class="page-head-title">Perangkat WhatsApp</h1>
+    <p class="page-head-sub">Hubungkan nomor WhatsApp via QR Code atau Pairing Code secara real-time.</p>
   </div>
   {% if can_add %}
     <button type="button" id="openAddDeviceModal" class="btn btn-primary">
@@ -19,33 +19,28 @@
   {% endif %}
 </section>
 
-<!-- 3 KPI Cards -->
-<div class="grid grid-3 mb-2">
-  <div class="card kpi-card">
-    <div class="kpi-label">Total Device</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ devices|length }} / {{ user.max_devices }}</span>
-      <span class="badge badge-teal">Kuota</span>
+<!-- Unified Metric Strip -->
+<div class="metric-strip">
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Total Device</div>
+      <div class="metric-cell-val mono">{{ devices|length }} / {{ user.max_devices }}</div>
     </div>
+    <span class="badge badge-teal">Kuota</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Antrian Queue</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ pending_queue }}</span>
-      <span class="badge badge-warning">Pending</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Antrian Broadcast</div>
+      <div class="metric-cell-val mono">{{ pending_queue }}</div>
     </div>
+    <span class="badge badge-warning">Pending</span>
   </div>
-
-  <div class="card kpi-card">
-    <div class="kpi-label">Pesan Terkirim / Masuk</div>
-    <div class="kpi-row">
-      <span class="kpi-value mono">{{ outbound_count }} / {{ inbound_count }}</span>
-      <span class="badge badge-teal">Total</span>
+  <div class="metric-cell">
+    <div>
+      <div class="metric-cell-label">Terkirim / Masuk</div>
+      <div class="metric-cell-val mono">{{ outbound_count }} / {{ inbound_count }}</div>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" style="width: {{ quota_summary.percent|default:0 }}%;"></div>
-    </div>
+    <span class="badge badge-accent">Total</span>
   </div>
 </div>
 

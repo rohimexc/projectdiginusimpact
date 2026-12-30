@@ -32,21 +32,14 @@
       });
     }
 
-    // 2. Mobile Sidebar Drawer
-    const sidebar = document.getElementById("appSidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    const openDrawerBtn = document.getElementById("openDrawerBtn");
-    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
-
-    function toggleDrawer(open) {
-      if (!sidebar || !backdrop) return;
-      sidebar.classList.toggle("open", open);
-      backdrop.classList.toggle("open", open);
+    // 2. Mobile Navigation Drawer (Top-Nav & Legacy Sidebar)
+    const mobileMenuBtn = document.getElementById("mobileMenuToggleBtn");
+    const mobileNavDrawer = document.getElementById("mobileNavDrawer");
+    if (mobileMenuBtn && mobileNavDrawer) {
+      mobileMenuBtn.addEventListener("click", function () {
+        mobileNavDrawer.classList.toggle("open");
+      });
     }
-
-    if (openDrawerBtn) openDrawerBtn.addEventListener("click", () => toggleDrawer(true));
-    if (closeDrawerBtn) closeDrawerBtn.addEventListener("click", () => toggleDrawer(false));
-    if (backdrop) backdrop.addEventListener("click", () => toggleDrawer(false));
 
     // 3. Auto-dismiss Toast Notifications
     document.querySelectorAll(".toast[data-autohide='true']").forEach(function (toastEl) {

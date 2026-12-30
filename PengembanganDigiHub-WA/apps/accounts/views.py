@@ -22,6 +22,11 @@ from .services import (
 )
 
 
+def landing_view(request):
+    """Public landing page showcasing DigiHub WA features, tools, and API integration."""
+    return render(request, "accounts/landing.html")
+
+
 CAPTCHA_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 

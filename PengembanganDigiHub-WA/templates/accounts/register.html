@@ -4,84 +4,64 @@
 {% block title %}Daftar Akun — DigiHub WA{% endblock %}
 
 {% block auth_content %}
-<div class="auth-card">
-  <!-- Top Bar: Brand Eyebrow + Dark/Light Mode Toggle -->
+<div class="auth-card" style="max-width: 480px;">
   <div class="auth-top-bar">
-    <span class="hero-eyebrow" style="margin: 0;">DIGINUS.STORE &middot; WHATSAPP GATEWAY</span>
+    <a href="{% url 'accounts:home' %}" class="flex items-center gap-1" style="font-weight: 800; font-size: 1rem; color: var(--ink);">
+      <img src="{% static 'img/diginus-icon.png' %}" alt="DigiHub WA" style="width: 30px; height: 30px; border-radius: var(--radius-sm); object-fit: contain; border: 1px solid var(--line); padding: 2px; background: var(--surface);">
+      <span>DigiHub <span style="color: var(--gold);">WA</span></span>
+    </a>
     <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ubah Tema" title="Ubah Tema">
       <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
     </button>
   </div>
 
-  <!-- Logo & Heading -->
-  <div class="auth-header">
-    <img
-      src="{% static 'img/diginus-icon.png' %}"
-      alt="DIGINUS"
-      style="width: 48px; height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 4px; background: #ffffff; margin: 0 auto 0.85rem; display: block; box-shadow: var(--shadow-sm);"
-    >
-    <h2 style="font-size: 1.4rem;">Daftar ke DigiHub <span style="color: var(--brand);">WA</span></h2>
+  <div class="mb-2">
+    <span class="hero-eyebrow" style="margin-bottom: 0.25rem;">REGISTRASI CLIENT</span>
+    <h2 style="font-size: 1.35rem; margin-bottom: 0;">Daftar Akun Baru</h2>
   </div>
 
-  <form method="post" data-loading="true" novalidate>
-    {% csrf_token %}
+    <form method="post" data-loading="true" novalidate>
+      {% csrf_token %}
 
-    {% for field in form %}
-      <div class="form-group">
-        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
 
-        {% if field.name == "password1" or field.name == "password2" %}
-          <div class="pw-input-wrap">
+          {% if field.name == "password1" or field.name == "password2" %}
+            <div class="pw-input-wrap">
+              {{ field }}
+              <button type="button" class="pw-eye-btn toggle-reg-pw" data-target="{{ field.id_for_label }}" aria-label="Tampilkan Password">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          {% else %}
             {{ field }}
-            <button type="button" class="pw-eye-btn toggle-reg-pw" data-target="{{ field.id_for_label }}" aria-label="Tampilkan Password">
-              <i class="fa-regular fa-eye"></i>
-            </button>
-          </div>
-        {% else %}
-          {{ field }}
-        {% endif %}
+          {% endif %}
 
-        {% if field.name == "password1" %}
-          <ul class="pw-rules" id="pwRules" aria-live="polite">
-            <li class="pw-rule" data-rule="length">
-              <i class="fa-regular fa-circle"></i>
-              <span>Minimal 8 karakter</span>
-            </li>
-            <li class="pw-rule" data-rule="upper">
-              <i class="fa-regular fa-circle"></i>
-              <span>Mengandung huruf besar</span>
-            </li>
-            <li class="pw-rule" data-rule="number">
-              <i class="fa-regular fa-circle"></i>
-              <span>Mengandung angka</span>
-            </li>
-            <li class="pw-rule" data-rule="symbol">
-              <i class="fa-regular fa-circle"></i>
-              <span>Mengandung simbol (contoh: ! , . +)</span>
-            </li>
-          </ul>
-        {% elif field.help_text %}
-          <div class="form-help">{{ field.help_text }}</div>
-        {% endif %}
+          {% if field.name == "password1" %}
+            <ul class="pw-rules" id="pwRules" aria-live="polite">
+              <li class="pw-rule" data-rule="length"><i class="fa-regular fa-circle"></i><span>Minimal 8 karakter</span></li>
+              <li class="pw-rule" data-rule="upper"><i class="fa-regular fa-circle"></i><span>Mengandung huruf besar</span></li>
+              <li class="pw-rule" data-rule="number"><i class="fa-regular fa-circle"></i><span>Mengandung angka</span></li>
+              <li class="pw-rule" data-rule="symbol"><i class="fa-regular fa-circle"></i><span>Mengandung simbol (contoh: ! , . +)</span></li>
+            </ul>
+          {% elif field.help_text %}
+            <div class="form-help">{{ field.help_text }}</div>
+          {% endif %}
 
-        {% for error in field.errors %}
-          <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
-        {% endfor %}
-      </div>
-    {% endfor %}
+          {% for error in field.errors %}
+            <div class="form-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
 
-    <button type="submit" class="btn btn-primary w-full mb-2" data-loading-text="Membuat akun...">
-      <i class="fa-brands fa-whatsapp"></i> Buat Akun
-    </button>
-  </form>
+      <button type="submit" class="btn btn-primary w-full mb-2" data-loading-text="Membuat akun...">
+        <i class="fa-solid fa-user-plus"></i> Buat Akun
+      </button>
+    </form>
 
-  <div class="grid grid-2">
-    <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-sm">
-      <i class="fa-solid fa-arrow-left"></i> Pilihan Daftar
-    </a>
-    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">
-      <i class="fa-solid fa-right-to-bracket" style="color: var(--teal);"></i> Kembali Login
-    </a>
+  <div class="text-sm text-muted" style="text-align: center;">
+    Sudah punya akun? <a href="{% url 'accounts:login' %}"><strong>Kembali ke Login</strong></a>
   </div>
 </div>
 {% endblock %}

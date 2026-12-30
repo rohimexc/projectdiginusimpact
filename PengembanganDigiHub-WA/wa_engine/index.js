@@ -3,20 +3,23 @@
  * Handles multi-device WhatsApp sessions, QR/Pairing Code, auto-reconnect,
  * typing simulation, and incoming webhook forwarding to Django.
  */
-require("dotenv").config();
+import "dotenv/config";
 
-const fs = require("fs");
-const path = require("path");
-const express = require("express");
-const axios = require("axios");
-const pino = require("pino");
-const QRCode = require("qrcode");
-const {
-  default: makeWASocket,
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import express from "express";
+import axios from "axios";
+import pino from "pino";
+import QRCode from "qrcode";
+import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
   useMultiFileAuthState,
-} = require("@whiskeysockets/baileys");
+} from "@whiskeysockets/baileys";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3001);
 const INTERNAL_SECRET = process.env.WA_ENGINE_SECRET || "dev-wa-engine-secret";
@@ -138,6 +141,7 @@ async function createOrRestartSession(deviceId, method = "qr", targetPhone = "")
     printQRInTerminal: false,
     browser: ["DigiHub WA", "Chrome", "1.0.0"],
     syncFullHistory: false,
+    defaultQueryTimeoutMs: 60000,
   });
 
   sessionState.sock = sock;

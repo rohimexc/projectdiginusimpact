@@ -32,10 +32,18 @@ SECRET_KEY = os.getenv(
     "django-insecure-dev-only-ganti-di-production-digihub-wa",
 )
 DEBUG = get_env_bool("DEBUG", default=True)
-ALLOWED_HOSTS = get_env_list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+ALLOWED_HOSTS = get_env_list(
+    "ALLOWED_HOSTS",
+    default=["localhost", "127.0.0.1", "hub.diginus-wa.tech", "diginus-wa.tech"],
+)
 CSRF_TRUSTED_ORIGINS = get_env_list(
     "CSRF_TRUSTED_ORIGINS",
-    default=["http://localhost:8000", "http://127.0.0.1:8000"],
+    default=[
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "https://hub.diginus-wa.tech",
+        "https://diginus-wa.tech",
+    ],
 )
 
 INSTALLED_APPS = [
