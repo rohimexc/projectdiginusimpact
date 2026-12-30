@@ -417,7 +417,7 @@ def send_message_page_view(request):
     ).count()
 
     if request.method == "POST":
-        device_pk = request.POST.get("device_id", "")
+        device_pk = request.POST.get("device_id", "").strip()
         target_mode = request.POST.get("target_mode", "manual")
         raw_target = (
             request.POST.get("contact_phone", "")
@@ -429,7 +429,7 @@ def send_message_page_view(request):
         message_text = request.POST.get("message", "").strip()
         scheduled_raw = request.POST.get("scheduled_at", "").strip()
 
-        device = devices.filter(pk=device_pk).first()
+        device = devices.filter(pk=device_pk).first() if device_pk.isdigit() else None
         if not device:
             messages.error(request, "Pilih perangkat WhatsApp terlebih dahulu.")
             return redirect("messaging:send")
