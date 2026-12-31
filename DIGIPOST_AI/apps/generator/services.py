@@ -81,9 +81,10 @@ def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec
             f'Ini JSON desain flyer saat ini:\n{json.dumps(current_spec, ensure_ascii=False)}\n'
             f'{kb_block}\n'
             f'Instruksi revisi dari user: "{revision_instruction}".\n'
-            'Ubah HANYA bagian yang diminta (misal layout "grid_2x2"|"list_stack"|"split_compare"|"hero_quote", '
+            'Ubah HANYA bagian yang diminta (misal layout "grid_2x2"|"list_stack"|"split_compare"|"hero_quote"|"clean_text", '
             'highlight_words, card_shadow, cta_bg_color hex, cta_text_color hex, '
-            'title_align "left"|"center", atau teks). Balas HANYA JSON valid dengan struktur yang sama.'
+            'title_align "left"|"center", atau teks). Jika user meminta "tanpa card" / "tanpa kotak" / "polos", gunakan layout "clean_text". '
+            'Balas HANYA JSON valid dengan struktur yang sama.'
         )
     else:
         prompt = (
@@ -92,7 +93,8 @@ def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec
             'Balas HANYA dalam format JSON valid dengan key:\n'
             '- "layout": pilih SATU yang paling cocok dengan topik agar tidak monoton: '
             '"grid_2x2" (4 poin fitur), "list_stack" (langkah/tips/berita berurutan), '
-            '"split_compare" (perbandingan/sebelum vs sesudah), atau "hero_quote" (headline besar/insight/quote)\n'
+            '"split_compare" (perbandingan/sebelum vs sesudah), "hero_quote" (headline besar/insight/quote), '
+            'atau "clean_text" (tanpa card/kotak putih, teks langsung di atas background)\n'
             '- "headline": string (maks 8 kata, bahasa Indonesia menarik)\n'
             '- "highlight_words": array of strings (1-3 kata dari headline yang diberi warna highlight)\n'
             '- "subtitle": string (maks 16 kata)\n'
@@ -267,7 +269,19 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
     grid_top = y_cursor + 44
     card_shadow = spec.get('card_shadow', False)
 
-    if layout == 'list_stack':
+    if layout == 'clean_text':
+        # Tanpa card/kotak putih — teks langsung di atas background
+        ty = grid_top + 10
+        accent_hex = highlight_color or '#FFBA49'
+        for idx, card in enumerate(cards):
+            # Garis aksen kecil di kiri
+            draw.rectangle([76, ty + 6, 84, ty + 76], fill=accent_hex)
+            draw.text((104, ty + 2), f'{idx + 1}. {str(card.get("title", ""))[:38]}', fill=title_color, font=font_card_title)
+            draw.text((104, ty + 42), str(card.get('desc', ''))[:64], fill=content_color, font=font_card_desc)
+            ty += 116
+        cta_y = ty + 32
+
+    elif layout == 'list_stack':
         row_w = width - 128
         row_h = 112
         gap_y = 20
