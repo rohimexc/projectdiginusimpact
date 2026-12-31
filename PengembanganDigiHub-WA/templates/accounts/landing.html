@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
   <!-- Official Diginus Theme -->
-  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=36">
+  <link rel="stylesheet" href="{% static 'css/diginus-theme.css' %}?v=37">
 </head>
 
 <body id="top" class="landing-body">
@@ -538,16 +538,43 @@
       initLandingSlider("fiturSlider", "fiturPrevBtn", "fiturNextBtn");
       initLandingSlider("alurSlider", "alurPrevBtn", "alurNextBtn");
 
-      // Sync single active tab on mobile bottom navigation bar
+      // Single-source-of-truth exclusive active tab on mobile bottom navigation bar
       const bottomItems = Array.from(document.querySelectorAll(".landing-bottom-nav .landing-bottom-item"));
       const setActiveBottomTab = function (targetHref) {
         bottomItems.forEach(function (item) {
-          item.classList.toggle("active", item.getAttribute("href") === targetHref);
+          const isMatch = item.getAttribute("href") === targetHref;
+          item.classList.toggle("active", isMatch);
+          if (isMatch) {
+            item.setAttribute("aria-current", "page");
+            item.setAttribute("data-active", "true");
+          } else {
+            item.removeAttribute("aria-current");
+            item.removeAttribute("data-active");
+          }
         });
+      };
+
+      const sections = [
+        { el: document.querySelector(".landing-hero-band"), href: "#top" },
+        { el: document.getElementById("fitur"), href: "#fitur" },
+        { el: document.getElementById("integrasi"), href: "#integrasi" },
+      ].filter(function (entry) { return Boolean(entry.el); });
+
+      const syncBottomTabByScroll = function () {
+        if (!sections.length) return;
+        const probeY = window.scrollY + window.innerHeight * 0.35;
+        let currentHref = "#top";
+        sections.forEach(function (sec) {
+          if (sec.el.offsetTop <= probeY) {
+            currentHref = sec.href;
+          }
+        });
+        setActiveBottomTab(currentHref);
       };
 
       bottomItems.forEach(function (item) {
         item.addEventListener("click", function () {
+          item.blur();
           const href = item.getAttribute("href") || "";
           if (href.startsWith("#")) {
             setActiveBottomTab(href);
@@ -555,30 +582,13 @@
         });
       });
 
-      if ("IntersectionObserver" in window && bottomItems.length) {
-        const observedSections = [
-          { el: document.querySelector(".landing-hero-band"), href: "#top" },
-          { el: document.getElementById("fitur"), href: "#fitur" },
-          { el: document.getElementById("integrasi"), href: "#integrasi" },
-        ].filter(function (entry) { return Boolean(entry.el); });
-
-        const observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (!entry.isIntersecting) return;
-              const match = observedSections.find(function (s) { return s.el === entry.target; });
-              if (match) {
-                setActiveBottomTab(match.href);
-              }
-            });
-          },
-          { rootMargin: "-35% 0px -45% 0px", threshold: 0.05 }
-        );
-
-        observedSections.forEach(function (s) {
-          observer.observe(s.el);
-        });
-      }
+      window.addEventListener("scroll", syncBottomTabByScroll, { passive: true });
+      window.addEventListener("hashchange", function () {
+        if (window.location.hash) {
+          setActiveBottomTab(window.location.hash);
+        }
+      });
+      syncBottomTabByScroll();
     });
   </script>
 </body>

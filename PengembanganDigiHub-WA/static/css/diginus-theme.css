@@ -584,6 +584,8 @@ body.landing-body {
   font-size: 0.6875rem;
   font-weight: 600;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -593,9 +595,16 @@ body.landing-body {
 }
 
 .landing-bottom-item.active,
-.landing-bottom-item:hover {
+.landing-bottom-item[data-active="true"] {
   color: var(--teal);
   background-color: var(--teal-soft);
+}
+
+@media (hover: hover) {
+  .landing-bottom-item:hover {
+    color: var(--teal);
+    background-color: var(--teal-soft);
+  }
 }
 
 @media (max-width: 767px) {
