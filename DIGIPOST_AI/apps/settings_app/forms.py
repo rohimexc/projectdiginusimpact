@@ -22,6 +22,7 @@ class AppConfigForm(forms.ModelForm):
             'footer_text',
             'color_theme',
             'design_notes',
+            'knowledge_base',
         ]
         widgets = {
             'openai_api_key': forms.PasswordInput(render_value=True, attrs={'class': 'mono', 'placeholder': 'sk-...'}),
@@ -35,4 +36,8 @@ class AppConfigForm(forms.ModelForm):
             'footer_text': forms.TextInput(attrs={'placeholder': '@diginus.id  •  Insight & Teknologi'}),
             'color_theme': forms.TextInput(attrs={'placeholder': 'Diginus Navy & Gold (#142B50, #0A829E, #FFBA49)'}),
             'design_notes': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Misal: gaya editorial modern, bersih, tidak terlalu ramai'}),
+            'knowledge_base': forms.Textarea(attrs={
+                'rows': 10,
+                'placeholder': 'Tulis informasi bisnis/produk, keunggulan, target audiens, FAQ, gaya bahasa, dan aturan konten agar AI selalu akurat...',
+            }),
         }

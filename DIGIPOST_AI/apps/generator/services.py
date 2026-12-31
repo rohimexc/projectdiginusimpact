@@ -72,9 +72,14 @@ def _get_canvas_size(ratio: str) -> tuple[int, int]:
 
 def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec: dict | None = None) -> dict:
     """Hasilkan atau revisi struktur JSON flyer modern (headline, 4 card, CTA, styling)."""
+    config = AppConfig.get_solo()
+    kb_text = (config.knowledge_base or '').strip()
+    kb_block = f'\n\nKnowledge Base Bisnis (WAJIB dijadikan acuan fakta & gaya bahasa):\n{kb_text}\n' if kb_text else ''
+
     if current_spec and revision_instruction:
         prompt = (
-            f'Ini JSON desain flyer saat ini:\n{json.dumps(current_spec, ensure_ascii=False)}\n\n'
+            f'Ini JSON desain flyer saat ini:\n{json.dumps(current_spec, ensure_ascii=False)}\n'
+            f'{kb_block}\n'
             f'Instruksi revisi dari user: "{revision_instruction}".\n'
             'Ubah HANYA bagian yang diminta (misal layout "grid_2x2"|"list_stack"|"split_compare"|"hero_quote", '
             'highlight_words, card_shadow, cta_bg_color hex, cta_text_color hex, '
@@ -82,7 +87,8 @@ def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec
         )
     else:
         prompt = (
-            f'Buat konten flyer Instagram profesional untuk topik: "{topic}".\n'
+            f'Buat konten flyer Instagram profesional untuk topik: "{topic}".'
+            f'{kb_block}\n'
             'Balas HANYA dalam format JSON valid dengan key:\n'
             '- "layout": pilih SATU yang paling cocok dengan topik agar tidak monoton: '
             '"grid_2x2" (4 poin fitur), "list_stack" (langkah/tips/berita berurutan), '

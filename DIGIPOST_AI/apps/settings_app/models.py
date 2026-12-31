@@ -56,6 +56,11 @@ class AppConfig(models.Model):
         default='',
         help_text='Catatan khusus untuk gaya desain flyer AI (misal: gaya minimalis, ilustrasi flat, dll).',
     )
+    knowledge_base = models.TextField(
+        blank=True,
+        default='',
+        help_text='Knowledge base untuk AI: profil bisnis, daftar produk/layanan, keunggulan, harga, CTA, dan gaya bahasa.',
+    )
     brand_kit_json = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

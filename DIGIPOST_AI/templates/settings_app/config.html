@@ -228,6 +228,9 @@
     <button type="button" class="nav-item-btn" data-pane="brand">
       <i class="fa-solid fa-palette"></i> Konfigurasi Flyer
     </button>
+    <button type="button" class="nav-item-btn" data-pane="kb">
+      <i class="fa-solid fa-book"></i> Knowledge Base AI
+    </button>
     <button type="button" class="nav-item-btn" data-pane="instagram">
       <i class="fa-brands fa-instagram"></i> Konfigurasi Instagram
     </button>
@@ -480,6 +483,21 @@
 
           <button type="submit" class="btn btn-primary">
             <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <!-- PANE: KNOWLEDGE BASE AI -->
+      <section id="pane-kb" class="pane">
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-book" style="color:var(--teal);"></i> Knowledge Base AI</h2>
+          <p class="card-subtitle">Simpan profil bisnis, daftar produk/layanan, keunggulan, FAQ, target audiens, dan gaya bahasa. AI otomatis memakai informasi ini sebagai acuan saat membuat flyer dan caption.</p>
+          <div class="form-group">
+            <label for="{{ form.knowledge_base.id_for_label }}">Isi Knowledge Base</label>
+            {{ form.knowledge_base }}
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Knowledge Base
           </button>
         </div>
       </section>
