@@ -76,13 +76,17 @@ def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec
         prompt = (
             f'Ini JSON desain flyer saat ini:\n{json.dumps(current_spec, ensure_ascii=False)}\n\n'
             f'Instruksi revisi dari user: "{revision_instruction}".\n'
-            'Ubah HANYA bagian yang diminta (misal highlight_words, card_shadow, cta_bg_color hex, '
+            'Ubah HANYA bagian yang diminta (misal layout "grid_2x2"|"list_stack"|"split_compare"|"hero_quote", '
+            'highlight_words, card_shadow, cta_bg_color hex, cta_text_color hex, '
             'title_align "left"|"center", atau teks). Balas HANYA JSON valid dengan struktur yang sama.'
         )
     else:
         prompt = (
             f'Buat konten flyer Instagram profesional untuk topik: "{topic}".\n'
             'Balas HANYA dalam format JSON valid dengan key:\n'
+            '- "layout": pilih SATU yang paling cocok dengan topik agar tidak monoton: '
+            '"grid_2x2" (4 poin fitur), "list_stack" (langkah/tips/berita berurutan), '
+            '"split_compare" (perbandingan/sebelum vs sesudah), atau "hero_quote" (headline besar/insight/quote)\n'
             '- "headline": string (maks 8 kata, bahasa Indonesia menarik)\n'
             '- "highlight_words": array of strings (1-3 kata dari headline yang diberi warna highlight)\n'
             '- "subtitle": string (maks 16 kata)\n'
@@ -119,6 +123,7 @@ def generate_flyer_spec(topic: str, revision_instruction: str = '', current_spec
     ]
 
     return {
+        'layout': data.get('layout') or base.get('layout') or 'list_stack',
         'headline': data.get('headline') or base.get('headline') or topic[:60],
         'highlight_words': data.get('highlight_words') if 'highlight_words' in data else base.get('highlight_words', []),
         'subtitle': data.get('subtitle') or base.get('subtitle') or 'Solusi praktis dan terintegrasi untuk kebutuhan digital Anda.',
@@ -250,37 +255,98 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
         draw.text((sx, y_cursor), sline, fill=content_color, font=font_sub)
         y_cursor += 38
 
-    # 2x2 Feature Cards
+    # Dynamic Layout Section (agar tidak monoton grid 2x2)
+    layout = spec.get('layout') or 'list_stack'
     cards = spec.get('cards', [])[:4]
     grid_top = y_cursor + 44
-    card_w, card_h = 456, 210
-    gap_x, gap_y = 40, 32
-    start_x = (width - (card_w * 2 + gap_x)) // 2
     card_shadow = spec.get('card_shadow', False)
 
-    for idx, card in enumerate(cards):
-        col = idx % 2
-        row = idx // 2
-        cx = start_x + col * (card_w + gap_x)
-        cy = grid_top + row * (card_h + gap_y)
+    if layout == 'list_stack':
+        row_w = width - 128
+        row_h = 112
+        gap_y = 20
+        rx = 64
+        for idx, card in enumerate(cards):
+            ry = grid_top + idx * (row_h + gap_y)
+            if card_shadow:
+                draw.rounded_rectangle([rx + 5, ry + 6, rx + row_w + 5, ry + row_h + 6], radius=14, fill='#CBD5E1')
+            draw.rounded_rectangle([rx, ry, rx + row_w, ry + row_h], radius=14, fill='#FFFFFF', outline='#DCE7F3', width=2)
+            # Number badge
+            draw.rounded_rectangle([rx + 20, ry + 26, rx + 76, ry + 82], radius=12, fill='#0A829E')
+            num_txt = str(idx + 1)
+            nw = draw.textlength(num_txt, font=font_card_title)
+            draw.text((rx + 48 - nw / 2, ry + 39), num_txt, fill='#FFFFFF', font=font_card_title)
+            draw.text((rx + 96, ry + 22), str(card.get('title', ''))[:40], fill='#142B50', font=font_card_title)
+            draw.text((rx + 96, ry + 60), str(card.get('desc', ''))[:62], fill='#556D91', font=font_card_desc)
+        cta_y = grid_top + len(cards) * (row_h + gap_y) + 28
 
+    elif layout == 'split_compare':
+        col_w = (width - 128 - 32) // 2
+        col_h = 420
+        for col in range(2):
+            cx = 64 + col * (col_w + 32)
+            cy = grid_top
+            if card_shadow:
+                draw.rounded_rectangle([cx + 6, cy + 8, cx + col_w + 6, cy + col_h + 8], radius=16, fill='#CBD5E1')
+            draw.rounded_rectangle([cx, cy, cx + col_w, cy + col_h], radius=16, fill='#FFFFFF', outline='#DCE7F3', width=2)
+            bar_color = '#0A829E' if col == 0 else '#FFBA49'
+            draw.rounded_rectangle([cx, cy, cx + col_w, cy + 16], radius=8, fill=bar_color)
+            pair = cards[col * 2: col * 2 + 2]
+            py = cy + 44
+            for item in pair:
+                draw.text((cx + 28, py), str(item.get('title', ''))[:24], fill='#142B50', font=font_card_title)
+                py += 40
+                for dline in textwrap.wrap(str(item.get('desc', '')), width=28)[:3]:
+                    draw.text((cx + 28, py), dline, fill='#556D91', font=font_card_desc)
+                    py += 28
+                py += 28
+        cta_y = grid_top + col_h + 44
+
+    elif layout == 'hero_quote':
+        box_w = width - 128
+        box_h = 340
+        bx, by = 64, grid_top + 20
         if card_shadow:
-            draw.rounded_rectangle([cx + 6, cy + 8, cx + card_w + 6, cy + card_h + 8], radius=16, fill='#CBD5E1')
+            draw.rounded_rectangle([bx + 6, by + 8, bx + box_w + 6, by + box_h + 8], radius=20, fill='#CBD5E1')
+        draw.rounded_rectangle([bx, by, bx + box_w, by + box_h], radius=20, fill='#FFFFFF', outline='#DCE7F3', width=2)
+        draw.rectangle([bx, by + 36, bx + 10, by + box_h - 36], fill='#FFBA49')
+        summary = ' • '.join(str(c.get('title', '')) for c in cards[:3])
+        sy = by + 68
+        for sline in textwrap.wrap(summary or spec.get('subtitle', ''), width=30)[:4]:
+            sw = draw.textlength(sline, font=font_title)
+            draw.text(((width - sw) / 2, sy), sline, fill='#142B50', font=font_title)
+            sy += 64
+        cta_y = by + box_h + 52
 
-        draw.rounded_rectangle([cx, cy, cx + card_w, cy + card_h], radius=16, fill='#FFFFFF', outline='#DCE7F3', width=2)
-        # Icon badge
-        draw.ellipse([cx + 24, cy + 24, cx + 62, cy + 62], fill='#E0F2FE')
-        draw.ellipse([cx + 35, cy + 35, cx + 51, cy + 51], fill='#0A829E')
+    else:  # grid_2x2
+        card_w, card_h = 456, 210
+        gap_x, gap_y = 40, 32
+        start_x = (width - (card_w * 2 + gap_x)) // 2
 
-        draw.text((cx + 24, cy + 78), str(card.get('title', ''))[:26], fill='#142B50', font=font_card_title)
-        desc_lines = textwrap.wrap(str(card.get('desc', '')), width=32)[:3]
-        dy = cy + 116
-        for dline in desc_lines:
-            draw.text((cx + 24, dy), dline, fill='#556D91', font=font_card_desc)
-            dy += 28
+        for idx, card in enumerate(cards):
+            col = idx % 2
+            row = idx // 2
+            cx = start_x + col * (card_w + gap_x)
+            cy = grid_top + row * (card_h + gap_y)
+
+            if card_shadow:
+                draw.rounded_rectangle([cx + 6, cy + 8, cx + card_w + 6, cy + card_h + 8], radius=16, fill='#CBD5E1')
+
+            draw.rounded_rectangle([cx, cy, cx + card_w, cy + card_h], radius=16, fill='#FFFFFF', outline='#DCE7F3', width=2)
+            # Icon badge
+            draw.ellipse([cx + 24, cy + 24, cx + 62, cy + 62], fill='#E0F2FE')
+            draw.ellipse([cx + 35, cy + 35, cx + 51, cy + 51], fill='#0A829E')
+
+            draw.text((cx + 24, cy + 78), str(card.get('title', ''))[:26], fill='#142B50', font=font_card_title)
+            desc_lines = textwrap.wrap(str(card.get('desc', '')), width=32)[:3]
+            dy = cy + 116
+            for dline in desc_lines:
+                draw.text((cx + 24, dy), dline, fill='#556D91', font=font_card_desc)
+                dy += 28
+
+        cta_y = grid_top + 2 * card_h + gap_y + 42
 
     # CTA Button
-    cta_y = grid_top + 2 * card_h + gap_y + 42
     cta_w, cta_h = 760, 76
     cta_x = (width - cta_w) // 2
     cta_color = spec.get('cta_bg_color') or '#059669'
