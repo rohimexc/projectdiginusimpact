@@ -1,106 +1,763 @@
 {% extends "base.html" %}
 
-{% block title %}Konfigurasi — DigiPost AI{% endblock %}
+{% block title %}DigiPost AI — Studio Otomasi Konten{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+<style>
+  .container {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 1.5rem !important;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23556d91' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+
+  /* Sidebar + Workspace Layout */
+  .studio-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .sidebar-nav {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 1rem;
+  }
+  .sidebar-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.25rem 0.75rem 0.6rem;
+  }
+  .nav-item-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.35rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--body-stone);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .nav-item-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .nav-item-btn.active {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+  }
+
+  .mobile-menu-bar {
+    display: none;
+    margin-bottom: 1rem;
+  }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: var(--teal-soft);
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stat-value {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .preview-frame {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+  }
+  .preview-frame img {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+  }
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  input[type="color"] {
+    width: 100%;
+    height: 42px;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .color-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .table-wrap { overflow-x: auto; }
+  table.diginus-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  table.diginus-table th, table.diginus-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  table.diginus-table th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1024px) {
+    .studio-shell { grid-template-columns: 1fr; }
+    .sidebar-nav { display: none; position: static; }
+    .sidebar-nav.open { display: block; margin-bottom: 1rem; }
+    .mobile-menu-bar { display: flex; justify-content: space-between; align-items: center; }
+    .split-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .container { padding: 0 0.75rem !important; margin: 1rem auto !important; }
+    .stats-strip { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr !important; }
+    .card { padding: 1rem; }
+  }
+</style>
+
+<!-- Top Summary Strip -->
+<div class="stats-strip">
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa-solid fa-microchip"></i></div>
     <div>
-      <h1 class="card-title">Konfigurasi DigiPost AI</h1>
-      <p class="card-subtitle">Atur provider AI, kredensial Instagram Graph API, whitelist nomor WhatsApp admin, dan jadwal riset harian.</p>
+      <div class="stat-label">Provider AI Aktif</div>
+      <div class="stat-value">{{ config.get_ai_provider_display }}</div>
     </div>
-    <span class="badge {% if config.ai_provider == 'gemini' %}badge-success{% else %}badge-warning{% endif %}">
-      <i class="fa-solid fa-microchip"></i>
-      Provider Aktif: {{ config.get_ai_provider_display }}
-    </span>
   </div>
-
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="{{ form.ai_provider.id_for_label }}">Provider AI Aktif</label>
-        {{ form.ai_provider }}
-      </div>
-      <div class="form-group">
-        <label for="{{ form.daily_research_hour.id_for_label }}">Jam Riset Harian</label>
-        {{ form.daily_research_hour }}
-      </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa-solid fa-crop-simple"></i></div>
+    <div>
+      <div class="stat-label">Rasio Default Flyer</div>
+      <div class="stat-value">{{ config.design_ratio }}</div>
     </div>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="{{ form.gemini_api_key.id_for_label }}">Gemini API Key</label>
-        {{ form.gemini_api_key }}
-      </div>
-      <div class="form-group">
-        <label for="{{ form.openai_api_key.id_for_label }}">OpenAI API Key</label>
-        {{ form.openai_api_key }}
-      </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+    <div>
+      <div class="stat-label">Konten Terjadwal</div>
+      <div class="stat-value">{{ scheduled_posts|length }} Konten</div>
     </div>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="{{ form.ig_business_account_id.id_for_label }}">Instagram Business Account ID</label>
-        {{ form.ig_business_account_id }}
-      </div>
-      <div class="form-group">
-        <label for="{{ form.ig_access_token.id_for_label }}">Instagram Graph API Access Token</label>
-        {{ form.ig_access_token }}
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="{{ form.whitelist_wa_numbers.id_for_label }}">Whitelist Nomor WhatsApp Admin</label>
-      {{ form.whitelist_wa_numbers }}
-      <small style="color: var(--muted);">Pisahkan dengan koma, gunakan format kode negara (contoh: <code>6281234567890</code>).</small>
-    </div>
-
-    <div class="form-group">
-      <label for="{{ form.rss_feeds.id_for_label }}">Sumber RSS Berita / Tren (1 URL per baris)</label>
-      {{ form.rss_feeds }}
-    </div>
-
-    <hr style="border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0;">
-    <h2 class="card-title" style="font-size: 1.05rem;">Pengaturan Desain Flyer Instagram</h2>
-    <p class="card-subtitle">Atur rasio, logo header, footer, tema warna, dan catatan khusus untuk desain flyer AI.</p>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="{{ form.design_ratio.id_for_label }}">Rasio Desain IG</label>
-        {{ form.design_ratio }}
-      </div>
-      <div class="form-group">
-        <label for="{{ form.logo_header.id_for_label }}">Logo Header (PNG/JPG)</label>
-        {{ form.logo_header }}
-      </div>
-    </div>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="{{ form.header_text.id_for_label }}">Teks Header (jika tanpa logo)</label>
-        {{ form.header_text }}
-      </div>
-      <div class="form-group">
-        <label for="{{ form.footer_text.id_for_label }}">Teks Footer</label>
-        {{ form.footer_text }}
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="{{ form.color_theme.id_for_label }}">Tema Warna Desain</label>
-      {{ form.color_theme }}
-    </div>
-
-    <div class="form-group">
-      <label for="{{ form.design_notes.id_for_label }}">Note Khusus Desain</label>
-      {{ form.design_notes }}
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-      <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi
-    </button>
-  </form>
+  </div>
 </div>
+
+<!-- Mobile Drawer Toggle -->
+<div class="mobile-menu-bar">
+  <button type="button" id="btn-mobile-nav" class="btn btn-primary" style="width:100%;">
+    <i class="fa-solid fa-bars"></i> Menu Studio DigiPost AI
+  </button>
+</div>
+
+<div class="studio-shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar-nav" id="sidebar-nav">
+    <div class="sidebar-title">Studio</div>
+    <button type="button" class="nav-item-btn active" data-pane="studio">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Studio Flyer
+    </button>
+    <button type="button" class="nav-item-btn" data-pane="ide">
+      <i class="fa-solid fa-lightbulb"></i> Rekomendasi Ide
+    </button>
+    <div class="sidebar-title" style="margin-top:0.75rem;">Konfigurasi</div>
+    <button type="button" class="nav-item-btn" data-pane="brand">
+      <i class="fa-solid fa-palette"></i> Konfigurasi Flyer
+    </button>
+    <button type="button" class="nav-item-btn" data-pane="instagram">
+      <i class="fa-brands fa-instagram"></i> Konfigurasi Instagram
+    </button>
+    <button type="button" class="nav-item-btn" data-pane="otomasi">
+      <i class="fa-brands fa-whatsapp"></i> Konfigurasi WhatsApp
+    </button>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div>
+    <!-- PANE 1: STUDIO FLYER -->
+    <section id="pane-studio" class="pane active">
+      <div class="split-2">
+        <div class="card">
+          <h1 class="card-title">Studio Pembuatan Flyer</h1>
+          <p class="card-subtitle">Tulis topik atau konsep konten, lalu cetak flyer PNG siap posting.</p>
+          <div class="form-group">
+            <label for="flyer-ratio">Rasio Ukuran</label>
+            <select id="flyer-ratio">
+              <option value="4:5">4:5 (Feed Instagram · 1080×1350)</option>
+              <option value="9:16">9:16 (Story Instagram · 1080×1920)</option>
+              <option value="1:1">1:1 (Square · 1080×1080)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="flyer-topic">Konsep / Topik Flyer</label>
+            <textarea id="flyer-topic" rows="6" placeholder="Contoh: Otomasi WhatsApp untuk UMKM: Respon Cepat, Jejak Tercatat, Biaya Bersahabat"></textarea>
+          </div>
+          <button type="button" id="btn-generate-flyer" class="btn btn-primary" style="width:100%;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer &amp; Caption
+          </button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Hasil Render PNG</h2>
+          <p class="card-subtitle">Preview langsung sesuai Brand Kit aktif.</p>
+          <div class="preview-frame" id="flyer-result-box">
+            <p style="color:var(--muted); font-size:0.9rem;">Belum ada preview. Isi topik di sebelah kiri lalu klik Generate.</p>
+          </div>
+          <pre id="flyer-caption-box" style="display:none; white-space:pre-wrap; margin-top:1rem; padding:0.85rem; background:var(--code-bg); border-radius:var(--radius-sm); font-size:0.85rem;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE: REKOMENDASI IDE -->
+    <section id="pane-ide" class="pane">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h2 class="card-title">Rekomendasi Ide Konten Harian</h2>
+            <p class="card-subtitle">Ambil 5 ide konten terbaru dari RSS berita &amp; AI, lalu kirim langsung ke Studio Flyer.</p>
+          </div>
+          <button type="button" id="btn-riset-ide" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> Cari Ide Sekarang
+          </button>
+        </div>
+
+        <div id="ideas-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-top:1rem;">
+          {% for idea in recent_ideas %}
+          <div style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
+            <span class="badge badge-success" style="width:fit-content;">{{ idea.format_type }}</span>
+            <strong style="color:var(--ink); font-size:0.96rem;">{{ idea.title }}</strong>
+            <span style="color:var(--muted); font-size:0.85rem;">{{ idea.angle }}</span>
+            <button type="button" class="btn btn-secondary use-idea-btn" data-title="{{ idea.title }}" style="margin-top:auto; width:100%; background:var(--teal-soft); color:var(--teal);">
+              <i class="fa-solid fa-arrow-right"></i> Pakai di Studio Flyer
+            </button>
+          </div>
+          {% empty %}
+          <p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:1.5rem 0;">
+            Belum ada ide tersimpan. Klik <strong>Cari Ide Sekarang</strong> untuk riset otomatis.
+          </p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="brand_kit_json" id="id_brand_kit_json" value="{{ brand_kit_json_str }}">
+
+      <!-- PANE 2: BRAND KIT & GAYA -->
+      <section id="pane-brand" class="pane">
+        <div class="split-2">
+          <div class="card">
+            <h2 class="card-title">Brand Kit &amp; Identitas Visual</h2>
+            <p class="card-subtitle">Atur header, logo, footer, warna background, dan rasio default.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="{{ form.header_text.id_for_label }}">Teks Header</label>
+                {{ form.header_text }}
+              </div>
+              <div class="form-group">
+                <label for="{{ form.logo_header.id_for_label }}">Logo Header (PNG/JPG)</label>
+                {{ form.logo_header }}
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="kit-header-size">Ukuran Font Header (px)</label>
+                <input type="number" id="kit-header-size" value="32" min="16" max="64">
+              </div>
+              <div class="form-group">
+                <label for="kit-header-color">Warna Font Header</label>
+                <input type="color" id="kit-header-color" value="#ffffff" style="height:42px; padding:2px;">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="kit-footer-bg">BG Footer</label>
+                <input type="color" id="kit-footer-bg" value="#0a162c">
+              </div>
+              <div class="form-group">
+                <label for="kit-footer-text-color">Teks Footer</label>
+                <input type="color" id="kit-footer-text-color" value="#ffffff">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.footer_text.id_for_label }}">Teks Footer</label>
+              {{ form.footer_text }}
+            </div>
+
+            <div class="form-group">
+              <label for="kit-bg-mode">Mode Background</label>
+              <select id="kit-bg-mode">
+                <option value="gradient">Diagonal Gradient (2 Warna)</option>
+                <option value="solid">Solid (1 Warna)</option>
+              </select>
+            </div>
+
+            <div class="color-grid">
+              <div class="form-group">
+                <label for="kit-bg-color1">BG Warna 1</label>
+                <input type="color" id="kit-bg-color1" value="#142b50">
+              </div>
+              <div class="form-group">
+                <label for="kit-bg-color2">BG Warna 2</label>
+                <input type="color" id="kit-bg-color2" value="#0a829e">
+              </div>
+              <div class="form-group">
+                <label for="kit-title-color">Warna Judul</label>
+                <input type="color" id="kit-title-color" value="#ffffff">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="kit-tagline-text">Teks Tagline (Kanan Atas)</label>
+              <input type="text" id="kit-tagline-text" value="Empowering Skills, Elevating Digital Future">
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="kit-highlight-color">Highlight Judul</label>
+                <input type="color" id="kit-highlight-color" value="#ffba49">
+              </div>
+              <div class="form-group">
+                <label for="kit-top-bar-color">Garis Atas</label>
+                <input type="color" id="kit-top-bar-color" value="#1454e9">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="kit-content-color">Warna Subjudul</label>
+                <input type="color" id="kit-content-color" value="#cfe3f3">
+              </div>
+              <div class="form-group">
+                <label for="kit-title-align">Alignment Judul</label>
+                <select id="kit-title-align">
+                  <option value="center">Rata Tengah</option>
+                  <option value="left">Rata Kiri</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="{{ form.design_ratio.id_for_label }}">Rasio Default</label>
+                {{ form.design_ratio }}
+              </div>
+              <div class="form-group">
+                <label for="{{ form.color_theme.id_for_label }}">Tema Warna AI</label>
+                {{ form.color_theme }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.design_notes.id_for_label }}">Catatan Khusus Desain</label>
+              {{ form.design_notes }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Brand Kit
+            </button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Live Preview Flyer</h2>
+            <p class="card-subtitle">Render contoh desain sesuai pengaturan.</p>
+            <div class="preview-frame" id="brand-preview-box">
+              <p style="color:var(--muted); font-size:0.9rem;">Klik tombol di bawah untuk melihat preview.</p>
+            </div>
+            <button type="button" id="btn-live-preview" class="btn btn-primary" style="width:100%; margin-top:1rem;">
+              <i class="fa-solid fa-eye"></i> Render Live Preview
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANE 3: KONFIGURASI WHATSAPP -->
+      <section id="pane-otomasi" class="pane">
+        <div class="card">
+          <h2 class="card-title"><i class="fa-brands fa-whatsapp" style="color:var(--teal);"></i> Konfigurasi WhatsApp</h2>
+          <p class="card-subtitle">Atur whitelist nomor admin WA, jadwal riset harian, sumber RSS, dan AI provider.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.ai_provider.id_for_label }}">Provider AI Aktif</label>
+              {{ form.ai_provider }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.daily_research_hour.id_for_label }}">Jam Riset Harian</label>
+              {{ form.daily_research_hour }}
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.gemini_api_key.id_for_label }}">Gemini API Key</label>
+              {{ form.gemini_api_key }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.openai_api_key.id_for_label }}">OpenAI API Key</label>
+              {{ form.openai_api_key }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.whitelist_wa_numbers.id_for_label }}">Whitelist Nomor WA Admin</label>
+            {{ form.whitelist_wa_numbers }}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.rss_feeds.id_for_label }}">Sumber RSS Berita / Tren (1 URL per baris)</label>
+            {{ form.rss_feeds }}
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <!-- PANE: KONFIGURASI INSTAGRAM -->
+      <section id="pane-instagram" class="pane">
+        <div class="card">
+          <h2 class="card-title"><i class="fa-brands fa-instagram" style="color:var(--teal);"></i> Konfigurasi Instagram</h2>
+          <p class="card-subtitle">Hubungkan akun Instagram Business/Creator melalui Instagram Graph API untuk auto-upload.</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.ig_business_account_id.id_for_label }}">IG Business Account ID</label>
+              {{ form.ig_business_account_id }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.ig_access_token.id_for_label }}">IG Graph API Access Token</label>
+              {{ form.ig_access_token }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi Instagram
+          </button>
+        </div>
+      </section>
+    </form>
+
+    <!-- PANE 4: JADWAL & KALENDER -->
+    <section id="pane-kalender" class="pane">
+      <div class="card">
+        <h2 class="card-title">Tambah Jadwal Publikasi</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cal-date">Tanggal</label>
+            <input type="date" id="cal-date">
+          </div>
+          <div class="form-group">
+            <label for="cal-time">Jam</label>
+            <input type="time" id="cal-time" value="09:00">
+          </div>
+          <div class="form-group">
+            <label for="cal-topic">Judul Konten</label>
+            <input type="text" id="cal-topic" placeholder="Contoh: Tips Kelola Keuangan UMKM">
+          </div>
+        </div>
+        <button type="button" id="btn-add-cal" class="btn btn-primary">
+          <i class="fa-solid fa-plus"></i> Tambah ke Jadwal
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Daftar Konten Terjadwal</h2>
+        <div class="table-wrap">
+          <table class="diginus-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Judul Konten</th>
+                <th>Rasio</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for post in scheduled_posts %}
+              <tr>
+                <td class="mono">{{ post.scheduled_at|default:post.created_at|date:"d M Y H:i" }}</td>
+                <td>{{ post.topic }}</td>
+                <td>{{ config.design_ratio }}</td>
+                <td><span class="badge badge-success">{{ post.get_status_display }}</span></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" style="text-align:center; color:var(--muted); padding:2rem;">
+                  Belum ada jadwal konten.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // Sidebar navigation
+    const sidebar = document.getElementById('sidebar-nav');
+    const mobileBtn = document.getElementById('btn-mobile-nav');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    }
+
+    document.querySelectorAll('.nav-item-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pane-' + btn.dataset.pane).classList.add('active');
+        sidebar.classList.remove('open');
+      });
+    });
+
+    // Sync Brand Kit JSON
+    const kitInput = document.getElementById('id_brand_kit_json');
+    const kitFields = {
+      header_size: document.getElementById('kit-header-size'),
+      header_color: document.getElementById('kit-header-color'),
+      tagline_text: document.getElementById('kit-tagline-text'),
+      highlight_color: document.getElementById('kit-highlight-color'),
+      top_bar_color: document.getElementById('kit-top-bar-color'),
+      footer_bg_color: document.getElementById('kit-footer-bg'),
+      footer_text_color: document.getElementById('kit-footer-text-color'),
+      bg_mode: document.getElementById('kit-bg-mode'),
+      bg_color1: document.getElementById('kit-bg-color1'),
+      bg_color2: document.getElementById('kit-bg-color2'),
+      title_color: document.getElementById('kit-title-color'),
+      content_color: document.getElementById('kit-content-color'),
+      title_align: document.getElementById('kit-title-align'),
+    };
+    // Two-way Hex code input for every color picker
+    Object.values(kitFields).forEach((el) => {
+      if (el && el.type === 'color') {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex; gap:0.4rem; align-items:center;';
+        el.parentNode.insertBefore(wrap, el);
+        el.style.width = '48px';
+        el.style.flexShrink = '0';
+        const hex = document.createElement('input');
+        hex.type = 'text';
+        hex.className = 'mono';
+        hex.value = el.value;
+        hex.maxLength = 7;
+        hex.style.cssText = 'flex:1; min-width:0; padding:0.5rem 0.6rem; font-size:0.85rem;';
+        wrap.appendChild(el);
+        wrap.appendChild(hex);
+
+        el.addEventListener('input', () => { hex.value = el.value; });
+        el.addEventListener('change', () => { hex.value = el.value; });
+        hex.addEventListener('input', () => {
+          const v = hex.value.trim();
+          const norm = v.startsWith('#') ? v : '#' + v;
+          if (/^#[0-9a-fA-F]{6}$/.test(norm)) {
+            el.value = norm;
+            el.dispatchEvent(new Event('change'));
+          }
+        });
+        el._hexInput = hex;
+      }
+    });
+
+    try {
+      const savedKit = JSON.parse(kitInput.value || '{}');
+      Object.entries(kitFields).forEach(([k, el]) => {
+        if (el && savedKit[k] !== undefined) {
+          el.value = savedKit[k];
+          if (el._hexInput) el._hexInput.value = el.value;
+        }
+      });
+    } catch (_) {}
+
+    const syncKitJson = () => {
+      const out = {};
+      Object.entries(kitFields).forEach(([k, el]) => {
+        if (el) out[k] = el.value;
+      });
+      kitInput.value = JSON.stringify(out);
+    };
+    Object.values(kitFields).forEach((el) => {
+      if (el) {
+        el.addEventListener('change', syncKitJson);
+        el.addEventListener('input', syncKitJson);
+      }
+    });
+    const configForm = kitInput.closest('form');
+    if (configForm) configForm.addEventListener('submit', syncKitJson);
+    syncKitJson();
+
+    // Live Preview
+    const btnPreview = document.getElementById('btn-live-preview');
+    if (btnPreview) {
+      btnPreview.addEventListener('click', async () => {
+        btnPreview.disabled = true;
+        const res = await fetch('{% url "settings_app:preview_flyer_api" %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken }
+        });
+        const data = await res.json();
+        if (data.media_url) {
+          document.getElementById('brand-preview-box').innerHTML = `<img src="${data.media_url}" alt="Live Preview">`;
+        }
+        btnPreview.disabled = false;
+      });
+    }
+
+    // Generate Flyer
+    const btnGen = document.getElementById('btn-generate-flyer');
+    if (btnGen) {
+      btnGen.addEventListener('click', async () => {
+        const topic = document.getElementById('flyer-topic').value.trim();
+        if (!topic) return alert('Isi konsep/topik flyer terlebih dahulu.');
+        btnGen.disabled = true;
+        btnGen.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+        const res = await fetch('{% url "settings_app:buat_flyer_api" %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic })
+        });
+        const data = await res.json();
+        if (data.media_url) {
+          document.getElementById('flyer-result-box').innerHTML = `<img src="${data.media_url}" alt="Preview Flyer">`;
+          const capBox = document.getElementById('flyer-caption-box');
+          capBox.style.display = 'block';
+          capBox.textContent = data.caption || '';
+        }
+        btnGen.disabled = false;
+        btnGen.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer & Caption';
+      });
+    }
+
+    // Riset Ide Konten
+    const bindUseIdea = () => {
+      document.querySelectorAll('.use-idea-btn').forEach((b) => {
+        b.onclick = () => {
+          document.getElementById('flyer-topic').value = b.dataset.title || '';
+          document.querySelector('[data-pane="studio"]').click();
+        };
+      });
+    };
+    bindUseIdea();
+
+    const btnRiset = document.getElementById('btn-riset-ide');
+    if (btnRiset) {
+      btnRiset.addEventListener('click', async () => {
+        btnRiset.disabled = true;
+        btnRiset.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari Ide...';
+        const res = await fetch('{% url "settings_app:riset_ide_api" %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken }
+        });
+        const data = await res.json();
+        if (data.ideas && data.ideas.length) {
+          const box = document.getElementById('ideas-list');
+          box.innerHTML = data.ideas.map((i) => `
+            <div style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
+              <span class="badge badge-success" style="width:fit-content;">${i.format_type}</span>
+              <strong style="color:var(--ink); font-size:0.96rem;">${i.title}</strong>
+              <span style="color:var(--muted); font-size:0.85rem;">${i.angle}</span>
+              <button type="button" class="btn btn-secondary use-idea-btn" data-title="${i.title.replace(/"/g, '&quot;')}" style="margin-top:auto; width:100%; background:var(--teal-soft); color:var(--teal);">
+                <i class="fa-solid fa-arrow-right"></i> Pakai di Studio Flyer
+              </button>
+            </div>
+          `).join('');
+          bindUseIdea();
+        }
+        btnRiset.disabled = false;
+        btnRiset.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Cari Ide Sekarang';
+      });
+    }
+
+    // Tambah Kalender
+    const btnCal = document.getElementById('btn-add-cal');
+    if (btnCal) {
+      btnCal.addEventListener('click', async () => {
+        const date = document.getElementById('cal-date').value;
+        const time = document.getElementById('cal-time').value;
+        const topic = document.getElementById('cal-topic').value.trim();
+        if (!date || !topic) return alert('Tanggal dan judul konten wajib diisi.');
+        const res = await fetch('{% url "settings_app:tambah_kalender_api" %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ date, time, topic })
+        });
+        if (res.ok) window.location.reload();
+      });
+    }
+  })();
+</script>
 {% endblock %}

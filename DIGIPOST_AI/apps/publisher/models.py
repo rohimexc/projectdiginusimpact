@@ -20,6 +20,7 @@ class ScheduledPost(models.Model):
 
     topic = models.CharField(max_length=255)
     caption = models.TextField()
+    flyer_spec = models.JSONField(default=dict, blank=True)
     media_path = models.CharField(max_length=255)
     media_url = models.URLField(max_length=500)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)

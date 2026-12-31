@@ -56,6 +56,7 @@ class AppConfig(models.Model):
         default='',
         help_text='Catatan khusus untuk gaya desain flyer AI (misal: gaya minimalis, ilustrasi flat, dll).',
     )
+    brand_kit_json = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -29,7 +29,7 @@ class AppConfigForm(forms.ModelForm):
             'ig_access_token': forms.Textarea(attrs={'rows': 2, 'class': 'mono', 'placeholder': 'EAAG...'}),
             'ig_business_account_id': forms.TextInput(attrs={'class': 'mono', 'placeholder': '178414...'}),
             'whitelist_wa_numbers': forms.Textarea(attrs={'rows': 2, 'class': 'mono', 'placeholder': '6281234567890, 6289876543210'}),
-            'daily_research_hour': forms.TimeInput(attrs={'type': 'time', 'class': 'mono'}),
+            'daily_research_hour': forms.TimeInput(format='%H:%M', attrs={'type': 'time', 'class': 'mono'}),
             'rss_feeds': forms.Textarea(attrs={'rows': 3, 'class': 'mono'}),
             'header_text': forms.TextInput(attrs={'placeholder': 'DIGINUS AI'}),
             'footer_text': forms.TextInput(attrs={'placeholder': '@diginus.id  •  Insight & Teknologi'}),

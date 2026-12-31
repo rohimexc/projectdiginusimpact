@@ -158,9 +158,10 @@ code, pre, .mono {
 }
 
 .container {
-  max-width: 960px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  width: 100%;
+  max-width: 1440px;
+  margin: 1.5rem auto;
+  padding: 0 1.5rem;
 }
 
 .card {
@@ -206,6 +207,8 @@ label {
 
 input[type="text"],
 input[type="password"],
+input[type="number"],
+input[type="date"],
 input[type="time"],
 select,
 textarea {

@@ -107,11 +107,16 @@ def handle_incoming_message(sender_number: str, text: str) -> dict | None:
         # Anggap sebagai instruksi revisi
         revision_note = re.sub(r'^revisi\s*:?\s*', '', clean_text, flags=re.IGNORECASE).strip() or clean_text
         post = session.current_post
-        result = generate_caption_and_visual(topic=post.topic, revision_instruction=revision_note)
+        result = generate_caption_and_visual(
+            topic=post.topic,
+            revision_instruction=revision_note,
+            current_spec=post.flyer_spec or None,
+        )
         post.caption = result['caption']
+        post.flyer_spec = result['spec']
         post.media_path = result['media_path']
         post.media_url = result['media_url']
-        post.save(update_fields=['caption', 'media_path', 'media_url'])
+        post.save(update_fields=['caption', 'flyer_spec', 'media_path', 'media_url'])
         return {
             'message': (
                 f'🎨 *Preview Revisi Siap*\n\n'
@@ -156,6 +161,7 @@ def handle_incoming_message(sender_number: str, text: str) -> dict | None:
     post = ScheduledPost.objects.create(
         topic=topic[:255],
         caption=result['caption'],
+        flyer_spec=result['spec'],
         media_path=result['media_path'],
         media_url=result['media_url'],
         status=ScheduledPost.STATUS_DRAFT,
