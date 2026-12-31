@@ -1,3 +1,6 @@
+import hashlib
+import hmac
+
 from django.conf import settings
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -13,9 +16,20 @@ from .services import handle_incoming_message
 def digihub_webhook(request):
     """Endpoint Webhook penerima pesan masuk dari DigiHub WA."""
     expected_secret = settings.DIGIHUB_WEBHOOK_SECRET
-    incoming_secret = request.headers.get('X-Digihub-Signature', '')
-    if expected_secret and incoming_secret != expected_secret:
-        return Response({'detail': 'Invalid webhook signature.'}, status=status.HTTP_403_FORBIDDEN)
+    incoming_secret = request.headers.get('X-Digihub-Signature', '').strip()
+    if expected_secret:
+        sig_value = incoming_secret.removeprefix('sha256=').strip()
+        computed_hmac = hmac.new(
+            expected_secret.encode('utf-8'),
+            request.body,
+            hashlib.sha256,
+        ).hexdigest()
+        is_valid = (
+            hmac.compare_digest(incoming_secret, expected_secret)
+            or hmac.compare_digest(sig_value, computed_hmac)
+        )
+        if not is_valid:
+            return Response({'detail': 'Invalid webhook signature.'}, status=status.HTTP_403_FORBIDDEN)
 
     event = request.data.get('event')
     if event != 'message.received':
