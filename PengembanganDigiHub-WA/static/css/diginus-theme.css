@@ -1107,13 +1107,28 @@ body.landing-body {
   align-items: start;
 }
 
+.landing-api-grid > *,
+.landing-hero > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.landing-api-grid h2,
+.landing-api-grid p,
+.landing-api-grid li {
+  overflow-wrap: anywhere;
+}
+
 .landing-code-box {
   background-color: var(--code-bg);
   color: var(--code-text);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 1rem;
+  max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.78rem;
   line-height: 1.55;
@@ -2368,9 +2383,11 @@ body.landing-body {
   gap: 0.6rem;
   max-width: 380px;
   width: calc(100% - 2.5rem);
+  pointer-events: none;
 }
 
 .toast {
+  pointer-events: auto;
   background-color: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -2461,6 +2478,8 @@ body.landing-body {
 }
 
 .auth-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 440px;
   background-color: var(--surface);
@@ -2468,6 +2487,13 @@ body.landing-body {
   border-radius: var(--radius);
   padding: 2rem;
   box-shadow: var(--shadow-md);
+}
+
+.auth-card .btn,
+.auth-card a.btn {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 .auth-header {
@@ -2510,14 +2536,37 @@ body.landing-body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  width: 100%;
+}
+
+.captcha-row .btn-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.captcha-row .form-control {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
 }
 
 .captcha-img {
   height: 42px;
-  width: 142px;
+  width: 136px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
+  object-fit: cover;
+}
+
+@media (max-width: 420px) {
+  .captcha-img {
+    width: 112px;
+  }
 }
 
 .auth-divider {
@@ -2756,11 +2805,10 @@ body.landing-body {
   }
 
   .page-content {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
     padding-bottom: 5.5rem !important;
-  }
-
-  .toast-container {
-    bottom: 5rem;
   }
 }
 
