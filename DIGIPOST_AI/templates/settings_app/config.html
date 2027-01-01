@@ -621,10 +621,12 @@
     <!-- PANE 4: JADWAL & KALENDER -->
     <section id="pane-kalender" class="pane">
       <div class="card">
-        <h2 class="card-title">Tambah Jadwal Publikasi</h2>
+        <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">CONTENT CALENDAR</div>
+        <h2 class="card-title">Jadwal Publikasi Konten</h2>
+        <p class="card-subtitle">Rencanakan topik, mode penulisan, dan rasio flyer agar jadwal posting konsisten.</p>
         <div class="form-grid">
           <div class="form-group">
-            <label for="cal-date">Tanggal</label>
+            <label for="cal-date">Tanggal Publikasi</label>
             <input type="date" id="cal-date">
           </div>
           <div class="form-group">
@@ -632,7 +634,17 @@
             <input type="time" id="cal-time" value="09:00">
           </div>
           <div class="form-group">
-            <label for="cal-topic">Judul Konten</label>
+            <label for="cal-ratio">Rasio</label>
+            <select id="cal-ratio">
+              <option value="4:5">4:5 (Feed IG)</option>
+              <option value="9:16">9:16 (Story IG)</option>
+              <option value="1:1">1:1 (Square)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cal-topic">Judul / Rencana Konten</label>
             <input type="text" id="cal-topic" placeholder="Contoh: Tips Kelola Keuangan UMKM">
           </div>
           <div class="form-group">
@@ -646,20 +658,35 @@
           </div>
         </div>
         <button type="button" id="btn-add-cal" class="btn btn-primary">
-          <i class="fa-solid fa-plus"></i> Tambah ke Jadwal
+          <i class="fa-solid fa-plus"></i> Tambah ke Kalender
         </button>
       </div>
 
       <div class="card">
-        <h2 class="card-title">Daftar Konten Terjadwal</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; align-items:center;">
+          <input type="text" id="cal-search" placeholder="Cari jadwal konten..." style="flex:1; min-width:220px;">
+          <select id="cal-filter-status" style="width:auto; min-width:150px;">
+            <option value="">Semua Status</option>
+            <option value="scheduled">Dijadwalkan</option>
+            <option value="published">Tayang</option>
+            <option value="draft">Draft</option>
+          </select>
+          <select style="width:auto; min-width:100px;">
+            <option>10 / hal</option>
+            <option>25 / hal</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table class="diginus-table">
             <thead>
               <tr>
-                <th>Tanggal</th>
-                <th>Judul Konten</th>
-                <th>Rasio</th>
-                <th>Status</th>
+                <th>TANGGAL</th>
+                <th>JUDUL KONTEN</th>
+                <th>MODE</th>
+                <th>RASIO</th>
+                <th>STATUS</th>
+                <th>AKSI</th>
               </tr>
             </thead>
             <tbody>
@@ -667,18 +694,31 @@
               <tr>
                 <td class="mono">{{ post.scheduled_at|default:post.created_at|date:"d M Y H:i" }}</td>
                 <td>{{ post.topic }}</td>
+                <td>Informative</td>
                 <td>{{ config.design_ratio }}</td>
                 <td><span class="badge badge-success">{{ post.get_status_display }}</span></td>
+                <td><span style="color:var(--muted); font-size:0.82rem;">—</span></td>
               </tr>
               {% empty %}
               <tr>
-                <td colspan="4" style="text-align:center; color:var(--muted); padding:2rem;">
-                  Belum ada jadwal konten.
+                <td colspan="6" style="text-align:center; color:var(--muted); padding:2.5rem;">
+                  <i class="fa-solid fa-calendar-days" style="font-size:1.5rem; color:var(--teal); margin-bottom:0.5rem; display:block;"></i>
+                  <strong style="color:var(--ink);">Kalender konten kosong</strong><br>
+                  Tambahkan jadwal publikasi flyer agar konten rutin dan terorganisir.
                 </td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; font-size:0.85rem; color:var(--muted);">
+          <span>Menampilkan {{ scheduled_posts|length }} jadwal</span>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" class="btn btn-secondary" style="min-height:34px; padding:0.3rem 0.75rem;">&lt; Prev</button>
+            <span>Hal 1/1</span>
+            <button type="button" class="btn btn-secondary" style="min-height:34px; padding:0.3rem 0.75rem;">Next &gt;</button>
+          </div>
         </div>
       </div>
     </section>
