@@ -996,13 +996,24 @@
     };
 
     if (socialList) {
-      const existing = (footerHiddenInput && footerHiddenInput.value ? footerHiddenInput.value.split('•') : ['@diginus.id'])
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (existing.length) {
-        existing.slice(0, 6).forEach((h, i) => addSocialRow(i === 0 ? 'Instagram' : 'Website', h));
+      let savedSocials = [];
+      try {
+        const kitEl = document.getElementById('id_brand_kit_json');
+        const parsed = JSON.parse((kitEl && kitEl.value) || '{}');
+        if (Array.isArray(parsed.socials)) savedSocials = parsed.socials;
+      } catch (_) {}
+
+      if (savedSocials.length) {
+        savedSocials.slice(0, 6).forEach((s) => addSocialRow(s.platform || 'Instagram', s.handle || ''));
       } else {
-        addSocialRow('Instagram', '@diginus.id');
+        const existing = (footerHiddenInput && footerHiddenInput.value ? footerHiddenInput.value.split('•') : ['@diginus.id'])
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (existing.length) {
+          existing.slice(0, 6).forEach((h, i) => addSocialRow(i === 0 ? 'Instagram' : 'Website', h));
+        } else {
+          addSocialRow('Instagram', '@diginus.id');
+        }
       }
     }
     if (btnAddSocial) {
