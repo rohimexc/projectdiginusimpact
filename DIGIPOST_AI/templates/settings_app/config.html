@@ -574,7 +574,11 @@
               <label>Font Judul / Header (Google Fonts)</label>
               <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface);">
                 <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
-                  <span style="padding:0.25rem 0.7rem; background:var(--paper); border:1px solid var(--line); border-radius:999px;">Plus Jakarta Sans</span>
+                  <select id="kit-title-font" style="width:auto; min-width:170px;">
+                    <option value="sans">Plus Jakarta Sans</option>
+                    <option value="serif">Serif (Formal)</option>
+                    <option value="mono">Monospace (Tech)</option>
+                  </select>
                   <span style="display:inline-flex; align-items:center; gap:0.35rem;">Judul: <input type="color" id="kit-title-color" value="#ffffff" style="width:42px; height:34px;"></span>
                   <span style="display:inline-flex; align-items:center; gap:0.35rem;">Highlight: <input type="color" id="kit-highlight-color" value="#ffba49" style="width:42px; height:34px;"></span>
                   <select id="kit-title-align" style="width:auto; min-width:130px;">
@@ -589,7 +593,11 @@
             <div class="form-group">
               <label>Font Konten / Subjudul (Google Fonts)</label>
               <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface); display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
-                <span style="padding:0.25rem 0.7rem; background:var(--paper); border:1px solid var(--line); border-radius:999px;">Plus Jakarta Sans</span>
+                <select id="kit-content-font" style="width:auto; min-width:170px;">
+                  <option value="sans">Plus Jakarta Sans</option>
+                  <option value="serif">Serif (Formal)</option>
+                  <option value="mono">Monospace (Tech)</option>
+                </select>
                 <span style="display:inline-flex; align-items:center; gap:0.35rem;">Subjudul: <input type="color" id="kit-content-color" value="#cfe3f3" style="width:42px; height:34px;"></span>
                 <div style="flex:1; min-width:200px;"><input type="text" id="kit-tagline-text" value="Empowering Skills, Elevating Digital Future" placeholder="Tagline kanan atas"></div>
               </div>
@@ -1032,6 +1040,8 @@
       bg_mode: document.getElementById('kit-bg-mode'),
       bg_color1: document.getElementById('kit-bg-color1'),
       bg_color2: document.getElementById('kit-bg-color2'),
+      title_font: document.getElementById('kit-title-font'),
+      content_font: document.getElementById('kit-content-font'),
       title_color: document.getElementById('kit-title-color'),
       content_color: document.getElementById('kit-content-color'),
       title_align: document.getElementById('kit-title-align'),

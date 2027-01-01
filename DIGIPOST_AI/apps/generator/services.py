@@ -428,6 +428,11 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
                 draw.ellipse([x0 + 4, y0 + 4, x1 - 4, y1 - 4], outline=ic, width=2)
                 draw.line([x0 + 4, y0 + 14, x1 - 4, y0 + 14], fill=ic, width=2)
                 draw.ellipse([x0 + 9, y0 + 4, x1 - 9, y1 - 4], outline=ic, width=2)
+            elif plat == 'TikTok':
+                # Minimalist music note icon
+                draw.line([x0 + 16, y0 + 5, x0 + 16, y0 + 18], fill=ic, width=3)
+                draw.line([x0 + 16, y0 + 6, x0 + 23, y0 + 9], fill=ic, width=3)
+                draw.ellipse([x0 + 8, y0 + 15, x0 + 17, y0 + 24], outline=ic, width=3)
             elif plat == 'YouTube':
                 draw.rounded_rectangle([x0 + 2, y0 + 6, x1 - 2, y1 - 6], radius=5, outline=ic, width=2)
                 draw.polygon([(x0 + 11, y0 + 10), (x0 + 11, y1 - 10), (x1 - 8, y0 + 14)], fill=ic)
