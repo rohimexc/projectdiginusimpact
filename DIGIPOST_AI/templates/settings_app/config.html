@@ -335,91 +335,96 @@
       <section id="pane-brand" class="pane">
         <div class="split-2">
           <div class="card">
-            <h2 class="card-title">Brand Kit &amp; Identitas Visual</h2>
-            <p class="card-subtitle">Atur header, logo, footer, warna background, dan rasio default.</p>
+            <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">IDENTITAS VISUAL PER AKUN</div>
+            <h2 class="card-title">Brand Kit, Font &amp; Pengaturan Bot WA</h2>
+            <p class="card-subtitle">Tersimpan terpisah untuk akun Diginus. Otomatis diterapkan saat mencetak flyer dari browser maupun WhatsApp.</p>
 
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="{{ form.header_text.id_for_label }}">Teks Header</label>
-                {{ form.header_text }}
-              </div>
-              <div class="form-group">
-                <label for="{{ form.logo_header.id_for_label }}">Logo Header (PNG/JPG)</label>
-                {{ form.logo_header }}
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="kit-header-size">Ukuran Font Header (px)</label>
-                <input type="number" id="kit-header-size" value="32" min="16" max="64">
-              </div>
-              <div class="form-group">
-                <label for="kit-header-color">Warna Font Header</label>
-                <input type="color" id="kit-header-color" value="#ffffff" style="height:42px; padding:2px;">
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="kit-footer-bg">BG Footer</label>
-                <input type="color" id="kit-footer-bg" value="#0a162c">
-              </div>
-              <div class="form-group">
-                <label for="kit-footer-text-color">Teks Footer</label>
-                <input type="color" id="kit-footer-text-color" value="#ffffff">
-              </div>
-            </div>
-
+            <!-- Header Brand -->
             <div class="form-group">
-              <label for="{{ form.footer_text.id_for_label }}">Teks Footer</label>
-              {{ form.footer_text }}
+              <label>Header Brand <span style="font-weight:400; color:var(--muted);">(Maks. 6 item)</span></label>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface);">
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+                  <i class="fa-solid fa-grip-vertical" style="color:var(--muted);"></i>
+                  <select style="width:auto; min-width:105px;">
+                    <option value="text">Tulisan</option>
+                    <option value="logo">Logo</option>
+                  </select>
+                  <select style="width:auto; min-width:95px;">
+                    <option value="left">Kiri</option>
+                    <option value="center">Tengah</option>
+                    <option value="right">Kanan</option>
+                  </select>
+                  <div style="flex:1; min-width:180px;">{{ form.header_text }}</div>
+                </div>
+                <div style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.3rem; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:0.25rem 0.65rem; margin:0.75rem 0;">
+                  <span style="font-size:0.82rem; color:var(--body-stone); padding-right:0.3rem;">Ikut Font Header</span>
+                  <button type="button" onclick="const e=document.getElementById('kit-header-size'); e.value=Math.max(16,Number(e.value)-2); e.dispatchEvent(new Event('change'));" style="border:none; background:transparent; cursor:pointer; font-weight:700; width:26px;">−</button>
+                  <input type="number" id="kit-header-size" value="32" min="16" max="64" style="width:54px; text-align:center; padding:0.2rem;">
+                  <button type="button" onclick="const e=document.getElementById('kit-header-size'); e.value=Math.min(64,Number(e.value)+2); e.dispatchEvent(new Event('change'));" style="border:none; background:transparent; cursor:pointer; font-weight:700; width:26px;">+</button>
+                  <span style="padding:0 0.35rem; font-weight:700; background:var(--teal-soft); color:var(--teal); border-radius:5px;">B</span>
+                  <span style="padding:0 0.35rem; font-style:italic;">I</span>
+                  <span style="padding:0 0.35rem; text-decoration:underline;">U</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Hex: <input type="color" id="kit-header-color" value="#ffffff" style="width:42px; height:34px;"></span>
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Logo: {{ form.logo_header }}</span>
+                </div>
+              </div>
             </div>
 
+            <!-- Footer Sosial Media -->
             <div class="form-group">
-              <label for="kit-bg-mode">Mode Background</label>
-              <select id="kit-bg-mode">
-                <option value="gradient">Diagonal Gradient (2 Warna)</option>
-                <option value="solid">Solid (1 Warna)</option>
-              </select>
-            </div>
-
-            <div class="color-grid">
-              <div class="form-group">
-                <label for="kit-bg-color1">BG Warna 1</label>
-                <input type="color" id="kit-bg-color1" value="#142b50">
-              </div>
-              <div class="form-group">
-                <label for="kit-bg-color2">BG Warna 2</label>
-                <input type="color" id="kit-bg-color2" value="#0a829e">
-              </div>
-              <div class="form-group">
-                <label for="kit-title-color">Warna Judul</label>
-                <input type="color" id="kit-title-color" value="#ffffff">
+              <label>Footer Sosial Media</label>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface);">
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
+                  <i class="fa-solid fa-grip-vertical" style="color:var(--muted);"></i>
+                  <span class="badge badge-success"><i class="fa-brands fa-instagram"></i> Instagram</span>
+                  <div style="flex:1; min-width:180px;">{{ form.footer_text }}</div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Background <input type="color" id="kit-footer-bg" value="#0a162c" style="width:42px; height:34px;"></span>
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Teks <input type="color" id="kit-footer-text-color" value="#ffffff" style="width:42px; height:34px;"></span>
+                </div>
               </div>
             </div>
 
+            <!-- Background Desain -->
             <div class="form-group">
-              <label for="kit-tagline-text">Teks Tagline (Kanan Atas)</label>
-              <input type="text" id="kit-tagline-text" value="Empowering Skills, Elevating Digital Future">
-            </div>
-
-            <div class="form-group">
-              <label for="kit-highlight-color">Highlight Judul</label>
-              <input type="color" id="kit-highlight-color" value="#ffba49">
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="kit-content-color">Warna Subjudul</label>
-                <input type="color" id="kit-content-color" value="#cfe3f3">
-              </div>
-              <div class="form-group">
-                <label for="kit-title-align">Alignment Judul</label>
-                <select id="kit-title-align">
-                  <option value="center">Rata Tengah</option>
-                  <option value="left">Rata Kiri</option>
+              <label>Background Desain <span style="font-weight:400; color:var(--muted);">(1 warna solid atau 2 warna gradasi)</span></label>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface); display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+                <span>Mode</span>
+                <select id="kit-bg-mode" style="width:auto; min-width:190px;">
+                  <option value="gradient">Diagonal Gradient</option>
+                  <option value="solid">Solid (1 Warna)</option>
                 </select>
+                <span style="display:inline-flex; align-items:center; gap:0.35rem;">Warna 1 <input type="color" id="kit-bg-color1" value="#142b50" style="width:42px; height:34px;"></span>
+                <span style="display:inline-flex; align-items:center; gap:0.35rem;">Warna 2 <input type="color" id="kit-bg-color2" value="#0a829e" style="width:42px; height:34px;"></span>
+              </div>
+            </div>
+
+            <!-- Font Judul / Header -->
+            <div class="form-group">
+              <label>Font Judul / Header (Google Fonts)</label>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface);">
+                <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
+                  <span style="padding:0.25rem 0.7rem; background:var(--paper); border:1px solid var(--line); border-radius:999px;">Plus Jakarta Sans</span>
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Judul: <input type="color" id="kit-title-color" value="#ffffff" style="width:42px; height:34px;"></span>
+                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Highlight: <input type="color" id="kit-highlight-color" value="#ffba49" style="width:42px; height:34px;"></span>
+                  <select id="kit-title-align" style="width:auto; min-width:130px;">
+                    <option value="center">Rata Tengah</option>
+                    <option value="left">Rata Kiri</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Font Konten / Subjudul -->
+            <div class="form-group">
+              <label>Font Konten / Subjudul (Google Fonts)</label>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface); display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
+                <span style="padding:0.25rem 0.7rem; background:var(--paper); border:1px solid var(--line); border-radius:999px;">Plus Jakarta Sans</span>
+                <span style="display:inline-flex; align-items:center; gap:0.35rem;">Subjudul: <input type="color" id="kit-content-color" value="#cfe3f3" style="width:42px; height:34px;"></span>
+                <div style="flex:1; min-width:200px;"><input type="text" id="kit-tagline-text" value="Empowering Skills, Elevating Digital Future" placeholder="Tagline kanan atas"></div>
               </div>
             </div>
 
@@ -429,14 +434,9 @@
                 {{ form.design_ratio }}
               </div>
               <div class="form-group">
-                <label for="{{ form.color_theme.id_for_label }}">Tema Warna AI</label>
-                {{ form.color_theme }}
+                <label for="{{ form.niche_default.id_for_label }}">Niche / Topik Default Berita</label>
+                {{ form.niche_default }}
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="{{ form.niche_default.id_for_label }}">Niche / Topik Default Berita</label>
-              {{ form.niche_default }}
             </div>
 
             <div class="form-group">
@@ -447,11 +447,6 @@
                 <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-group" checked> Izinkan Grup WA</label>
                 <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-approve" checked> Wajib Persetujuan (SETUJU / REVISI)</label>
               </div>
-            </div>
-
-            <div class="form-group">
-              <label for="{{ form.design_notes.id_for_label }}">Catatan Khusus Desain</label>
-              {{ form.design_notes }}
             </div>
 
             <button type="submit" class="btn btn-primary">
