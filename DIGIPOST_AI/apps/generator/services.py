@@ -416,24 +416,25 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
             by = height - 52
             x0, y0 = fx, by - 2
             x1, y1 = fx + 28, by + 26
-            draw.rounded_rectangle([x0, y0, x1, y1], radius=7, fill=bg_c)
+            ic = footer_text_color
             if plat == 'Instagram':
-                draw.rounded_rectangle([x0 + 5, y0 + 5, x1 - 5, y1 - 5], radius=5, outline='#FFFFFF', width=2)
-                draw.ellipse([x0 + 10, y0 + 10, x1 - 10, y1 - 10], outline='#FFFFFF', width=2)
-                draw.ellipse([x1 - 9, y0 + 7, x1 - 6, y0 + 10], fill='#FFFFFF')
+                draw.rounded_rectangle([x0 + 4, y0 + 4, x1 - 4, y1 - 4], radius=6, outline=ic, width=2)
+                draw.ellipse([x0 + 9, y0 + 9, x1 - 9, y1 - 9], outline=ic, width=2)
+                draw.ellipse([x1 - 9, y0 + 7, x1 - 6, y0 + 10], fill=ic)
             elif plat == 'WhatsApp':
-                draw.ellipse([x0 + 5, y0 + 5, x1 - 5, y1 - 5], outline='#FFFFFF', width=2)
-                draw.polygon([(x0 + 6, y1 - 6), (x0 + 11, y1 - 8), (x0 + 8, y1 - 12)], fill='#FFFFFF')
+                draw.ellipse([x0 + 4, y0 + 4, x1 - 4, y1 - 4], outline=ic, width=2)
+                draw.polygon([(x0 + 5, y1 - 5), (x0 + 11, y1 - 7), (x0 + 7, y1 - 12)], fill=ic)
             elif plat == 'Website':
-                draw.ellipse([x0 + 5, y0 + 5, x1 - 5, y1 - 5], outline='#FFFFFF', width=2)
-                draw.line([x0 + 5, y0 + 14, x1 - 5, y0 + 14], fill='#FFFFFF', width=2)
-                draw.ellipse([x0 + 10, y0 + 5, x1 - 10, y1 - 5], outline='#FFFFFF', width=2)
+                draw.ellipse([x0 + 4, y0 + 4, x1 - 4, y1 - 4], outline=ic, width=2)
+                draw.line([x0 + 4, y0 + 14, x1 - 4, y0 + 14], fill=ic, width=2)
+                draw.ellipse([x0 + 9, y0 + 4, x1 - 9, y1 - 4], outline=ic, width=2)
             elif plat == 'YouTube':
-                draw.polygon([(x0 + 11, y0 + 8), (x0 + 11, y1 - 8), (x1 - 7, y0 + 14)], fill='#FFFFFF')
+                draw.rounded_rectangle([x0 + 2, y0 + 6, x1 - 2, y1 - 6], radius=5, outline=ic, width=2)
+                draw.polygon([(x0 + 11, y0 + 10), (x0 + 11, y1 - 10), (x1 - 8, y0 + 14)], fill=ic)
             else:
                 lw = draw.textlength(short_lbl, font=font_badge_ico)
-                draw.text((fx + 14 - lw / 2, by + 4), short_lbl, fill='#FFFFFF', font=font_badge_ico)
-            draw.text((fx + 36, by), h_txt[:28], fill=footer_text_color, font=font_footer)
+                draw.text((fx + 14 - lw / 2, by + 4), short_lbl, fill=ic, font=font_badge_ico)
+            draw.text((fx + 34, by), h_txt[:28], fill=footer_text_color, font=font_footer)
             fx += iw + item_gap
     else:
         footer_label = (config.footer_text or '@diginus.id  •  Insight & Teknologi').strip()
