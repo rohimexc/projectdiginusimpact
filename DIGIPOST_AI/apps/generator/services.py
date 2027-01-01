@@ -212,8 +212,7 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
     font_cta = _load_font(26, bold=True)
     font_footer = _load_font(22, bold=False)
 
-    # Top accent bar
-    draw.rectangle([0, 0, width, 14], fill=top_bar_color)
+    # Tanpa border/garis atas sesuai revisi Brand Kit
 
     # Header logo / badge kiri atas
     logo_drawn = False
