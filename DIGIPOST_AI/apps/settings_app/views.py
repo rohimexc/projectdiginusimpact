@@ -89,6 +89,7 @@ def buat_flyer_api(request):
         media_url=result['media_url'],
         status=ScheduledPost.STATUS_DRAFT,
     )
+    sync_post_to_gas(post)
     return JsonResponse({
         'id': post.id,
         'media_url': f'/media/{result["media_path"]}',
