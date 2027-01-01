@@ -124,26 +124,109 @@
     </div>
   </nav>
 
-  <!-- Mobile Slide-Down Navigation -->
+  <!-- Mobile Slide-Down Navigation (App-Style Grid) -->
   <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Menu Mobile">
-    <a href="{% url 'devices:list' %}" class="subnav-link {% if app == 'devices' %}active{% endif %}"><i class="fa-solid fa-mobile-screen-button"></i> Devices</a>
-    <a href="{% url 'messaging:send' %}" class="subnav-link {% if uname == 'send' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> Kirim Pesan</a>
-    <a href="{% url 'contacts:index' %}" class="subnav-link {% if app == 'contacts' %}active{% endif %}"><i class="fa-solid fa-address-book"></i> Kontak &amp; Template</a>
-    <a href="{% url 'messaging:broadcast_list' %}" class="subnav-link {% if uname == 'broadcast_list' or uname == 'broadcast_detail' %}active{% endif %}"><i class="fa-solid fa-bullhorn"></i> Broadcast</a>
-    <a href="{% url 'messaging:autoreply' %}" class="subnav-link {% if uname == 'autoreply' %}active{% endif %}"><i class="fa-solid fa-robot"></i> Otomatisasi</a>
-    <a href="{% url 'messaging:inbox' %}" class="subnav-link {% if uname == 'inbox' %}active{% endif %}"><i class="fa-solid fa-comments"></i> Log &amp; Chat</a>
-    <a href="{% url 'messaging:tool_converter' %}" class="subnav-link {% if uname == 'tool_converter' %}active{% endif %}"><i class="fa-solid fa-file-pdf"></i> Konverter PDF</a>
-    <a href="{% url 'messaging:tool_flyer' %}" class="subnav-link {% if uname == 'tool_flyer' %}active{% endif %}"><i class="fa-solid fa-wand-magic-sparkles"></i> Flyer AI</a>
-    <a href="{% url 'messaging:tool_invoice' %}" class="subnav-link {% if uname == 'tool_invoice' %}active{% endif %}"><i class="fa-solid fa-receipt"></i> Invoice</a>
-    <a href="{% url 'api:index' %}" class="subnav-link {% if app == 'api' %}active{% endif %}"><i class="fa-solid fa-code"></i> REST API</a>
-    <a href="{% url 'accounts:landing' %}" class="subnav-link {% if uname == 'landing' %}active{% endif %}"><i class="fa-solid fa-globe"></i> Landing Page</a>
-    <a href="{% url 'accounts:profile' %}" class="subnav-link {% if uname == 'profile' %}active{% endif %}"><i class="fa-solid fa-user-gear"></i> Profil &amp; Kuota</a>
-    {% if user.is_admin_role %}
-      <a href="{% url 'accounts:user_list' %}" class="subnav-link {% if uname == 'user_list' or uname == 'user_edit' %}active{% endif %}"><i class="fa-solid fa-users-gear"></i> Kelola Pengguna</a>
-    {% endif %}
-    <form method="post" action="{% url 'accounts:logout' %}" style="margin-top: 0.25rem;">
+    <div class="mobile-drawer-section">Menu Utama</div>
+    <div class="mobile-drawer-grid">
+      <a href="{% url 'accounts:dashboard' %}" class="mobile-drawer-tile {% if uname == 'dashboard' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-house"></i></span>
+        <span>Beranda</span>
+      </a>
+      <a href="{% url 'devices:list' %}" class="mobile-drawer-tile {% if app == 'devices' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+        <span>Devices</span>
+      </a>
+      <a href="{% url 'messaging:send' %}" class="mobile-drawer-tile {% if uname == 'send' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-paper-plane"></i></span>
+        <span>Kirim Pesan</span>
+      </a>
+      <a href="{% url 'messaging:inbox' %}" class="mobile-drawer-tile {% if uname == 'inbox' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-comments"></i></span>
+        <span>Log &amp; Chat</span>
+      </a>
+      <a href="{% url 'messaging:broadcast_list' %}" class="mobile-drawer-tile {% if uname == 'broadcast_list' or uname == 'broadcast_detail' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-bullhorn"></i></span>
+        <span>Broadcast</span>
+      </a>
+      <a href="{% url 'messaging:autoreply' %}" class="mobile-drawer-tile {% if uname == 'autoreply' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-robot"></i></span>
+        <span>Otomatisasi</span>
+      </a>
+      <a href="{% url 'contacts:index' %}" class="mobile-drawer-tile {% if app == 'contacts' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-address-book"></i></span>
+        <span>Kontak</span>
+      </a>
+      <a href="{% url 'hub:catalog' %}" class="mobile-drawer-tile {% if uname == 'catalog' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-box"></i></span>
+        <span>Katalog Produk</span>
+      </a>
+    </div>
+
+    <div class="mobile-drawer-section">Alat Usaha</div>
+    <div class="mobile-drawer-grid">
+      <a href="{% url 'messaging:tool_converter' %}" class="mobile-drawer-tile {% if uname == 'tool_converter' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-file-pdf"></i></span>
+        <span>Konverter PDF</span>
+      </a>
+      <a href="{% url 'messaging:tool_flyer' %}" class="mobile-drawer-tile {% if uname == 'tool_flyer' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        <span>Flyer AI</span>
+      </a>
+      <a href="{% url 'messaging:tool_invoice' %}" class="mobile-drawer-tile {% if uname == 'tool_invoice' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-receipt"></i></span>
+        <span>Invoice</span>
+      </a>
+      <a href="{% url 'hub:tickets' %}" class="mobile-drawer-tile {% if uname == 'tickets' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-ticket"></i></span>
+        <span>Keluhan</span>
+      </a>
+      <a href="{% url 'hub:simulator' %}" class="mobile-drawer-tile {% if uname == 'simulator' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-vial"></i></span>
+        <span>Tes Bot</span>
+      </a>
+      <a href="{% url 'hub:booking' %}" class="mobile-drawer-tile {% if uname == 'booking' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-calendar-check"></i></span>
+        <span>Jadwal</span>
+      </a>
+      <a href="{% url 'hub:certificates' %}" class="mobile-drawer-tile {% if uname == 'certificates' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-certificate"></i></span>
+        <span>Sertifikat</span>
+      </a>
+      <a href="{% url 'hub:events' %}" class="mobile-drawer-tile {% if uname == 'events' or uname == 'event_detail' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-calendar-days"></i></span>
+        <span>Acara</span>
+      </a>
+    </div>
+
+    <div class="mobile-drawer-section">Lainnya</div>
+    <div class="mobile-drawer-grid">
+      <a href="{% url 'accounts:profile' %}" class="mobile-drawer-tile {% if uname == 'profile' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-user-gear"></i></span>
+        <span>Profil &amp; Kuota</span>
+      </a>
+      <a href="{% url 'api:index' %}" class="mobile-drawer-tile {% if app == 'api' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-code"></i></span>
+        <span>REST API</span>
+      </a>
+      <a href="{% url 'accounts:landing' %}" class="mobile-drawer-tile {% if uname == 'landing' %}active{% endif %}">
+        <span class="mobile-tile-icon"><i class="fa-solid fa-globe"></i></span>
+        <span>Landing Page</span>
+      </a>
+      {% if user.is_admin_role %}
+        <a href="{% url 'hub:system' %}" class="mobile-drawer-tile {% if uname == 'system' %}active{% endif %}">
+          <span class="mobile-tile-icon"><i class="fa-solid fa-server"></i></span>
+          <span>Sistem &amp; Alert</span>
+        </a>
+        <a href="{% url 'accounts:user_list' %}" class="mobile-drawer-tile {% if uname == 'user_list' or uname == 'user_edit' %}active{% endif %}">
+          <span class="mobile-tile-icon"><i class="fa-solid fa-users-gear"></i></span>
+          <span>Pengguna</span>
+        </a>
+      {% endif %}
+    </div>
+
+    <form method="post" action="{% url 'accounts:logout' %}" style="margin-top: 0.75rem;">
       {% csrf_token %}
-      <button type="submit" class="subnav-link w-full" style="background: none; border: 1px solid var(--nav-border); color: var(--danger); justify-content: flex-start; cursor: pointer;">
+      <button type="submit" class="mobile-drawer-logout">
         <i class="fa-solid fa-right-from-bracket"></i> Keluar ({{ user.username }})
       </button>
     </form>
