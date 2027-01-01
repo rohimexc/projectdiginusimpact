@@ -414,9 +414,25 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
         for plat, h_txt, iw in widths:
             bg_c, short_lbl = badge_colors.get(plat, ('#0A829E', '•'))
             by = height - 52
-            draw.rounded_rectangle([fx, by - 2, fx + 28, by + 26], radius=7, fill=bg_c)
-            lw = draw.textlength(short_lbl, font=font_badge_ico)
-            draw.text((fx + 14 - lw / 2, by + 4), short_lbl, fill='#FFFFFF', font=font_badge_ico)
+            x0, y0 = fx, by - 2
+            x1, y1 = fx + 28, by + 26
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=7, fill=bg_c)
+            if plat == 'Instagram':
+                draw.rounded_rectangle([x0 + 5, y0 + 5, x1 - 5, y1 - 5], radius=5, outline='#FFFFFF', width=2)
+                draw.ellipse([x0 + 10, y0 + 10, x1 - 10, y1 - 10], outline='#FFFFFF', width=2)
+                draw.ellipse([x1 - 9, y0 + 7, x1 - 6, y0 + 10], fill='#FFFFFF')
+            elif plat == 'WhatsApp':
+                draw.ellipse([x0 + 5, y0 + 5, x1 - 5, y1 - 5], outline='#FFFFFF', width=2)
+                draw.polygon([(x0 + 6, y1 - 6), (x0 + 11, y1 - 8), (x0 + 8, y1 - 12)], fill='#FFFFFF')
+            elif plat == 'Website':
+                draw.ellipse([x0 + 5, y0 + 5, x1 - 5, y1 - 5], outline='#FFFFFF', width=2)
+                draw.line([x0 + 5, y0 + 14, x1 - 5, y0 + 14], fill='#FFFFFF', width=2)
+                draw.ellipse([x0 + 10, y0 + 5, x1 - 10, y1 - 5], outline='#FFFFFF', width=2)
+            elif plat == 'YouTube':
+                draw.polygon([(x0 + 11, y0 + 8), (x0 + 11, y1 - 8), (x1 - 7, y0 + 14)], fill='#FFFFFF')
+            else:
+                lw = draw.textlength(short_lbl, font=font_badge_ico)
+                draw.text((fx + 14 - lw / 2, by + 4), short_lbl, fill='#FFFFFF', font=font_badge_ico)
             draw.text((fx + 36, by), h_txt[:28], fill=footer_text_color, font=font_footer)
             fx += iw + item_gap
     else:
