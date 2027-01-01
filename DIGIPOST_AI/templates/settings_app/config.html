@@ -187,6 +187,48 @@
     text-transform: uppercase;
   }
 
+  /* Fix invisible pagination buttons inside cards */
+  .card .btn-secondary {
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .card .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* Mobile bottom navigation bar (thumb-friendly) */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(20, 43, 80, 0.08);
+    padding: 0.35rem 0.25rem;
+    justify-content: space-around;
+  }
+  .bottom-nav button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem 0.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .bottom-nav button i { font-size: 1.05rem; }
+  .bottom-nav button.active { color: var(--teal); background: var(--teal-soft); }
   /* Responsive polish across desktop, tablet, and mobile */
   .card, .split-2 > *, .studio-shell > *, .form-group, .kit-row > *, input, select, textarea {
     min-width: 0;
@@ -201,10 +243,11 @@
     line-height: 1.45;
   }
   @media (max-width: 1024px) {
-    .studio-shell { grid-template-columns: 1fr; }
+    .studio-shell { grid-template-columns: 1fr; padding-bottom: 5rem; }
     .sidebar-nav { display: none; position: static; }
     .sidebar-nav.open { display: block; margin-bottom: 1rem; }
-    .mobile-menu-bar { display: flex; justify-content: space-between; align-items: center; }
+    .mobile-menu-bar { display: none; }
+    .bottom-nav { display: flex; }
     .split-2 { grid-template-columns: 1fr; }
     .stats-strip { grid-template-columns: repeat(2, 1fr); }
   }
@@ -213,8 +256,9 @@
     .stats-strip { grid-template-columns: 1fr; gap: 0.65rem; }
     .form-grid, .color-grid { grid-template-columns: 1fr !important; }
     .card { padding: 1rem; margin-bottom: 1rem; }
-    .btn { width: 100%; justify-content: center; }
     .navbar { padding: 0.75rem 1rem; }
+    #flyer-revise-box .btn { width: auto; flex-shrink: 0; }
+    input[type="file"] { max-width: 100%; font-size: 0.82rem; }
   }
 </style>
 
@@ -793,7 +837,11 @@
                 <td>Informative</td>
                 <td>{{ config.design_ratio }}</td>
                 <td><span class="badge badge-success">{{ post.get_status_display }}</span></td>
-                <td><span style="color:var(--muted); font-size:0.82rem;">—</span></td>
+                <td>
+                  <button type="button" class="cal-del-btn" data-id="{{ post.id }}" title="Hapus" style="border:1px solid var(--line); background:var(--surface); color:#dc2626; border-radius:6px; padding:0.3rem 0.55rem; cursor:pointer;">
+                    <i class="fa-regular fa-trash-can"></i> Hapus
+                  </button>
+                </td>
               </tr>
               {% empty %}
               <tr>
@@ -821,6 +869,16 @@
   </div>
 </div>
 
+<!-- Mobile Bottom Navbar -->
+<nav class="bottom-nav" aria-label="Navigasi Mobile">
+  <button type="button" data-pane="studio" class="active"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Studio</span></button>
+  <button type="button" data-pane="ide"><i class="fa-solid fa-lightbulb"></i><span>Ide</span></button>
+  <button type="button" data-pane="kalender"><i class="fa-solid fa-calendar-days"></i><span>Jadwal</span></button>
+  <button type="button" data-pane="brand"><i class="fa-solid fa-palette"></i><span>Brand</span></button>
+  <button type="button" data-pane="instagram"><i class="fa-brands fa-instagram"></i><span>IG</span></button>
+  <button type="button" data-pane="otomasi"><i class="fa-brands fa-whatsapp"></i><span>WA</span></button>
+</nav>
+
 <script>
   (function () {
     const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
@@ -832,14 +890,41 @@
       mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
     }
 
-    document.querySelectorAll('.nav-item-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('pane-' + btn.dataset.pane).classList.add('active');
-        sidebar.classList.remove('open');
+    const activatePane = (paneName, pushHash = true) => {
+      if (!document.getElementById('pane-' + paneName)) paneName = 'studio';
+      document.querySelectorAll('.nav-item-btn, .bottom-nav button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pane === paneName);
       });
+      document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
+      document.getElementById('pane-' + paneName).classList.add('active');
+      if (sidebar) sidebar.classList.remove('open');
+      if (pushHash) history.replaceState(null, '', '#' + paneName);
+      sessionStorage.setItem('digipost_active_pane', paneName);
+    };
+
+    document.querySelectorAll('.nav-item-btn, .bottom-nav button').forEach((btn) => {
+      btn.addEventListener('click', () => activatePane(btn.dataset.pane));
+    });
+
+    // Restore active tab from URL hash or sessionStorage (stays on Brand Kit after save!)
+    const initialPane = (window.location.hash || '').replace('#', '') || sessionStorage.getItem('digipost_active_pane') || 'studio';
+    activatePane(initialPane, false);
+
+    // Event delegation for "Pakai di Studio Flyer" and "Hapus" buttons
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.use-idea-btn');
+      if (btn) {
+        const topicEl = document.getElementById('flyer-topic');
+        if (topicEl) topicEl.value = btn.dataset.title || '';
+        activatePane('studio');
+      }
+      const delBtn = e.target.closest('.cal-del-btn');
+      if (delBtn && confirm('Hapus jadwal konten ini?')) {
+        fetch(`/api/kalender/hapus/${delBtn.dataset.id}/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken }
+        }).then((r) => { if (r.ok) window.location.reload(); });
+      }
     });
 
     // Dynamic Footer Social Media builder (max 6 accounts)

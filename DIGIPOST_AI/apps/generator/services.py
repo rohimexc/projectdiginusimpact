@@ -231,8 +231,11 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
         header_label = (config.header_text or 'DIGINUS AI').strip()
         draw.text((64, 62), header_label[:24], fill=header_color, font=font_header)
 
-    # Tagline kanan atas (wrap & rata kanan agar tidak terpotong)
-    tagline_lines = textwrap.wrap((tagline_text or '').replace('\n', ' '), width=24)[:2]
+    # Tagline kanan atas (abaikan jika isinya hanya kode hex warna)
+    clean_tagline = (tagline_text or '').replace('\n', ' ').strip()
+    if clean_tagline.startswith('#') and len(clean_tagline) <= 7:
+        clean_tagline = 'Empowering Skills, Elevating Digital Future'
+    tagline_lines = textwrap.wrap(clean_tagline, width=24)[:2]
     ty_tag = 60
     for tline in tagline_lines:
         tw = draw.textlength(tline, font=font_tagline)
@@ -287,22 +290,23 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
 
     elif layout == 'list_stack':
         row_w = width - 128
-        row_h = 112
-        gap_y = 20
+        avail_h = max(360, (height - 190) - grid_top)
+        gap_y = 18
+        n_cards = max(1, len(cards))
+        row_h = min(132, max(86, (avail_h - (n_cards - 1) * gap_y - 24) // n_cards))
         rx = 64
         for idx, card in enumerate(cards):
             ry = grid_top + idx * (row_h + gap_y)
             if card_shadow:
                 draw.rounded_rectangle([rx + 5, ry + 6, rx + row_w + 5, ry + row_h + 6], radius=14, fill='#CBD5E1')
             draw.rounded_rectangle([rx, ry, rx + row_w, ry + row_h], radius=14, fill='#FFFFFF', outline='#DCE7F3', width=2)
-            # Number badge
-            draw.rounded_rectangle([rx + 20, ry + 26, rx + 76, ry + 82], radius=12, fill='#0A829E')
+            draw.rounded_rectangle([rx + 20, ry + (row_h - 52) // 2, rx + 72, ry + (row_h + 52) // 2], radius=12, fill='#0A829E')
             num_txt = str(idx + 1)
             nw = draw.textlength(num_txt, font=font_card_title)
-            draw.text((rx + 48 - nw / 2, ry + 39), num_txt, fill='#FFFFFF', font=font_card_title)
-            draw.text((rx + 96, ry + 22), str(card.get('title', ''))[:40], fill='#142B50', font=font_card_title)
-            draw.text((rx + 96, ry + 60), str(card.get('desc', ''))[:62], fill='#556D91', font=font_card_desc)
-        cta_y = grid_top + len(cards) * (row_h + gap_y) + 28
+            draw.text((rx + 46 - nw / 2, ry + (row_h - 26) // 2), num_txt, fill='#FFFFFF', font=font_card_title)
+            draw.text((rx + 92, ry + 16), str(card.get('title', ''))[:40], fill='#142B50', font=font_card_title)
+            draw.text((rx + 92, ry + 50), str(card.get('desc', ''))[:62], fill='#556D91', font=font_card_desc)
+        cta_y = min(height - 168, grid_top + len(cards) * (row_h + gap_y) + 24)
 
     elif layout == 'split_compare':
         col_w = (width - 128 - 32) // 2

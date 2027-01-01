@@ -155,6 +155,14 @@ def tambah_kalender_api(request):
 
 @login_required
 @require_POST
+def hapus_kalender_api(request, post_id):
+    """Hapus satu jadwal/draft konten dari tabel Kalender Konten."""
+    ScheduledPost.objects.filter(pk=post_id).delete()
+    return JsonResponse({'status': 'ok'})
+
+
+@login_required
+@require_POST
 def riset_ide_api(request):
     """Jalankan riset ide konten harian dari tab Rekomendasi Ide."""
     ideas = generate_daily_ideas(count=5)
