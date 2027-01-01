@@ -246,10 +246,26 @@
   <div>
     <!-- PANE 1: STUDIO FLYER -->
     <section id="pane-studio" class="pane active">
+      <!-- AI CONTENT INTELLIGENCE · LOCAL NEWS -->
+      <div class="card">
+        <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">AI CONTENT INTELLIGENCE · LOCAL NEWS</div>
+        <h2 class="card-title">Cari Ide dari Berita, Isu &amp; Topik Viral</h2>
+        <p class="card-subtitle">Prioritaskan berita berdasarkan wilayah target &amp; deteksi otomatis topik yang mirip riwayat.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <input type="text" id="studio-trend-topic" placeholder="Topik (misal: UMKM, kuliner, teknologi)" style="flex:2; min-width:220px;">
+          <input type="text" id="studio-trend-region" value="Indonesia" style="flex:1; min-width:140px;">
+          <button type="button" class="btn btn-primary" onclick="const t=document.getElementById('studio-trend-topic').value.trim(); if(t) document.getElementById('flyer-topic').value=t;">
+            <i class="fa-solid fa-fire"></i> Cari Tren
+          </button>
+        </div>
+      </div>
+
       <div class="split-2">
+        <!-- EDITOR KONTEN FLYER -->
         <div class="card">
-          <h1 class="card-title">Studio Pembuatan Flyer</h1>
-          <p class="card-subtitle">Tulis topik atau konsep konten, lalu cetak flyer PNG siap posting.</p>
+          <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">EDITOR KONTEN FLYER</div>
+          <h1 class="card-title">Teks &amp; Ukuran Flyer</h1>
+          <p class="card-subtitle">Tulis ide bebas lalu klik Generate, atau tempel konsep langsung di bawah.</p>
           <div class="form-group">
             <label for="flyer-ratio">Rasio Ukuran</label>
             <select id="flyer-ratio">
@@ -259,8 +275,8 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="flyer-topic">Konsep / Topik Flyer</label>
-            <textarea id="flyer-topic" rows="6" placeholder="Contoh: Otomasi WhatsApp untuk UMKM: Respon Cepat, Jejak Tercatat, Biaya Bersahabat"></textarea>
+            <label for="flyer-topic">Tempel Konsep / Teks Flyer <span style="font-weight:400; color:var(--muted);">(Bisa teks bebas &amp; instruksi warna)</span></label>
+            <textarea id="flyer-topic" rows="6" placeholder="Contoh: Promo Kopi Susu Gula Aren Rp18.000 (normal Rp25.000) khusus Jumat-Minggu, order WA 0812-3456-7890"></textarea>
           </div>
           <div class="form-group">
             <label style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:500;">
@@ -268,28 +284,41 @@
             </label>
           </div>
           <button type="button" id="btn-generate-flyer" class="btn btn-primary" style="width:100%;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer &amp; Caption
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Susun &amp; Cetak Flyer Otomatis
           </button>
+
+          <div id="flyer-revise-box" style="display:none; margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
+            <label for="flyer-revise-input">Chat Revisi Flyer AI <span style="font-weight:400; color:var(--muted);">(Ingat konteks · Enter kirim)</span></label>
+            <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
+              <input type="text" id="flyer-revise-input" placeholder="Ngobrol revisi: ubah rata tengah, tanpa card, ganti CTA..." style="flex:1;">
+              <button type="button" id="btn-revise-flyer" class="btn btn-primary">
+                <i class="fa-solid fa-paper-plane"></i> Kirim
+              </button>
+            </div>
+          </div>
         </div>
 
+        <!-- HASIL RENDER PNG -->
         <div class="card">
-          <h2 class="card-title">Hasil Render PNG</h2>
-          <p class="card-subtitle">Preview langsung sesuai Brand Kit aktif.</p>
+          <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">HASIL RENDER</div>
+          <h2 class="card-title">Preview Flyer PNG</h2>
+          <p class="card-subtitle">Klik Susun &amp; Cetak Flyer Otomatis untuk melihat hasil desain sesuai Brand Kit Anda.</p>
           <div class="preview-frame" id="flyer-result-box">
-            <p style="color:var(--muted); font-size:0.9rem;">Belum ada preview. Isi topik di sebelah kiri lalu klik Generate.</p>
+            <i class="fa-solid fa-wand-magic-sparkles" style="font-size:1.6rem; color:var(--teal); margin:0.5rem 0; display:block;"></i>
+            <strong style="color:var(--ink);">Belum ada preview flyer</strong>
+            <p style="color:var(--muted); font-size:0.88rem; margin:0.35rem 0 0;">Isi konsep atau pilih ide dari Rekomendasi Konten di sebelah kiri.</p>
           </div>
           <a id="btn-download-flyer" href="#" download class="btn btn-secondary" style="display:none; width:100%; margin-top:0.75rem; background:var(--teal-soft); color:var(--teal);">
             <i class="fa-solid fa-download"></i> Unduh Flyer PNG
           </a>
           <pre id="flyer-caption-box" style="display:none; white-space:pre-wrap; margin-top:1rem; padding:0.85rem; background:var(--code-bg); border-radius:var(--radius-sm); font-size:0.85rem;"></pre>
-          <div id="flyer-revise-box" style="display:none; margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
-            <label for="flyer-revise-input">Revisi Hasil Render (bisa berkali-kali seperti ChatGPT/Gemini)</label>
-            <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
-              <input type="text" id="flyer-revise-input" placeholder="Contoh: tanpa card, ubah CTA jadi merah, rata kiri..." style="flex:1;">
-              <button type="button" id="btn-revise-flyer" class="btn btn-primary">
-                <i class="fa-solid fa-rotate"></i> Revisi
-              </button>
-            </div>
+          <div style="margin-top:1rem; font-size:0.78rem; color:var(--muted);">
+            <strong style="color:var(--body-stone);">Perintah WhatsApp Flyer AI:</strong><br>
+            <code style="background:var(--code-bg); padding:0.15rem 0.4rem; border-radius:4px;">RISET</code>
+            <code style="background:var(--code-bg); padding:0.15rem 0.4rem; border-radius:4px;">1-5</code>
+            <code style="background:var(--code-bg); padding:0.15rem 0.4rem; border-radius:4px;">REVISI &lt;catatan&gt;</code>
+            <code style="background:var(--code-bg); padding:0.15rem 0.4rem; border-radius:4px;">APPROVE</code>
+            <code style="background:var(--code-bg); padding:0.15rem 0.4rem; border-radius:4px;">RESET</code>
           </div>
         </div>
       </div>
