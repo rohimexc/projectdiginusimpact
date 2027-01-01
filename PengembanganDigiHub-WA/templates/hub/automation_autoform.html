@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Formulir WA — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Otomatisasi &middot; Formulir</div>
+    <h1 class="page-head-title">Formulir WA</h1>
+    <p class="page-head-sub">Kumpulkan data pesanan atau keluhan pelanggan lewat tanya-jawab otomatis di WhatsApp, bisa diunduh ke Excel.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-robot"></i> Autoreply</a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline"><i class="fa-solid fa-bolt"></i> Balas Cepat (/)</a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline"><i class="fa-solid fa-address-book"></i> Kontak</a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock"></i> Ingatkan Pelanggan</a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-box"></i> Katalog Produk</a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-list-alt"></i> Formulir WA</a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-brain"></i> Buku Info AI</a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-diagram-project"></i> Alur Otomatis</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Buat Formulir Baru</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Judul Formulir</label><input type="text" name="title" class="form-control" placeholder="Form Pengaduan Layanan" required></div>
+      <div class="form-group"><label class="form-label">Kata Kunci Pemicu</label><input type="text" name="trigger_keyword" class="form-control mono" placeholder="LAPOR" required></div>
+    </div>
+    <div class="form-group"><label class="form-label">Daftar Pertanyaan (1 baris = 1 pertanyaan)</label><textarea name="questions_text" class="form-control" rows="3">Siapa nama lengkap Anda?
+Apa kendala atau pengaduan Anda?</textarea></div>
+    <label class="form-check mb-2"><input type="checkbox" name="auto_create_ticket" checked><span class="text-sm">Otomatis buat nomor tiket setelah pengisian selesai</span></label>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Simpan Auto-Form</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Daftar Auto-Form ({{ forms_list|length }})</h3></div>
+  {% if forms_list %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Judul</th><th>Pemicu</th><th>Auto-Tiket</th><th>Isian</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for f in forms_list %}
+        <tr>
+          <td><strong>{{ f.title }}</strong></td>
+          <td><code>{{ f.trigger_keyword }}</code></td>
+          <td>{% if f.auto_create_ticket %}Ya{% else %}Tidak{% endif %}</td>
+          <td class="mono">{{ f.submissions.count }}</td>
+          <td class="table-actions">
+            <a href="{% url 'hub:autoform_export' f.pk %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-download"></i> CSV</a>
+            <form method="post" action="{% url 'hub:autoform_delete' f.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-list-alt"></i><p>Belum ada Auto-Form.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

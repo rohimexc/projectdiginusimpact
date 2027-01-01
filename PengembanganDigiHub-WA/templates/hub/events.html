@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Acara — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Tools &middot; Event</div>
+    <h1 class="page-head-title">Manajemen Acara</h1>
+    <p class="page-head-sub">Buat acara offline/online dengan link pendaftaran publik, QR Dinamis anti-titip absen, dan ekspor ke Sertifikat Massal.</p>
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Buat Acara Baru</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Judul Acara</label><input type="text" name="title" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Mode</label><select name="mode" class="form-select"><option value="offline">Offline</option><option value="online">Online</option></select></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Lokasi / Link Meeting</label><input type="text" name="location_or_link" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Tanggal &amp; Jam</label><input type="datetime-local" name="event_date" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Kuota Peserta</label><input type="number" name="quota" class="form-control mono" value="100"></div>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Buat Acara</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Daftar Acara ({{ events|length }})</h3></div>
+  {% if events %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Judul</th><th>Mode</th><th>Tanggal</th><th>Peserta</th><th>Tautan Publik</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td><strong>{{ ev.title }}</strong><div class="text-sm text-muted">{{ ev.location_or_link|default:"-" }}</div></td>
+          <td><span class="badge badge-teal">{{ ev.get_mode_display }}</span></td>
+          <td class="mono text-sm">{{ ev.event_date|date:"d/m/Y H:i" }}</td>
+          <td class="mono">{{ ev.participants.count }}/{{ ev.quota }}</td>
+          <td class="flex gap-1" style="flex-wrap:wrap;">
+            <a href="{% url 'hub:public_event_register' ev.slug %}" target="_blank" class="btn btn-outline btn-sm">Daftar</a>
+            <a href="{% url 'hub:public_event_qr' ev.slug %}" target="_blank" class="btn btn-outline btn-sm">QR Layar</a>
+          </td>
+          <td><a href="{% url 'hub:event_detail' ev.pk %}" class="btn btn-primary btn-sm">Kelola</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-calendar-days"></i><p>Belum ada acara.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

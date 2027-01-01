@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Acara &middot; {{ event.get_mode_display }}</div>
+    <h1 class="page-head-title">{{ event.title }}</h1>
+    <p class="page-head-sub">{{ event.event_date|date:"d/m/Y H:i" }} &middot; {{ event.location_or_link }}</p>
+  </div>
+  <div class="flex gap-1" style="flex-wrap:wrap;">
+    <a href="{% url 'hub:public_event_qr' event.slug %}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-solid fa-qrcode"></i> Layar QR Dinamis</a>
+    <a href="{% url 'hub:event_export' event.pk %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-download"></i> Ekspor CSV</a>
+    <form method="post" action="{% url 'hub:event_forward_certs' event.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-primary btn-sm"><i class="fa-solid fa-certificate"></i> Teruskan ke Sertifikat</button></form>
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Tambah Peserta Manual</h3></div>
+  <form method="post" class="flex gap-1" style="flex-wrap:wrap;">
+    {% csrf_token %}
+    <input type="text" name="name" class="form-control" placeholder="Nama lengkap" required style="flex:1; min-width:180px;">
+    <input type="text" name="phone" class="form-control mono" placeholder="0812..." style="flex:1; min-width:160px;">
+    <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Rekap Peserta ({{ participants|length }}/{{ event.quota }})</h3></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Nama</th><th>No. WA</th><th>Kode Tiket</th><th>RSVP</th><th>Check-In</th></tr></thead>
+      <tbody>
+        {% for p in participants %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td class="mono text-sm">{{ p.phone }}</td>
+          <td><code>{{ p.ticket_code }}</code></td>
+          <td>{{ p.get_rsvp_status_display }}</td>
+          <td>{% if p.checked_in %}<span class="badge badge-success">Hadir ({{ p.checked_in_at|date:"H:i" }})</span>{% else %}<span class="badge badge-warning">Belum</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted text-sm">Belum ada peserta terdaftar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

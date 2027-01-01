@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Broadcast Sekolah (Ortu) — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Broadcast &middot; Sekolah</div>
+    <h1 class="page-head-title">Broadcast Sekolah (Orang Tua)</h1>
+    <p class="page-head-sub">Pesan tagihan/absensi dipisahkan personal per anak lengkap dengan kode konfirmasi unik.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:broadcast_list' %}?tab=send" class="btn btn-sm btn-outline"><i class="fa-solid fa-bullhorn"></i> Kirim Broadcast</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=history" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Campaign</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=queue" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-check"></i> Antrian Pesan</a>
+  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm btn-outline"><i class="fa-regular fa-calendar"></i> Kalender</a>
+  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)</a>
+  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-ban"></i> Daftar Berhenti</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Buat Batch Pengumuman / Tagihan Siswa</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_batch">
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Judul Batch</label>
+        <input type="text" name="title" class="form-control" placeholder="Info SPP Januari 2027" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Perangkat Pengirim</label>
+        <select name="device_id" class="form-select">
+          <option value="">-- Pilih Device --</option>
+          {% for dev in devices %}<option value="{{ dev.pk }}">{{ dev.label }} ({{ dev.device_id }})</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Template Pesan</label>
+      <textarea name="message_template" class="form-control" rows="2">Halo Bapak/Ibu, info ananda {{nama_siswa}} ({{kelas}}): {{info}}. Balas kode *{{kode}}* untuk konfirmasi.</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Data Siswa (1 baris = nama_siswa,kelas,no_hp_ortu,info)</label>
+      <textarea name="rows_text" class="form-control mono" rows="4" placeholder="Budi Santoso,7A,081234567890,SPP Rp 250.000&#10;Siti Aminah,7B,089876543210,Hadir tepat waktu"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Buat Batch Sekolah</button>
+  </form>
+</section>
+
+{% for batch in batches %}
+<section class="card mb-2">
+  <div class="card-header">
+    <h3 class="card-title">{{ batch.title }}</h3>
+    <span class="badge badge-teal">{{ batch.items.count }} Siswa</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Siswa</th><th>Kelas</th><th>No. Ortu</th><th>Info</th><th>Kode</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for item in batch.items.all %}
+        <tr>
+          <td><strong>{{ item.student_name }}</strong></td>
+          <td>{{ item.class_name }}</td>
+          <td class="mono text-sm">{{ item.parent_phone }}</td>
+          <td class="text-sm">{{ item.info_text }}</td>
+          <td><code>{{ item.confirm_code }}</code></td>
+          <td>
+            {% if item.status == "confirmed" %}<span class="badge badge-success">Sudah Konfirmasi</span>
+            {% else %}<span class="badge badge-warning">{{ item.get_status_display }}</span>{% endif %}
+          </td>
+          <td>
+            {% if item.status != "confirmed" %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="confirm_item">
+              <input type="hidden" name="item_id" value="{{ item.pk }}">
+              <button type="submit" class="btn btn-outline btn-sm">Tandai Konfirmasi</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted text-sm">Belum ada item siswa.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% empty %}
+<div class="card empty-state"><i class="fa-solid fa-graduation-cap"></i><p>Belum ada batch broadcast sekolah.</p></div>
+{% endfor %}
+{% endblock %}

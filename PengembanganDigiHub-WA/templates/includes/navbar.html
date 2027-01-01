@@ -34,6 +34,11 @@
         </a>
       {% endif %}
 
+      <button type="button" id="pwaInstallBtn" onclick="window.installDigiHubApp()" class="btn btn-sm mobile-header-hide" style="display:none; background: var(--nav-tab-bg); border-color: var(--nav-border); color: var(--nav-text); min-height: 36px;">
+        <i class="fa-solid fa-download" style="color: var(--gold);"></i>
+        <span>Install</span>
+      </button>
+
       <button type="button" id="themeToggleBtn" class="btn-icon" style="width: 36px; height: 36px; background: var(--nav-tab-bg); border-color: var(--nav-border); color: var(--nav-text);" aria-label="Ubah Tema" title="Ubah Tema">
         <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
       </button>
@@ -57,6 +62,9 @@
   <!-- Desktop Horizontal Sub-Navigation -->
   <nav class="subnav-bar" aria-label="Navigasi Utama">
     <div class="subnav-inner">
+      <a href="{% url 'accounts:dashboard' %}" class="subnav-link {% if uname == 'dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i> Beranda
+      </a>
       <a href="{% url 'devices:list' %}" class="subnav-link {% if app == 'devices' %}active{% endif %}">
         <i class="fa-solid fa-mobile-screen-button"></i> Devices
       </a>
@@ -84,6 +92,21 @@
       <a href="{% url 'messaging:tool_invoice' %}" class="subnav-link {% if uname == 'tool_invoice' %}active{% endif %}">
         <i class="fa-solid fa-receipt"></i> Invoice
       </a>
+      <a href="{% url 'hub:tickets' %}" class="subnav-link {% if uname == 'tickets' %}active{% endif %}">
+        <i class="fa-solid fa-ticket"></i> Keluhan
+      </a>
+      <a href="{% url 'hub:simulator' %}" class="subnav-link {% if uname == 'simulator' %}active{% endif %}">
+        <i class="fa-solid fa-vial"></i> Tes Bot
+      </a>
+      <a href="{% url 'hub:booking' %}" class="subnav-link {% if uname == 'booking' %}active{% endif %}">
+        <i class="fa-solid fa-calendar-check"></i> Jadwal
+      </a>
+      <a href="{% url 'hub:certificates' %}" class="subnav-link {% if uname == 'certificates' %}active{% endif %}">
+        <i class="fa-solid fa-certificate"></i> Sertifikat
+      </a>
+      <a href="{% url 'hub:events' %}" class="subnav-link {% if uname == 'events' or uname == 'event_detail' %}active{% endif %}">
+        <i class="fa-solid fa-calendar-days"></i> Acara
+      </a>
       <a href="{% url 'api:index' %}" class="subnav-link {% if app == 'api' %}active{% endif %}">
         <i class="fa-solid fa-code"></i> REST API
       </a>
@@ -91,6 +114,9 @@
         <i class="fa-solid fa-globe"></i> Landing Page
       </a>
       {% if user.is_admin_role %}
+        <a href="{% url 'hub:system' %}" class="subnav-link {% if uname == 'system' %}active{% endif %}">
+          <i class="fa-solid fa-server"></i> Sistem &amp; Alert
+        </a>
         <a href="{% url 'accounts:user_list' %}" class="subnav-link {% if uname == 'user_list' or uname == 'user_edit' %}active{% endif %}">
           <i class="fa-solid fa-users-gear"></i> Pengguna
         </a>

@@ -28,13 +28,21 @@
   </div>
   <div class="metric-cell">
     <div>
-      <div class="metric-cell-label">Maks. Gambar / PDF</div>
-      <div class="metric-cell-val mono">30</div>
+      <div class="metric-cell-label">PDF Tersimpan</div>
+      <div class="metric-cell-val mono">{{ converted_pdfs|length }}</div>
     </div>
-    <span class="badge badge-accent">Batch</span>
+    <span class="badge badge-accent">Riwayat</span>
   </div>
 </div>
 
+<!-- 3 Pill Tabs -->
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=browser" class="btn btn-sm {% if active_tab == 'browser' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-file-pdf"></i> Konversi Browser</a>
+  <a href="?tab=results" class="btn btn-sm {% if active_tab == 'results' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-table"></i> Tabel PDF Hasil</a>
+  <a href="?tab=bot" class="btn btn-sm {% if active_tab == 'bot' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-robot"></i> Pengaturan Bot WA</a>
+</div>
+
+{% if active_tab == 'browser' %}
 <!-- Form 1: Ubah Gambar ke PDF dari Browser -->
 <section class="card mb-2">
   <div class="mb-2">
@@ -136,6 +144,61 @@
     </button>
   </form>
 </section>
+{% endif %}
+
+{% if active_tab == 'results' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Tabel PDF Hasil Konversi ({{ converted_pdfs|length }})</h3></div>
+  {% if converted_pdfs %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Judul Dokumen</th><th>Tipe</th><th>Ukuran</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for pdf in converted_pdfs %}
+        <tr>
+          <td><strong>{{ pdf.title }}</strong></td>
+          <td><span class="badge badge-teal">{{ pdf.conversion_type }}</span></td>
+          <td class="mono text-sm">{{ pdf.file_size|filesizeformat }}</td>
+          <td class="mono text-sm">{{ pdf.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="table-actions">
+            <a href="{{ pdf.file.url }}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-solid fa-download"></i> Unduh</a>
+            <form method="post" action="{% url 'hub:pdf_delete' pdf.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-file-pdf"></i><p>Belum ada riwayat PDF hasil konversi.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'bot' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Pengaturan Bot WA Konverter</h3></div>
+  <p class="text-sm text-muted">Aktifkan perintah <code>UBAH PDF A4</code> atau <code>UBAH PDF AUTO</code> agar pengguna dapat mengirim foto via WA dan menerima file PDF otomatis.</p>
+  <form method="post" action="{% url 'hub:tool_bot_save' %}">
+    {% csrf_token %}
+    <input type="hidden" name="tool" value="converter">
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" name="enabled" {% if bot_setting.converter_bot_enabled %}checked{% endif %}>
+        <span class="text-sm"><strong>Aktifkan Bot Konverter PDF via WhatsApp</strong></span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Perangkat Pendukung</label>
+      <select name="device_id" class="form-select">
+        <option value="">-- Semua Perangkat --</option>
+        {% for d in devices %}<option value="{{ d.pk }}" {% if bot_setting.converter_device_id == d.pk %}selected{% endif %}>{{ d.label }} ({{ d.device_id }})</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+  </form>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}

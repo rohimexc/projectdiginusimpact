@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1454e9">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
   <title>{% block title %}DigiHub WA — WhatsApp Gateway Diginus{% endblock %}</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -93,6 +95,26 @@
   {% endif %}
 
   <script src="{% static 'js/app.js' %}?v=4"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("{% static 'sw.js' %}").catch(() => {});
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("pwaInstallBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
+    window.installDigiHubApp = async function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("pwaInstallBtn");
+      if (btn) btn.style.display = "none";
+    };
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

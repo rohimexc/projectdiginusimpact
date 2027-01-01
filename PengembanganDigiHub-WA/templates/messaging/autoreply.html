@@ -49,6 +49,21 @@
   <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline">
     <i class="fa-solid fa-address-book"></i> Kontak
   </a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-clock"></i> Ingatkan Pelanggan
+  </a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-box"></i> Katalog Produk
+  </a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-list-alt"></i> Formulir WA
+  </a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-brain"></i> Buku Info AI
+  </a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-diagram-project"></i> Alur Otomatis
+  </a>
 </div>
 
 <!-- Tambah Aturan Autoreply -->

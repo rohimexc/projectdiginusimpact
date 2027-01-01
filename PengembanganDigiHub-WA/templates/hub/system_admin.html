@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Sistem &amp; Alert — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Administrasi &middot; Khusus Admin</div>
+    <h1 class="page-head-title">Sistem &amp; Alert</h1>
+    <p class="page-head-sub">Pantau perangkat WA, simpan cadangan data, cek file tersimpan, riwayat aktivitas, dan kondisi server.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=monitor" class="btn btn-sm {% if active_tab == 'monitor' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-bell"></i> Monitor &amp; Alert</a>
+  <a href="?tab=backup" class="btn btn-sm {% if active_tab == 'backup' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-database"></i> Cadangan Data</a>
+  <a href="?tab=files" class="btn btn-sm {% if active_tab == 'files' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-folder-open"></i> File Tersimpan</a>
+  <a href="?tab=logs" class="btn btn-sm {% if active_tab == 'logs' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Aktivitas</a>
+  <a href="?tab=health" class="btn btn-sm {% if active_tab == 'health' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-heart-pulse"></i> Kondisi Server</a>
+</div>
+
+{% if active_tab == 'monitor' %}
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Perangkat Terputus ({{ disconnected_devices|length }})</h3></div>
+  {% if disconnected_devices %}
+    <div class="table-responsive"><table class="table"><thead><tr><th>Perangkat</th><th>Device ID</th><th>Pemilik</th><th>Status</th></tr></thead><tbody>
+    {% for d in disconnected_devices %}<tr><td>{{ d.label }}</td><td class="mono">{{ d.device_id }}</td><td>{{ d.user.username }}</td><td><span class="badge badge-danger">{{ d.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <div class="alert alert-success" style="margin:0;">Semua perangkat WhatsApp terhubung.</div>
+  {% endif %}
+</section>
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Daftar Alert Sistem</h3></div>
+  {% if alerts %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>Judul</th><th>Modul</th><th>Level</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+  {% for a in alerts %}<tr><td><strong>{{ a.title }}</strong><div class="text-sm text-muted">{{ a.message }}</div></td><td>{{ a.module }}</td><td><span class="badge badge-warning">{{ a.severity }}</span></td><td>{% if a.is_resolved %}<span class="badge badge-success">Selesai</span>{% else %}<span class="badge badge-danger">Aktif</span>{% endif %}</td><td>{% if not a.is_resolved %}<form method="post" action="{% url 'hub:alert_resolve' a.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Resolve</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><p>Tidak ada alert sistem saat ini.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'backup' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Backup Database</h3></div>
+  <p class="text-sm text-muted">Buat dan unduh salinan database SQLite saat ini secara langsung. Semua aktivitas unduhan tercatat ke Log Aktivitas.</p>
+  <form method="post" action="{% url 'hub:system_backup' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-download"></i> Buat &amp; Unduh Backup Database</button>
+  </form>
+</section>
+{% endif %}
+
+{% if active_tab == 'files' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Inventaris File Upload ({{ total_media_mb }} MB)</h3></div>
+  {% if uploaded_files %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>File</th><th>Ukuran</th><th>Modifikasi</th><th>Aksi</th></tr></thead><tbody>
+  {% for f in uploaded_files %}<tr><td class="mono text-sm">{{ f.rel_path }}</td><td class="mono">{{ f.size_kb }} KB</td><td class="mono text-sm">{{ f.modified|date:"d/m/Y H:i" }}</td><td><form method="post" action="{% url 'hub:system_upload_delete' f.rel_path %}">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><p>Folder media masih kosong.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'logs' %}
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">Log Aktivitas Sistem</h3>
+    <a href="{% url 'hub:logs_export' %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-download"></i> Ekspor CSV</a>
+  </div>
+  {% if logs %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>Waktu</th><th>User</th><th>Modul</th><th>Level</th><th>Aksi</th></tr></thead><tbody>
+  {% for l in logs %}<tr><td class="mono text-sm">{{ l.created_at|date:"d/m H:i:s" }}</td><td>{{ l.user.username|default:"-" }}</td><td>{{ l.module }}</td><td><span class="badge badge-teal">{{ l.severity }}</span></td><td>{{ l.action }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><p>Belum ada catatan aktivitas.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'health' %}
+<div class="metric-strip">
+  <div class="metric-cell"><div><div class="metric-cell-label">Database</div><div class="metric-cell-val mono">{{ health.db_size_mb }} MB</div></div><span class="badge badge-teal">{{ health.db_engine }}</span></div>
+  <div class="metric-cell"><div><div class="metric-cell-label">Latensi Query</div><div class="metric-cell-val mono">{{ health.db_latency_ms }} ms</div></div><span class="badge badge-success">OK</span></div>
+  <div class="metric-cell"><div><div class="metric-cell-label">Devices Aktif</div><div class="metric-cell-val mono">{{ health.connected_devices }} / {{ health.device_count }}</div></div><span class="badge badge-accent">WA</span></div>
+  <div class="metric-cell"><div><div class="metric-cell-label">Antrian Pending</div><div class="metric-cell-val mono">{{ health.pending_queue }}</div></div><span class="badge badge-warning">Queue</span></div>
+</div>
+<section class="card mt-2">
+  <div class="card-header"><h3 class="card-title">Informasi Server</h3></div>
+  <ul class="text-sm" style="line-height: 2;">
+    <li><strong>Python:</strong> <span class="mono">{{ health.python_version }}</span></li>
+    <li><strong>Sistem Operasi:</strong> <span class="mono">{{ health.os }}</span></li>
+    <li><strong>Total Akun Terdaftar:</strong> <span class="mono">{{ health.user_count }}</span></li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

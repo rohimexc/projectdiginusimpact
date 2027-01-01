@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.api",
     "apps.contacts",
     "apps.messaging",
+    "apps.hub",
 ]
 
 MIDDLEWARE = [

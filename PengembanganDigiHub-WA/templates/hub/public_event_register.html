@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Pendaftaran Acara — {{ event.title }}{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 560px; margin: 2.5rem auto;">
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.25rem;">{{ event.title }}</h1>
+  <p class="text-sm text-muted mb-2">{{ event.get_mode_display }} &middot; {{ event.event_date|date:"d/m/Y H:i" }} &middot; {{ event.location_or_link }}</p>
+  {% if ticket %}
+    <div class="alert alert-success">
+      <div><strong>Pendaftaran Berhasil!</strong><br>Nama: {{ ticket.name }}<br>Kode Tiket: <code>{{ ticket.ticket_code }}</code></div>
+    </div>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" name="name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Nomor WhatsApp</label><input type="text" name="phone" class="form-control mono" required></div>
+      <button type="submit" class="btn btn-primary w-full">Daftar Sekarang</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

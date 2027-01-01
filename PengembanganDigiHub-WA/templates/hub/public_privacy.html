@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Kebijakan Privasi &amp; Ketentuan Layanan — DigiHub WA{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 720px; margin: 2rem auto;">
+  <h1 style="font-size: 1.5rem; margin-bottom: 0.75rem;">Kebijakan Privasi &amp; Ketentuan Layanan</h1>
+  <p class="text-sm text-muted">Pembaruan terakhir: Januari 2027</p>
+  <h3 style="margin-top:1rem;">1. Pengelolaan Data</h3>
+  <p class="text-sm">Seluruh data kontak, perangkat, pesan, tiket, dan invoice diisolasi per akun pengguna. DigiHub WA tidak menjual atau membagikan data Anda kepada pihak ketiga.</p>
+  <h3 style="margin-top:1rem;">2. Keamanan &amp; Risiko WhatsApp</h3>
+  <p class="text-sm">Pengiriman pesan massal selalu berisiko terkena pembatasan oleh WhatsApp. Gunakan jeda anti-ban dan hormati Daftar Opt-Out (kata kunci BERHENTI).</p>
+  <h3 style="margin-top:1rem;">3. Kepatuhan</h3>
+  <p class="text-sm">Pengguna bertanggung jawab penuh atas konten pesan yang dikirim melalui platform DigiHub WA.</p>
+  <div class="mt-2"><a href="{% url 'accounts:landing' %}" class="btn btn-outline btn-sm">&larr; Kembali ke Beranda</a></div>
+</div>
+{% endblock %}

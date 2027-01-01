@@ -15,6 +15,10 @@
 
   <nav class="sidebar-nav">
     <div class="nav-section-label">Workspace</div>
+    <a href="{% url 'accounts:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="fa-solid fa-house"></i>
+      <span>Beranda</span>
+    </a>
     <a href="{% url 'devices:list' %}" class="nav-link {% if request.resolver_match.app_name == 'devices' %}active{% endif %}">
       <i class="fa-solid fa-mobile-screen-button"></i>
       <span>Devices</span>
@@ -59,6 +63,26 @@
           <i class="fa-solid fa-receipt"></i>
           <span>Invoice</span>
         </a>
+        <a href="{% url 'hub:tickets' %}" class="nav-link {% if uname == 'tickets' %}active{% endif %}">
+          <i class="fa-solid fa-ticket"></i>
+          <span>Keluhan / Tiket</span>
+        </a>
+        <a href="{% url 'hub:simulator' %}" class="nav-link {% if uname == 'simulator' %}active{% endif %}">
+          <i class="fa-solid fa-vial"></i>
+          <span>Tes Balasan Bot</span>
+        </a>
+        <a href="{% url 'hub:booking' %}" class="nav-link {% if uname == 'booking' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Jadwal &amp; Antrean</span>
+        </a>
+        <a href="{% url 'hub:certificates' %}" class="nav-link {% if uname == 'certificates' %}active{% endif %}">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Sertifikat Massal</span>
+        </a>
+        <a href="{% url 'hub:events' %}" class="nav-link {% if uname == 'events' or uname == 'event_detail' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Acara</span>
+        </a>
       </div>
     {% endwith %}
 
@@ -78,6 +102,10 @@
     </a>
 
     {% if user.is_admin_role %}
+      <a href="{% url 'hub:system' %}" class="nav-link {% if request.resolver_match.url_name == 'system' %}active{% endif %}">
+        <i class="fa-solid fa-server"></i>
+        <span>Sistem &amp; Alert</span>
+      </a>
       <a href="{% url 'accounts:user_list' %}" class="nav-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}">
         <i class="fa-solid fa-users-gear"></i>
         <span>Kelola Pengguna</span>

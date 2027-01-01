@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Katalog Produk — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Otomatisasi &middot; Katalog</div>
+    <h1 class="page-head-title">Katalog Produk &amp; Jasa</h1>
+    <p class="page-head-sub">Catat produk, harga, stok, dan foto jualan Anda supaya mudah dikirim ke pelanggan.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-robot"></i> Autoreply</a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline"><i class="fa-solid fa-bolt"></i> Balas Cepat (/)</a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline"><i class="fa-solid fa-address-book"></i> Kontak</a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock"></i> Ingatkan Pelanggan</a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-box"></i> Katalog Produk</a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-alt"></i> Formulir WA</a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-brain"></i> Buku Info AI</a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-diagram-project"></i> Alur Otomatis</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Tambah Produk Baru</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Kode Barang (Opsional)</label><input type="text" name="sku" class="form-control mono" placeholder="BRG-001"></div>
+      <div class="form-group"><label class="form-label">Nama Produk</label><input type="text" name="name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Kategori</label><input type="text" name="category" class="form-control" value="Umum"></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Harga (Rp)</label><input type="number" name="price" class="form-control mono" value="0" min="0"></div>
+      <div class="form-group"><label class="form-label">Stok</label><input type="number" name="stock" class="form-control mono" value="10" min="0"></div>
+      <div class="form-group"><label class="form-label">URL Foto (Opsional)</label><input type="url" name="image_url" class="form-control" placeholder="https://..."></div>
+    </div>
+    <div class="form-group"><label class="form-label">Deskripsi</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Simpan Produk</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">Daftar Produk ({{ products|length }})</h3>
+    <form method="get" class="filter-bar"><input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Cari produk..."><button class="btn btn-outline btn-sm">Cari</button></form>
+  </div>
+  {% if products %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>SKU</th><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="mono text-sm">{{ p.sku }}</td>
+          <td><strong>{{ p.name }}</strong><div class="text-sm text-muted">{{ p.description|truncatechars:50 }}</div></td>
+          <td><span class="badge badge-teal">{{ p.category }}</span></td>
+          <td class="mono">Rp {{ p.price }}</td>
+          <td class="mono">{{ p.stock }}</td>
+          <td>
+            <form method="post" action="{% url 'hub:catalog_delete' p.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-box"></i><p>Belum ada produk di katalog.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

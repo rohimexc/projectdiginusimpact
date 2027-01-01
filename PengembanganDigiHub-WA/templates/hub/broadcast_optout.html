@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Daftar Berhenti Promo — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Broadcast &middot; Hormati Pelanggan</div>
+    <h1 class="page-head-title">Daftar Berhenti Promo</h1>
+    <p class="page-head-sub">Nomor di sini tidak akan dikirimi pesan promo massal (otomatis jika pelanggan membalas <code>BERHENTI</code>).</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:broadcast_list' %}?tab=send" class="btn btn-sm btn-outline"><i class="fa-solid fa-bullhorn"></i> Kirim Broadcast</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=history" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Campaign</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=queue" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-check"></i> Antrian Pesan</a>
+  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm btn-outline"><i class="fa-regular fa-calendar"></i> Kalender</a>
+  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)</a>
+  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-ban"></i> Daftar Berhenti</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Catat Nomor Berhenti Promo</h3></div>
+  <form method="post" class="grid grid-3" style="align-items: end;">
+    {% csrf_token %}
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">Nomor WhatsApp</label>
+      <input type="text" name="phone_number" class="form-control mono" placeholder="081234567890" required>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">Alasan (Opsional)</label>
+      <input type="text" name="reason" class="form-control" placeholder="Meminta berhenti promo">
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-ban"></i> Tambahkan</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">Daftar Nomor Terblokir ({{ items|length }})</h3>
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Cari nomor / alasan...">
+      <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+    </form>
+  </div>
+  {% if items %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Nomor WA</th><th>Sumber</th><th>Alasan</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td class="mono"><strong>{{ it.phone_number }}</strong></td>
+          <td><span class="badge badge-warning">{{ it.get_source_display }}</span></td>
+          <td class="text-sm text-muted">{{ it.reason|default:"-" }}</td>
+          <td class="mono text-sm">{{ it.created_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            <form method="post" action="{% url 'hub:optout_delete' it.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Aktifkan Kembali</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-check-circle"></i><p>Belum ada pelanggan yang meminta berhenti menerima promo.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

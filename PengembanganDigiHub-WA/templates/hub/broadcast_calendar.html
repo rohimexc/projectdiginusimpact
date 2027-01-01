@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Kalender Broadcast — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Broadcast &middot; Jadwal</div>
+    <h1 class="page-head-title">Kalender Jadwal Broadcast</h1>
+    <p class="page-head-sub">Pantau kepadatan jadwal pengiriman campaign broadcast bulanan.</p>
+  </div>
+  <div class="flex gap-1">
+    <a href="?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-outline btn-sm">&larr; Sebelumnya</a>
+    <a href="?year={{ next_year }}&month={{ next_month }}" class="btn btn-outline btn-sm">Berikutnya &rarr;</a>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:broadcast_list' %}?tab=send" class="btn btn-sm btn-outline"><i class="fa-solid fa-bullhorn"></i> Kirim Broadcast</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=history" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Campaign</a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=queue" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-check"></i> Antrian Pesan</a>
+  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm btn-primary"><i class="fa-regular fa-calendar"></i> Kalender</a>
+  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)</a>
+  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-ban"></i> Daftar Berhenti</a>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h3 class="card-title">{{ month_name }} {{ year }}</h3>
+    <span class="badge badge-teal">{{ campaigns|length }} Campaign</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th></tr>
+      </thead>
+      <tbody>
+        {% for week in weeks %}
+        <tr>
+          {% for cell in week %}
+          <td style="vertical-align: top; min-width: 110px; height: 84px;">
+            {% if cell.day %}
+              <div class="mono text-sm" style="font-weight: 600; margin-bottom: 0.25rem;">{{ cell.day }}</div>
+              {% for c in cell.campaigns %}
+                <a href="{% url 'messaging:broadcast_detail' c.pk %}" class="badge badge-accent" style="display: block; margin-bottom: 0.2rem; text-decoration: none; white-space: normal;">
+                  {{ c.title|truncatechars:20 }}
+                </a>
+              {% endfor %}
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

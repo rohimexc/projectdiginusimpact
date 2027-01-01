@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Alur Otomatis — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Otomatisasi &middot; Langkah Praktis</div>
+    <h1 class="page-head-title">Alur Otomatis</h1>
+    <p class="page-head-sub">Atur urutan balasan dan tindakan otomatis, lalu coba dulu dengan aman sebelum dipakai ke pelanggan.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-robot"></i> Autoreply</a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline"><i class="fa-solid fa-bolt"></i> Balas Cepat (/)</a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline"><i class="fa-solid fa-address-book"></i> Kontak</a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock"></i> Ingatkan Pelanggan</a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-box"></i> Katalog Produk</a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-alt"></i> Formulir WA</a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-brain"></i> Buku Info AI</a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-diagram-project"></i> Alur Otomatis</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Buat Workflow Baru</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Nama Workflow</label><input type="text" name="name" class="form-control" placeholder="Alur Sambutan Prospek" required></div>
+      <div class="form-group"><label class="form-label">Kata Kunci Pemicu</label><input type="text" name="trigger_keyword" class="form-control mono" placeholder="daftar" required></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Langkah Otomatis (1 baris = 1 langkah)</label>
+      <textarea name="steps_text" class="form-control" rows="4">Cek kondisi kata kunci
+Kirim pesan sambutan
+Tambah label Prospek
+Notifikasi admin</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Simpan Workflow</button>
+  </form>
+</section>
+
+{% for wf in workflows %}
+<section class="card mb-2">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">{{ wf.name }} <span class="badge badge-accent">Pemicu: {{ wf.trigger_keyword }}</span></h3>
+      <div class="text-sm text-muted">Status: {% if wf.is_active %}Aktif{% else %}Nonaktif{% endif %} &middot; Eksekusi: {{ wf.run_count }}x</div>
+    </div>
+    <div class="flex gap-1">
+      <form method="post" action="{% url 'hub:workflow_toggle' wf.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm">Toggle</button></form>
+      <form method="post" action="{% url 'hub:workflow_delete' wf.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+    </div>
+  </div>
+  <div class="flex gap-1 mb-2" style="flex-wrap: wrap; align-items: center;">
+    {% for step in wf.steps_json %}
+      <span class="badge badge-teal">{{ forloop.counter }}. {{ step }}</span>
+      {% if not forloop.last %}<span>&rarr;</span>{% endif %}
+    {% endfor %}
+  </div>
+  <form method="post" action="{% url 'hub:workflow_dryrun' wf.pk %}" class="flex gap-1">
+    {% csrf_token %}
+    <input type="text" name="sample_text" class="form-control" placeholder="Ketik contoh pesan pelanggan untuk dicoba..." value="{{ wf.trigger_keyword }}">
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-play"></i> Coba Dulu</button>
+  </form>
+</section>
+{% empty %}
+<div class="card empty-state"><i class="fa-solid fa-diagram-project"></i><p>Belum ada workflow tersimpan.</p></div>
+{% endfor %}
+{% endblock %}

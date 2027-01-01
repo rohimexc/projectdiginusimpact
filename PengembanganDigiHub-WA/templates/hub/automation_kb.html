@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Buku Info AI — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Otomatisasi &middot; Info Usaha</div>
+    <h1 class="page-head-title">Buku Info AI</h1>
+    <p class="page-head-sub">Simpan daftar harga, tanya-jawab, atau info toko agar bot pintar menjawab sesuai data usaha Anda.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-robot"></i> Autoreply</a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline"><i class="fa-solid fa-bolt"></i> Balas Cepat (/)</a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline"><i class="fa-solid fa-address-book"></i> Kontak</a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock"></i> Ingatkan Pelanggan</a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-box"></i> Katalog Produk</a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-alt"></i> Formulir WA</a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-brain"></i> Buku Info AI</a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-diagram-project"></i> Alur Otomatis</a>
+</div>
+
+<div class="grid grid-2" style="align-items: start;">
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">Tambah Dokumen / Pengetahuan</h3></div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_doc">
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Judul</label><input type="text" name="title" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Folder / Kategori</label><input type="text" name="folder" class="form-control" value="Umum"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Upload File (PDF / TXT / CSV — Opsional)</label><input type="file" name="doc_file" class="form-control" accept=".pdf,.txt,.csv,.md"></div>
+      <div class="form-group"><label class="form-label">Atau Isi Teks Manual</label><textarea name="content" class="form-control" rows="4" placeholder="Tulis FAQ, daftar harga, atau SOP..."></textarea></div>
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Info</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">Coba Tanya Info Toko</h3></div>
+    <form method="post" class="flex gap-1 mb-2">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="test_rag">
+      <input type="text" name="test_query" class="form-control" placeholder="Tanyakan sesuatu..." required>
+      <button type="submit" class="btn btn-outline">Cari</button>
+    </form>
+    {% if query_result %}
+      <div class="alert alert-info">
+        <div>
+          <strong>Hasil untuk "{{ query_result.query }}":</strong>
+          {% for m in query_result.matches %}
+            <div style="margin-top:0.4rem;"><strong>{{ m.title }}</strong> <span class="badge badge-teal">{{ m.folder }}</span><div class="text-sm text-muted">{{ m.content|truncatechars:140 }}</div></div>
+          {% empty %}
+            <div class="text-sm">Tidak ada sumber dokumen yang cocok.</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt-2">
+  <div class="card-header"><h3 class="card-title">Dokumen Basis Pengetahuan ({{ docs|length }})</h3></div>
+  {% if docs %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Judul</th><th>Folder</th><th>Ringkasan</th><th>File</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for d in docs %}
+        <tr>
+          <td><strong>{{ d.title }}</strong></td>
+          <td><span class="badge badge-accent">{{ d.folder }}</span></td>
+          <td class="text-sm text-muted">{{ d.content|truncatechars:70 }}</td>
+          <td class="mono text-sm">{{ d.source_filename|default:"Manual" }}</td>
+          <td><form method="post" action="{% url 'hub:kb_delete' d.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-brain"></i><p>Belum ada dokumen pengetahuan.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Booking &amp; Antrean — {{ owner.username }}{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 560px; margin: 2.5rem auto;">
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.25rem;"><i class="fa-solid fa-calendar-check"></i> Booking Online</h1>
+  <p class="text-sm text-muted mb-2">Layanan: <strong>{{ owner.company_name|default:owner.username }}</strong></p>
+  {% if created_booking %}
+    <div class="alert alert-success">
+      <div><strong>Booking Berhasil!</strong><br>Kode: <code>{{ created_booking.booking_code }}</code><br>Nomor Antrean: <strong>#{{ created_booking.queue_number }}</strong><br>Jadwal: {{ created_booking.booking_date|date:"d/m/Y" }} pukul {{ created_booking.slot_time }}</div>
+    </div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group"><label class="form-label">Pilih Layanan</label><select name="service_id" class="form-select" required>{% for s in services %}<option value="{{ s.pk }}">{{ s.name }} ({{ s.duration_min }} mnt)</option>{% endfor %}</select></div>
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" name="customer_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">No. WhatsApp</label><input type="text" name="customer_phone" class="form-control mono" required></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Tanggal</label><input type="date" name="booking_date" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Jam Slot</label><input type="text" name="slot_time" class="form-control mono" value="09:00" required></div>
+    </div>
+    <button type="submit" class="btn btn-primary w-full">Ambil Nomor Antrean</button>
+  </form>
+</div>
+{% endblock %}

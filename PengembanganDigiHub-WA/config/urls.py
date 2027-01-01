@@ -13,6 +13,7 @@ urlpatterns = [
     path("devices/", include("apps.devices.urls")),
     path("contacts/", include("apps.contacts.urls")),
     path("messaging/", include("apps.messaging.urls")),
+    path("hub/", include("apps.hub.urls")),
     path("api-webhook/", include("apps.api.urls")),
     path("api/v1/messages/send", send_message_api_view, name="api_send_message"),
     path("api/internal/wa-webhook/", internal_wa_webhook_view, name="internal_wa_webhook"),

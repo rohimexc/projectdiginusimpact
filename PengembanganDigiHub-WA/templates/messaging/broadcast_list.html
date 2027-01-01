@@ -49,6 +49,15 @@
   <a href="?tab=queue" class="btn btn-sm {% if active_tab == 'queue' %}btn-primary{% else %}btn-outline{% endif %}">
     <i class="fa-solid fa-list-check"></i> Antrian Pesan
   </a>
+  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm btn-outline">
+    <i class="fa-regular fa-calendar"></i> Kalender
+  </a>
+  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)
+  </a>
+  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-ban"></i> Daftar Berhenti
+  </a>
 </div>
 
 <!-- TAB 1: Kirim Broadcast -->

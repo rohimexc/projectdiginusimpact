@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Ingatkan Pelanggan — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Otomatisasi &middot; Sapa Ulang</div>
+    <h1 class="page-head-title">Ingatkan Pelanggan</h1>
+    <p class="page-head-sub">Kirim pengingat ramah secara otomatis beberapa jam setelah pelanggan chat.</p>
+  </div>
+</section>
+
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-robot"></i> Autoreply</a>
+  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline"><i class="fa-solid fa-bolt"></i> Balas Cepat (/)</a>
+  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline"><i class="fa-solid fa-address-book"></i> Kontak</a>
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-clock"></i> Ingatkan Pelanggan</a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-box"></i> Katalog Produk</a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-alt"></i> Formulir WA</a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-brain"></i> Buku Info AI</a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-diagram-project"></i> Alur Otomatis</a>
+</div>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Tambah Aturan Follow-Up</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label">Judul Follow-Up</label>
+        <input type="text" name="title" class="form-control" placeholder="Follow-Up Penawaran H+1" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kata Kunci Pemicu</label>
+        <input type="text" name="trigger_keyword" class="form-control" placeholder="harga / order">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jeda (Jam)</label>
+        <input type="number" name="delay_hours" class="form-control mono" value="24" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pesan Follow-Up</label>
+      <textarea name="message" class="form-control" rows="2" placeholder="Halo Kak, apakah ada yang masih ingin ditanyakan terkait penawaran kami?" required></textarea>
+    </div>
+    <label class="form-check mb-2">
+      <input type="checkbox" name="cancel_on_reply" checked>
+      <span class="text-sm">Batalkan otomatis jika pelanggan sudah membalas atau Opt-Out (BERHENTI)</span>
+    </label>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Simpan Follow-Up</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Daftar Follow-Up ({{ rules|length }})</h3></div>
+  {% if rules %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Judul</th><th>Pemicu</th><th>Jeda</th><th>Batal saat Balas</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for r in rules %}
+        <tr>
+          <td><strong>{{ r.title }}</strong><div class="text-sm text-muted">{{ r.message|truncatechars:50 }}</div></td>
+          <td><code>{{ r.trigger_keyword|default:"Semua" }}</code></td>
+          <td class="mono">{{ r.delay_hours }} jam</td>
+          <td>{% if r.cancel_on_reply %}Ya{% else %}Tidak{% endif %}</td>
+          <td>{% if r.is_active %}<span class="badge badge-success">Aktif</span>{% else %}<span class="badge badge-danger">Nonaktif</span>{% endif %}</td>
+          <td class="table-actions">
+            <form method="post" action="{% url 'hub:followup_toggle' r.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm">Toggle</button></form>
+            <form method="post" action="{% url 'hub:followup_delete' r.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-clock"></i><p>Belum ada aturan follow-up otomatis.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

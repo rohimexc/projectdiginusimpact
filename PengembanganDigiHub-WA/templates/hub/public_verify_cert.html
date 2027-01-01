@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Verifikasi Sertifikat — DigiHub WA{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 520px; margin: 3rem auto; text-align: center;">
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.75rem;"><i class="fa-solid fa-shield-halved"></i> Verifikasi Sertifikat</h1>
+  {% if cert %}
+    {% if cert.status == "valid" %}
+      <div class="alert alert-success"><div><strong>SERTIFIKAT SAH</strong><br>No: <code>{{ cert.cert_number }}</code><br>Nama: <strong>{{ cert.recipient_name }}</strong><br>Program: {{ cert.batch.title }}<br>Tanggal Terbit: {{ cert.batch.issued_date|date:"d/m/Y" }}</div></div>
+    {% else %}
+      <div class="alert alert-danger"><div><strong>SERTIFIKAT DICABUT</strong><br>No: <code>{{ cert.cert_number }}</code><br>Sertifikat ini telah dicabut keabsahannya oleh penerbit.</div></div>
+    {% endif %}
+  {% else %}
+    <div class="alert alert-warning">Kode verifikasi <code>{{ code }}</code> tidak ditemukan.</div>
+  {% endif %}
+  <p class="text-sm text-muted">Demi privasi, nomor telepon peserta tidak ditampilkan pada halaman verifikasi publik.</p>
+</div>
+{% endblock %}

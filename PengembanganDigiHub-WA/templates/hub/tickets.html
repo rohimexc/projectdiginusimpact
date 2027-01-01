@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Keluhan &amp; Tiket — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Tools &middot; Layanan</div>
+    <h1 class="page-head-title">Keluhan &amp; Tiket Pelanggan</h1>
+    <p class="page-head-sub">Catat keluhan pelanggan, teruskan ke bagian terkait, kumpulkan nilai kepuasan 1–5, dan bagikan tautan cek status.</p>
+  </div>
+  <a href="{% url 'hub:public_ticket_status' %}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Halaman Cek Status Publik</a>
+</section>
+
+<div class="grid grid-2" style="align-items: start;">
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">Buat Tiket Baru</h3></div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Nama Pelapor</label><input type="text" name="reporter_name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">No. WA Pelapor</label><input type="text" name="reporter_phone" class="form-control mono" placeholder="0812..."></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Subjek / Judul</label><input type="text" name="subject" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Bidang Tujuan</label><input type="text" name="department" class="form-control" value="Layanan Umum"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Deskripsi Pengaduan</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Buat Tiket</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">Pengaturan Nomor Tiket</h3></div>
+    <form method="post" action="{% url 'hub:ticket_settings' %}">
+      {% csrf_token %}
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label">Prefix</label><input type="text" name="prefix" class="form-control mono" value="{{ setting.prefix }}"></div>
+        <div class="form-group"><label class="form-label">Digit</label><input type="number" name="digits" class="form-control mono" value="{{ setting.digits }}" min="3" max="8"></div>
+        <div class="form-group"><label class="form-label">Reset</label><select name="reset_cycle" class="form-select"><option value="monthly">Bulanan</option><option value="yearly">Tahunan</option></select></div>
+      </div>
+      <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan Format</button>
+    </form>
+  </section>
+</div>
+
+<section class="card mt-2">
+  <div class="card-header">
+    <h3 class="card-title">Daftar Tiket ({{ tickets|length }})</h3>
+    <div class="flex gap-1">
+      <a href="?" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %}">Semua</a>
+      <a href="?status=open" class="btn btn-sm {% if status_filter == 'open' %}btn-primary{% else %}btn-outline{% endif %}">Open</a>
+      <a href="?status=progress" class="btn btn-sm {% if status_filter == 'progress' %}btn-primary{% else %}btn-outline{% endif %}">Proses</a>
+      <a href="?status=closed" class="btn btn-sm {% if status_filter == 'closed' %}btn-primary{% else %}btn-outline{% endif %}">Selesai</a>
+    </div>
+  </div>
+  {% if tickets %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Kode</th><th>Pelapor</th><th>Subjek &amp; Bidang</th><th>Status</th><th>Skor</th><th>Update / Disposisi</th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="mono"><strong>{{ t.ticket_code }}</strong></td>
+          <td>{{ t.reporter_name }}<div class="mono text-sm text-muted">{{ t.reporter_phone }}</div></td>
+          <td><strong>{{ t.subject }}</strong><div class="text-sm text-muted">{{ t.department }}</div></td>
+          <td>
+            {% if t.status == "closed" %}<span class="badge badge-success">Selesai</span>
+            {% elif t.status == "progress" %}<span class="badge badge-warning">Proses</span>
+            {% else %}<span class="badge badge-danger">Open</span>{% endif %}
+          </td>
+          <td class="mono">{{ t.satisfaction_score|default:"-" }}/5</td>
+          <td>
+            <form method="post" action="{% url 'hub:ticket_update' t.pk %}" class="flex gap-1" style="flex-wrap:wrap;">
+              {% csrf_token %}
+              <select name="status" class="form-select" style="width:auto; min-height:32px; font-size:0.8rem;">
+                <option value="open" {% if t.status == "open" %}selected{% endif %}>Open</option>
+                <option value="progress" {% if t.status == "progress" %}selected{% endif %}>Proses</option>
+                <option value="closed" {% if t.status == "closed" %}selected{% endif %}>Selesai</option>
+              </select>
+              <input type="text" name="department" value="{{ t.department }}" class="form-control" style="width:120px; min-height:32px; font-size:0.8rem;">
+              <input type="number" name="satisfaction_score" min="1" max="5" value="{{ t.satisfaction_score|default:'' }}" placeholder="1-5" class="form-control" style="width:65px; min-height:32px; font-size:0.8rem;">
+              <button class="btn btn-outline btn-sm">Simpan</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-ticket"></i><p>Belum ada tiket pengaduan.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -11,6 +11,15 @@
   </div>
 </section>
 
+<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="?tab=create" class="btn btn-sm {% if active_tab == 'create' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-plus"></i> Buat Invoice</a>
+  <a href="?tab=history" class="btn btn-sm {% if active_tab == 'history' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Invoice</a>
+  <a href="?tab=template" class="btn btn-sm {% if active_tab == 'template' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-file-word"></i> Template Word</a>
+  <a href="?tab=payment" class="btn btn-sm {% if active_tab == 'payment' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-building-columns"></i> Pembayaran</a>
+  <a href="?tab=bot" class="btn btn-sm {% if active_tab == 'bot' %}btn-primary{% else %}btn-outline{% endif %}"><i class="fa-solid fa-robot"></i> Pengaturan Bot WA</a>
+</div>
+
+{% if active_tab == 'create' %}
 <div class="grid grid-2" style="align-items: start;">
   <section class="card">
     <div class="card-header">
@@ -76,6 +85,86 @@ Terima kasih telah bertransaksi bersama kami.</div>
     </div>
   </section>
 </div>
+{% endif %}
+
+{% if active_tab == 'history' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Riwayat Invoice ({{ invoices|length }})</h3></div>
+  {% if invoices %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>No. Invoice</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Update / Aksi</th></tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td class="mono"><strong>{{ inv.invoice_no }}</strong></td>
+          <td>{{ inv.customer_name }}<div class="mono text-sm text-muted">{{ inv.customer_phone }}</div></td>
+          <td class="mono">Rp {{ inv.total_due }}</td>
+          <td>
+            {% if inv.status == "paid" %}<span class="badge badge-success">Lunas</span>
+            {% elif inv.status == "dp" %}<span class="badge badge-warning">Panjar / DP</span>
+            {% else %}<span class="badge badge-danger">{{ inv.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="table-actions">
+            <form method="post" action="{% url 'hub:invoice_status' inv.pk %}" style="display:inline;">{% csrf_token %}<input type="hidden" name="status" value="paid"><button class="btn btn-outline btn-sm">Tandai Lunas</button></form>
+            <form method="post" action="{% url 'hub:invoice_delete' inv.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty-state"><i class="fa-solid fa-receipt"></i><p>Belum ada riwayat invoice.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'template' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Template Invoice Word (.docx)</h3></div>
+  <form method="post" action="{% url 'hub:invoice_tpl_add' %}" enctype="multipart/form-data" class="grid grid-3 mb-2" style="align-items:end;">
+    {% csrf_token %}
+    <div class="form-group" style="margin:0;"><label class="form-label">Nama Template</label><input type="text" name="name" class="form-control" required></div>
+    <div class="form-group" style="margin:0;"><label class="form-label">File .docx</label><input type="file" name="file" accept=".docx" class="form-control" required></div>
+    <button type="submit" class="btn btn-primary btn-sm">Unggah Template</button>
+  </form>
+  {% if invoice_templates %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>Nama</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>
+  {% for t in invoice_templates %}<tr><td><strong>{{ t.name }}</strong></td><td class="mono text-sm">{{ t.uploaded_at|date:"d/m/Y" }}</td><td><form method="post" action="{% url 'hub:invoice_tpl_delete' t.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><p>Belum ada template Word diunggah.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'payment' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Rekening Bank &amp; E-Wallet</h3></div>
+  <form method="post" action="{% url 'hub:payment_add' %}" class="grid grid-3 mb-2" style="align-items:end;">
+    {% csrf_token %}
+    <div class="form-group" style="margin:0;"><label class="form-label">Bank / E-Wallet</label><input type="text" name="bank_name" class="form-control" placeholder="BCA / GoPay" required></div>
+    <div class="form-group" style="margin:0;"><label class="form-label">No. Rekening</label><input type="text" name="account_number" class="form-control mono" required></div>
+    <div class="form-group" style="margin:0;"><label class="form-label">Atas Nama</label><input type="text" name="account_holder" class="form-control" required></div>
+    <button type="submit" class="btn btn-primary btn-sm">Tambah Rekening</button>
+  </form>
+  {% if payment_accounts %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>Bank / E-Wallet</th><th>No. Rekening</th><th>Atas Nama</th><th>Aksi</th></tr></thead><tbody>
+  {% for acc in payment_accounts %}<tr><td><strong>{{ acc.bank_name }}</strong></td><td class="mono">{{ acc.account_number }}</td><td>{{ acc.account_holder }}</td><td><form method="post" action="{% url 'hub:payment_delete' acc.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><p>Belum ada rekening pembayaran tersimpan.</p></div>{% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == 'bot' %}
+<section class="card">
+  <div class="card-header"><h3 class="card-title">Pengaturan Bot WA Invoice</h3></div>
+  <form method="post" action="{% url 'hub:tool_bot_save' %}">
+    {% csrf_token %}
+    <input type="hidden" name="tool" value="invoice">
+    <div class="form-group"><label class="form-check"><input type="checkbox" name="enabled" {% if bot_setting.invoice_bot_enabled %}checked{% endif %}><span class="text-sm"><strong>Aktifkan Perintah <code>INVOICE</code> via WhatsApp</strong></span></label></div>
+    <div class="form-group"><label class="form-label">Perangkat Pendukung</label><select name="device_id" class="form-select"><option value="">-- Semua Perangkat --</option>{% for d in devices %}<option value="{{ d.pk }}" {% if bot_setting.invoice_device_id == d.pk %}selected{% endif %}>{{ d.label }} ({{ d.device_id }})</option>{% endfor %}</select></div>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+  </form>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Layar QR Dinamis — {{ event.title }}{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 520px; margin: 2.5rem auto; text-align: center;">
+  <div class="hero-eyebrow">ABSENSI QR DINAMIS</div>
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.5rem;">{{ event.title }}</h1>
+  <p class="text-sm text-muted">Pindai QR atau buka halaman check-in dengan kode token di bawah:</p>
+  <div style="margin: 1.5rem 0;">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data={{ request.scheme }}://{{ request.get_host }}{% url 'hub:public_event_checkin' event.slug %}?token={{ event.dynamic_qr_token }}" alt="QR Check-In" style="border-radius: 12px; border: 1px solid var(--line); padding: 8px; background: #fff;">
+  </div>
+  <div class="mono" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Token: {{ event.dynamic_qr_token }}</div>
+  <a href="{% url 'hub:public_event_checkin' event.slug %}?token={{ event.dynamic_qr_token }}" class="btn btn-outline btn-sm">Buka Halaman Check-In Mandiri</a>
+</div>
+{% endblock %}

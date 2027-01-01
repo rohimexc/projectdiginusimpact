@@ -531,8 +531,13 @@ def send_message_page_view(request):
 
 @login_required
 def tool_converter_view(request):
-    """Tool Konverter PDF: ubah gambar ke PDF dan gabungkan beberapa file PDF."""
+    """Tool Konverter PDF: ubah gambar ke PDF, gabungkan PDF, riwayat hasil, & pengaturan Bot WA."""
+    from django.core.files.base import ContentFile
+    from apps.hub.models import ConvertedPDF, ToolBotSetting
+
     active_tab = request.GET.get("tab", "browser")
+    devices = WhatsAppDevice.objects.filter(user=request.user)
+    bot_setting, _ = ToolBotSetting.objects.get_or_create(user=request.user)
 
     if request.method == "POST":
         action = request.POST.get("action", "")
@@ -553,6 +558,13 @@ def tool_converter_view(request):
                     margin_pt=margin_pt,
                     enhance_contrast=enhance_contrast,
                 )
+                rec = ConvertedPDF(
+                    user=request.user,
+                    title=f"Gambar ke PDF ({len(files)} file)",
+                    conversion_type="images",
+                    file_size=len(pdf_bytes),
+                )
+                rec.file.save(f"digihub_img_{uuid.uuid4().hex[:8]}.pdf", ContentFile(pdf_bytes), save=True)
                 resp = HttpResponse(pdf_bytes, content_type="application/pdf")
                 resp["Content-Disposition"] = 'attachment; filename="digihub_gambar_ke_pdf.pdf"'
                 return resp
@@ -568,6 +580,13 @@ def tool_converter_view(request):
             out_name = (request.POST.get("output_name", "").strip() or "Dokumen_Gabungan").replace(".pdf", "")
             try:
                 pdf_bytes = merge_pdf_files(files)
+                rec = ConvertedPDF(
+                    user=request.user,
+                    title=f"{out_name}.pdf",
+                    conversion_type="merge",
+                    file_size=len(pdf_bytes),
+                )
+                rec.file.save(f"{out_name}_{uuid.uuid4().hex[:6]}.pdf", ContentFile(pdf_bytes), save=True)
                 resp = HttpResponse(pdf_bytes, content_type="application/pdf")
                 resp["Content-Disposition"] = f'attachment; filename="{out_name}.pdf"'
                 return resp
@@ -575,12 +594,16 @@ def tool_converter_view(request):
                 messages.error(request, f"Gagal menggabungkan PDF: {exc}")
                 return redirect("messaging:tool_converter")
 
+    converted_pdfs = ConvertedPDF.objects.filter(user=request.user)[:50]
     return render(
         request,
         "messaging/tool_converter.html",
         {
             "page_title": "Konverter PDF",
             "active_tab": active_tab,
+            "converted_pdfs": converted_pdfs,
+            "bot_setting": bot_setting,
+            "devices": devices,
         },
     )
 
@@ -601,47 +624,75 @@ def tool_flyer_view(request):
 
 @login_required
 def tool_invoice_view(request):
-    """Tool Invoice: buat ringkasan tagihan UMKM dan kirim langsung via WhatsApp."""
+    """Tool Invoice: buat, riwayat, template Word, rekening pembayaran, & pengaturan Bot WA."""
+    from apps.hub.models import InvoiceRecord, InvoiceTemplate, PaymentAccount, ToolBotSetting
+
+    active_tab = request.GET.get("tab", "create")
     devices = WhatsAppDevice.objects.filter(user=request.user)
+    bot_setting, _ = ToolBotSetting.objects.get_or_create(user=request.user)
+
     if request.method == "POST":
         device_pk = request.POST.get("device_id", "")
         customer_name = request.POST.get("customer_name", "").strip()
         to_raw = request.POST.get("to_number", "").strip()
-        invoice_no = request.POST.get("invoice_no", "").strip()
+        invoice_no = request.POST.get("invoice_no", "").strip() or f"INV-{timezone.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
         item_desc = request.POST.get("item_desc", "").strip()
-        amount = request.POST.get("amount", "").strip()
+        amount_raw = request.POST.get("amount", "").strip()
+        amount_num = int("".join(ch for ch in amount_raw if ch.isdigit()) or 0)
 
         device = devices.filter(pk=device_pk).first()
         to_num = normalize_wa_number(to_raw)
-        if not device or not to_num or not customer_name or not amount:
-            messages.error(request, "Lengkapi perangkat, nama pelanggan, nomor WA, dan nominal.")
+        if not customer_name or not amount_raw:
+            messages.error(request, "Lengkapi nama pelanggan dan nominal.")
             return redirect("messaging:tool_invoice")
 
-        invoice_msg = (
-            f"*INVOICE {invoice_no or 'DIGIHUB'}*\n"
-            f"Kepada: {customer_name}\n"
-            f"Rincian: {item_desc or 'Layanan / Produk'}\n"
-            f"Total Tagihan: *Rp {amount}*\n\n"
-            f"Terima kasih telah bertransaksi bersama kami."
-        )
-        result = send_message_via_engine(
+        InvoiceRecord.objects.create(
             user=request.user,
-            device=device,
-            to=to_num,
-            msg_type="text",
-            message=invoice_msg,
+            invoice_no=invoice_no,
+            customer_name=customer_name,
+            customer_phone=to_num,
+            item_desc=item_desc,
+            amount=amount_num,
+            status=InvoiceRecord.Status.UNPAID,
         )
-        if result.get("ok"):
-            messages.success(request, f"Invoice berhasil dikirim ke {to_num}.")
+
+        if device and to_num:
+            invoice_msg = (
+                f"*INVOICE {invoice_no}*\n"
+                f"Kepada: {customer_name}\n"
+                f"Rincian: {item_desc or 'Layanan / Produk'}\n"
+                f"Total Tagihan: *Rp {amount_raw}*\n\n"
+                f"Terima kasih telah bertransaksi bersama kami."
+            )
+            result = send_message_via_engine(
+                user=request.user,
+                device=device,
+                to=to_num,
+                msg_type="text",
+                message=invoice_msg,
+            )
+            if result.get("ok"):
+                messages.success(request, f"Invoice {invoice_no} disimpan & berhasil dikirim ke {to_num}.")
+            else:
+                messages.warning(request, f"Invoice {invoice_no} disimpan ke riwayat, namun pengiriman WA gagal: {result.get('error', '')}")
         else:
-            messages.error(request, result.get("error", "Gagal mengirim invoice."))
-        return redirect("messaging:tool_invoice")
+            messages.success(request, f"Invoice {invoice_no} berhasil disimpan ke riwayat.")
+        return redirect("/messaging/tools/invoice/?tab=history")
+
+    invoices = InvoiceRecord.objects.filter(user=request.user)[:50]
+    invoice_templates = InvoiceTemplate.objects.filter(user=request.user)
+    payment_accounts = PaymentAccount.objects.filter(user=request.user)
 
     return render(
         request,
         "messaging/tool_invoice.html",
         {
             "page_title": "Invoice WhatsApp",
+            "active_tab": active_tab,
             "devices": devices,
+            "invoices": invoices,
+            "invoice_templates": invoice_templates,
+            "payment_accounts": payment_accounts,
+            "bot_setting": bot_setting,
         },
     )

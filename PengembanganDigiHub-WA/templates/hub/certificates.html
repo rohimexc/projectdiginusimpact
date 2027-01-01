@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Sertifikat Massal — DigiHub WA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="page-head-eyebrow">Tools &middot; Sertifikat</div>
+    <h1 class="page-head-title">Sertifikat Massal &amp; Verifikasi Publik</h1>
+    <p class="page-head-sub">Terbitkan banyak sertifikat sekaligus lengkap dengan nomor urut, cek keaslian, dan batalkan jika salah nama.</p>
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-header"><h3 class="card-title">Buat Batch Sertifikat Baru</h3></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Judul Batch</label><input type="text" name="title" class="form-control" placeholder="Sertifikat Webinar 2027" required></div>
+      <div class="form-group"><label class="form-label">Nama Acara</label><input type="text" name="event_name" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Prefix Nomor</label><input type="text" name="prefix" class="form-control mono" value="CERT"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Daftar Peserta (1 baris = Nama Lengkap, No. WA opsional)</label>
+      <textarea name="participants_text" class="form-control mono" rows="4" placeholder="Budi Santoso,081234567890&#10;Siti Aminah,089876543210"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-certificate"></i> Terbitkan Batch</button>
+  </form>
+</section>
+
+{% for batch in batches %}
+<section class="card mb-2">
+  <div class="card-header">
+    <h3 class="card-title">{{ batch.title }} <span class="badge badge-teal">{{ batch.items.count }} Sertifikat</span></h3>
+    <span class="mono text-sm text-muted">{{ batch.issued_date|date:"d/m/Y" }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>No. Sertifikat</th><th>Penerima</th><th>Kode Verifikasi</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for item in batch.items.all %}
+        <tr>
+          <td class="mono text-sm"><strong>{{ item.cert_number }}</strong></td>
+          <td>{{ item.recipient_name }}</td>
+          <td><a href="{% url 'hub:public_verify_cert' item.verify_code %}" target="_blank" class="mono text-sm">{{ item.verify_code }}</a></td>
+          <td>{% if item.status == "valid" %}<span class="badge badge-success">Sah</span>{% else %}<span class="badge badge-danger">Dicabut</span>{% endif %}</td>
+          <td>
+            <form method="post" action="{% url 'hub:cert_revoke' item.pk %}" style="display:inline;">{% csrf_token %}<button class="btn btn-outline btn-sm">{% if item.status == "valid" %}Cabut{% else %}Pulihkan{% endif %}</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% empty %}
+<div class="card empty-state"><i class="fa-solid fa-certificate"></i><p>Belum ada batch sertifikat.</p></div>
+{% endfor %}
+{% endblock %}

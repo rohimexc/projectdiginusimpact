@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Cek Status Tiket — DigiHub WA{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 520px; margin: 3rem auto;">
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-ticket"></i> Cek Status Tiket</h1>
+  <p class="text-sm text-muted">Masukkan kode tiket Anda untuk melihat perkembangan penanganan laporan.</p>
+  <form method="get" class="flex gap-1 mb-2">
+    <input type="text" name="code" value="{{ code }}" class="form-control mono" placeholder="Contoh: TKT-202701-A1B2" required>
+    <button type="submit" class="btn btn-primary">Cek</button>
+  </form>
+  {% if code %}
+    {% if ticket %}
+      <div class="alert alert-info">
+        <div>
+          <strong>{{ ticket.ticket_code }} — {{ ticket.subject }}</strong><br>
+          Status: <strong>{{ ticket.get_status_display }}</strong><br>
+          Bidang: {{ ticket.department }}<br>
+          Diperbarui: {{ ticket.updated_at|date:"d/m/Y H:i" }}
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-danger">Tiket dengan kode <strong>{{ code }}</strong> tidak ditemukan.</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

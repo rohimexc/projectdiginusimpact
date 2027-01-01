@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Check-In Mandiri — {{ event.title }}{% endblock %}
+{% block auth_content %}
+<div class="card" style="max-width: 480px; margin: 3rem auto;">
+  <h1 style="font-size: 1.35rem; margin-bottom: 0.5rem;">Check-In Mandiri: {{ event.title }}</h1>
+  {% if done %}
+    <div class="alert alert-success"><strong>Kehadiran Tercatat!</strong><br>Terima kasih, {{ done.name }} ({{ done.checked_in_at|date:"H:i:s" }}).</div>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="token" value="{{ token }}">
+      <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" name="name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Nomor WhatsApp</label><input type="text" name="phone" class="form-control mono"></div>
+      <button type="submit" class="btn btn-primary w-full">Konfirmasi Hadir</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
