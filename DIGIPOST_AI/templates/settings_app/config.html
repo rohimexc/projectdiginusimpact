@@ -151,16 +151,24 @@
     .color-grid { grid-template-columns: 1fr 1fr; }
   }
   .ideas-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
     gap: 1rem;
     margin-top: 1rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+  }
+  .ideas-grid .idea-card {
+    flex: 0 0 calc((100% - 2rem) / 3);
+    scroll-snap-align: start;
   }
   @media (max-width: 1024px) {
-    .ideas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ideas-grid .idea-card { flex: 0 0 calc((100% - 1rem) / 2); }
   }
   @media (max-width: 640px) {
-    .ideas-grid { grid-template-columns: 1fr; }
+    .ideas-grid .idea-card { flex: 0 0 100%; }
   }
   .table-wrap { overflow-x: auto; }
   table.diginus-table {
@@ -1003,29 +1011,47 @@
       });
     }
 
-    // Responsive pagination for Ideas (3 desktop, 2 tablet, 1 mobile)
+    // Responsive slider for Ideas (3 desktop, 2 tablet, 1 mobile)
+    const ideasTrack = document.getElementById('ideas-list');
     let ideasPage = 1;
     const getIdeasPerPage = () => (window.innerWidth <= 640 ? 1 : window.innerWidth <= 1024 ? 2 : 3);
     const renderIdeasPagination = () => {
-      const cards = Array.from(document.querySelectorAll('#ideas-list .idea-card'));
+      if (!ideasTrack) return;
+      const cards = Array.from(ideasTrack.querySelectorAll('.idea-card'));
+      cards.forEach((c) => { c.style.display = 'flex'; });
       const perPage = getIdeasPerPage();
       const totalPages = Math.max(1, Math.ceil(cards.length / perPage));
       ideasPage = Math.min(Math.max(1, ideasPage), totalPages);
-      const start = (ideasPage - 1) * perPage;
-      cards.forEach((c, idx) => {
-        c.style.display = (idx >= start && idx < start + perPage) ? 'flex' : 'none';
-      });
       const info = document.getElementById('ideas-page-info');
       const prev = document.getElementById('ideas-prev');
       const next = document.getElementById('ideas-next');
-      if (info) info.textContent = `Hal ${ideasPage} / ${totalPages} (${cards.length} ide)`;
+      if (info) info.textContent = `Slide ${ideasPage} / ${totalPages} (${cards.length} ide)`;
       if (prev) prev.disabled = ideasPage <= 1;
       if (next) next.disabled = ideasPage >= totalPages;
     };
+    const slideIdeasTo = (page) => {
+      if (!ideasTrack) return;
+      ideasPage = page;
+      renderIdeasPagination();
+      ideasTrack.scrollTo({
+        left: (ideasPage - 1) * ideasTrack.clientWidth,
+        behavior: 'smooth'
+      });
+    };
     const ideasPrev = document.getElementById('ideas-prev');
     const ideasNext = document.getElementById('ideas-next');
-    if (ideasPrev) ideasPrev.addEventListener('click', () => { ideasPage--; renderIdeasPagination(); });
-    if (ideasNext) ideasNext.addEventListener('click', () => { ideasPage++; renderIdeasPagination(); });
+    if (ideasPrev) ideasPrev.addEventListener('click', () => slideIdeasTo(Math.max(1, ideasPage - 1)));
+    if (ideasNext) ideasNext.addEventListener('click', () => slideIdeasTo(ideasPage + 1));
+    if (ideasTrack) {
+      ideasTrack.addEventListener('scroll', () => {
+        const w = ideasTrack.clientWidth || 1;
+        const p = Math.round(ideasTrack.scrollLeft / w) + 1;
+        if (p !== ideasPage) {
+          ideasPage = p;
+          renderIdeasPagination();
+        }
+      });
+    }
     window.addEventListener('resize', renderIdeasPagination);
     renderIdeasPagination();
 
