@@ -232,8 +232,13 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
         header_label = (config.header_text or 'DIGINUS AI').strip()
         draw.text((64, 62), header_label[:24], fill=header_color, font=font_header)
 
-    # Tagline kanan atas
-    draw.text((width - 360, 66), tagline_text, fill=content_color, font=font_tagline)
+    # Tagline kanan atas (wrap & rata kanan agar tidak terpotong)
+    tagline_lines = textwrap.wrap((tagline_text or '').replace('\n', ' '), width=24)[:2]
+    ty_tag = 60
+    for tline in tagline_lines:
+        tw = draw.textlength(tline, font=font_tagline)
+        draw.text((width - 64 - tw, ty_tag), tline, fill=content_color, font=font_tagline)
+        ty_tag += 26
 
     # Headline dengan highlight_words & alignment
     headline = spec.get('headline', '')

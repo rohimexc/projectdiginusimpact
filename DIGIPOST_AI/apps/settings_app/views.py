@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.generator.services import generate_caption_and_visual, render_flyer_from_spec
+from apps.publisher.gas_sync import sync_post_to_gas
 from apps.publisher.models import ScheduledPost
 from apps.research.models import ContentIdea
 from apps.research.services import generate_daily_ideas
@@ -88,6 +89,40 @@ def buat_flyer_api(request):
         media_url=result['media_url'],
         status=ScheduledPost.STATUS_DRAFT,
     )
+    return JsonResponse({
+        'id': post.id,
+        'media_url': f'/media/{result["media_path"]}',
+        'caption': result['caption'],
+    })
+
+
+@login_required
+@require_POST
+def revisi_flyer_api(request):
+    """Revisi flyer yang sudah dirender berkali-kali dari Studio Flyer."""
+    data = json.loads(request.body or '{}')
+    post_id = data.get('id')
+    instruction = (data.get('instruction') or '').strip()
+    if not post_id or not instruction:
+        return JsonResponse({'error': 'ID flyer dan instruksi revisi wajib diisi.'}, status=400)
+
+    try:
+        post = ScheduledPost.objects.get(pk=post_id)
+    except ScheduledPost.DoesNotExist:
+        return JsonResponse({'error': 'Draft flyer tidak ditemukan.'}, status=404)
+
+    result = generate_caption_and_visual(
+        topic=post.topic,
+        revision_instruction=instruction,
+        current_spec=post.flyer_spec or None,
+    )
+    post.caption = result['caption']
+    post.flyer_spec = result['spec']
+    post.media_path = result['media_path']
+    post.media_url = result['media_url']
+    post.save(update_fields=['caption', 'flyer_spec', 'media_path', 'media_url'])
+    sync_post_to_gas(post)
+
     return JsonResponse({
         'id': post.id,
         'media_url': f'/media/{result["media_path"]}',

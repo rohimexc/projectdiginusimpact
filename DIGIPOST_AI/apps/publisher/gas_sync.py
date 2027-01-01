@@ -11,7 +11,10 @@ logger = logging.getLogger(__name__)
 
 def sync_post_to_gas(post) -> tuple[bool, str]:
     """Kirim data & gambar flyer ke Google Apps Script (Spreadsheet + Google Drive)."""
-    gas_url = os.getenv('GAS_WEB_APP_URL', '').strip()
+    from apps.settings_app.models import AppConfig
+
+    config = AppConfig.get_solo()
+    gas_url = (config.gas_web_app_url or os.getenv('GAS_WEB_APP_URL', '')).strip()
     if not gas_url:
         return False, 'GAS_WEB_APP_URL belum diisi (mode lokal).'
 

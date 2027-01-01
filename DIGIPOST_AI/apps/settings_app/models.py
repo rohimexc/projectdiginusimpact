@@ -21,6 +21,12 @@ class AppConfig(models.Model):
     gemini_api_key = models.CharField(max_length=255, blank=True, default='')
     ig_access_token = models.TextField(blank=True, default='')
     ig_business_account_id = models.CharField(max_length=100, blank=True, default='')
+    ig_username = models.CharField(max_length=100, blank=True, default='', help_text='Username IG tanpa @ untuk analisis profil.')
+    ig_profile_analysis = models.TextField(blank=True, default='', help_text='Ringkasan niche, gaya konten, & audiens profil IG agar rekomendasi nyambung.')
+    default_hashtags = models.TextField(blank=True, default='', help_text='Hashtag default yang otomatis ditambahkan di setiap postingan IG.')
+    default_location = models.CharField(max_length=120, blank=True, default='')
+    default_mentions = models.CharField(max_length=255, blank=True, default='', help_text='Akun yang ditag/mention (contoh: @diginus.id).')
+    gas_web_app_url = models.URLField(max_length=500, blank=True, default='', help_text='URL Web App Google Apps Script untuk simpan file ke Google Drive & Spreadsheet.')
     whitelist_wa_numbers = models.TextField(
         blank=True,
         default='',

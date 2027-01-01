@@ -271,6 +271,15 @@
             <p style="color:var(--muted); font-size:0.9rem;">Belum ada preview. Isi topik di sebelah kiri lalu klik Generate.</p>
           </div>
           <pre id="flyer-caption-box" style="display:none; white-space:pre-wrap; margin-top:1rem; padding:0.85rem; background:var(--code-bg); border-radius:var(--radius-sm); font-size:0.85rem;"></pre>
+          <div id="flyer-revise-box" style="display:none; margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
+            <label for="flyer-revise-input">Revisi Hasil Render (bisa berkali-kali seperti ChatGPT/Gemini)</label>
+            <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
+              <input type="text" id="flyer-revise-input" placeholder="Contoh: tanpa card, ubah CTA jadi merah, rata kiri..." style="flex:1;">
+              <button type="button" id="btn-revise-flyer" class="btn btn-primary">
+                <i class="fa-solid fa-rotate"></i> Revisi
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -505,17 +514,43 @@
       <!-- PANE: KONFIGURASI INSTAGRAM -->
       <section id="pane-instagram" class="pane">
         <div class="card">
-          <h2 class="card-title"><i class="fa-brands fa-instagram" style="color:var(--teal);"></i> Konfigurasi Instagram</h2>
-          <p class="card-subtitle">Hubungkan akun Instagram Business/Creator melalui Instagram Graph API untuk auto-upload.</p>
+          <h2 class="card-title"><i class="fa-brands fa-instagram" style="color:var(--teal);"></i> Konfigurasi Instagram &amp; Penyimpanan Drive</h2>
+          <p class="card-subtitle">Atur akun IG Business/Creator (Feed &amp; Story), analisis profil untuk rekomendasi nyambung, caption/hashtag/tag/lokasi default, serta Google Drive via Apps Script.</p>
           <div class="form-grid">
             <div class="form-group">
               <label for="{{ form.ig_business_account_id.id_for_label }}">IG Business Account ID</label>
               {{ form.ig_business_account_id }}
             </div>
             <div class="form-group">
-              <label for="{{ form.ig_access_token.id_for_label }}">IG Graph API Access Token</label>
-              {{ form.ig_access_token }}
+              <label for="{{ form.ig_username.id_for_label }}">Username IG (tanpa @)</label>
+              {{ form.ig_username }}
             </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.ig_access_token.id_for_label }}">IG Graph API Access Token</label>
+            {{ form.ig_access_token }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.ig_profile_analysis.id_for_label }}">Analisis Profil IG (Niche, Gaya Konten &amp; Audiens)</label>
+            {{ form.ig_profile_analysis }}
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.default_location.id_for_label }}">Lokasi Default Post/Story</label>
+              {{ form.default_location }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.default_mentions.id_for_label }}">Tag / Mention Default</label>
+              {{ form.default_mentions }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.default_hashtags.id_for_label }}">Hashtag Default IG</label>
+            {{ form.default_hashtags }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.gas_web_app_url.id_for_label }}">URL Google Apps Script (Google Drive &amp; Spreadsheet)</label>
+            {{ form.gas_web_app_url }}
           </div>
           <button type="submit" class="btn btn-primary">
             <i class="fa-solid fa-floppy-disk"></i> Simpan Konfigurasi Instagram
@@ -695,8 +730,33 @@
       });
     }
 
+    // Eye preview toggle for all API keys
+    ['id_gemini_api_key', 'id_openai_api_key'].forEach((id) => {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative; display:flex; align-items:center;';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      inp.style.paddingRight = '2.75rem';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Tampilkan API Key');
+      btn.style.cssText = 'position:absolute; right:0.6rem; background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:1rem;';
+      btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      btn.addEventListener('click', () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+      });
+      wrap.appendChild(btn);
+    });
+
     // Generate Flyer
+    let currentFlyerId = null;
     const btnGen = document.getElementById('btn-generate-flyer');
+    const reviseBox = document.getElementById('flyer-revise-box');
+    const btnRevise = document.getElementById('btn-revise-flyer');
     if (btnGen) {
       btnGen.addEventListener('click', async () => {
         const topic = document.getElementById('flyer-topic').value.trim();
@@ -710,13 +770,37 @@
         });
         const data = await res.json();
         if (data.media_url) {
+          currentFlyerId = data.id;
           document.getElementById('flyer-result-box').innerHTML = `<img src="${data.media_url}" alt="Preview Flyer">`;
           const capBox = document.getElementById('flyer-caption-box');
           capBox.style.display = 'block';
           capBox.textContent = data.caption || '';
+          if (reviseBox) reviseBox.style.display = 'block';
         }
         btnGen.disabled = false;
         btnGen.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer & Caption';
+      });
+    }
+    if (btnRevise) {
+      btnRevise.addEventListener('click', async () => {
+        const instruction = document.getElementById('flyer-revise-input').value.trim();
+        if (!currentFlyerId || !instruction) return alert('Tulis instruksi revisi terlebih dahulu.');
+        btnRevise.disabled = true;
+        btnRevise.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Revisi...';
+        const res = await fetch('{% url "settings_app:revisi_flyer_api" %}', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: currentFlyerId, instruction })
+        });
+        const data = await res.json();
+        if (data.media_url) {
+          document.getElementById('flyer-result-box').innerHTML = `<img src="${data.media_url}?t=${Date.now()}" alt="Preview Revisi">`;
+          const capBox = document.getElementById('flyer-caption-box');
+          capBox.textContent = data.caption || '';
+          document.getElementById('flyer-revise-input').value = '';
+        }
+        btnRevise.disabled = false;
+        btnRevise.innerHTML = '<i class="fa-solid fa-rotate"></i> Revisi';
       });
     }
 

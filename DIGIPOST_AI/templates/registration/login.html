@@ -20,11 +20,29 @@
     </div>
     <div class="form-group">
       <label for="id_password">Password</label>
-      <input type="password" name="password" id="id_password" required>
+      <div style="position:relative; display:flex; align-items:center;">
+        <input type="password" name="password" id="id_password" required style="padding-right:2.75rem;">
+        <button type="button" id="toggle-login-pw" aria-label="Tampilkan Password" style="position:absolute; right:0.6rem; background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:1rem;">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      </div>
     </div>
     <button type="submit" class="btn btn-primary" style="width: 100%;">
       <i class="fa-solid fa-right-to-bracket"></i> Masuk
     </button>
   </form>
 </div>
+<script>
+  (function () {
+    const btn = document.getElementById('toggle-login-pw');
+    const input = document.getElementById('id_password');
+    if (btn && input) {
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+      });
+    }
+  })();
+</script>
 {% endblock %}
