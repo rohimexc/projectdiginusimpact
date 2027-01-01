@@ -1,5 +1,7 @@
 import json
 from django.conf import settings
+import secrets
+from django.utils.text import slugify
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -35,6 +37,11 @@ def device_list_view(request):
         if form.is_valid():
             device = form.save(commit=False)
             device.user = request.user
+            base_slug = slugify(device.label) or "device"
+            candidate = base_slug[:40]
+            while WhatsAppDevice.objects.filter(device_id=candidate).exists():
+                candidate = f"{base_slug[:34]}-{secrets.token_hex(2)}"
+            device.device_id = candidate
             device.save()
             messages.success(
                 request,
