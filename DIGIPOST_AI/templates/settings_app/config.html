@@ -328,19 +328,68 @@
       </div>
     </section>
 
-    <!-- PANE: REKOMENDASI IDE -->
+    <!-- PANE: REKOMENDASI KONTEN -->
     <section id="pane-ide" class="pane">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
           <div>
-            <h2 class="card-title">Rekomendasi Ide Konten Harian</h2>
-            <p class="card-subtitle">Ambil 5 ide konten terbaru dari RSS berita &amp; AI, lalu kirim langsung ke Studio Flyer.</p>
+            <div style="font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:0.2rem;">DAILY DIGEST &amp; BREAKING ISSUE ALERT</div>
+            <h2 class="card-title">Otomasi Notifikasi WhatsApp</h2>
+            <p class="card-subtitle" style="margin-bottom:0;">Kirim ide konten otomatis setiap pagi dan peringatan cepat saat ada isu penting muncul.</p>
           </div>
-          <button type="button" id="btn-riset-ide" class="btn btn-primary">
-            <i class="fa-solid fa-magnifying-glass"></i> Cari Ide Sekarang
-          </button>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="btn-riset-ide" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> Kirim Digest / Cari Ide
+            </button>
+          </div>
         </div>
 
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="rec-device">Device Pengirim</label>
+            <input type="text" id="rec-device" value="{{ config.digihub_device_id|default:'Otomatis dari DigiHub WA' }}" readonly class="mono">
+          </div>
+          <div class="form-group">
+            <label for="rec-target">Nomor WA / Grup Tujuan</label>
+            <input type="text" id="rec-target" value="{{ config.whitelist_wa_numbers }}" placeholder="Contoh: 6281234567890" class="mono">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="rec-time">Jam Kirim Daily Digest</label>
+            <input type="time" id="rec-time" value="{{ config.daily_research_hour|time:'H:i' }}">
+          </div>
+          <div class="form-group">
+            <label for="rec-region">Wilayah Target (Local News)</label>
+            <input type="text" id="rec-region" value="{{ config.target_region|default:'Indonesia' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="rec-keywords">Kata Kunci Breaking Issue Alert</label>
+          <input type="text" id="rec-keywords" placeholder="Contoh: bansos, UMKM, cuaca ekstrem, teknologi">
+        </div>
+
+        <div class="form-group">
+          <label for="rec-prompt-digest">Prompt Daily Content Digest (Dinamis)</label>
+          <textarea id="rec-prompt-digest" rows="4">Bertindaklah sebagai Chief Intelligence Analyst dan News Research Assistant pribadi saya. Fokus wilayah: {{wilayah}}. Tanggal: {{tanggal}}. Berikut berita terbaru: {{berita}}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="rec-prompt-alert">Prompt Breaking Issue Alert (Dinamis)</label>
+          <textarea id="rec-prompt-alert" rows="4">Pantau berita penting untuk kata kunci {{kata_kunci}} di wilayah {{wilayah}}: {{berita}}</textarea>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:1.25rem; margin-bottom:0.5rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" checked> Aktifkan Daily Content Digest otomatis tiap pagi</label>
+          <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox"> Aktifkan Breaking Issue Alert</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Daftar Rekomendasi Ide Konten</h2>
+        <p class="card-subtitle">Klik <strong>Pakai di Studio Flyer</strong> untuk langsung mengirim ide ke editor flyer.</p>
         <div id="ideas-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-top:1rem;">
           {% for idea in recent_ideas %}
           <div style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
