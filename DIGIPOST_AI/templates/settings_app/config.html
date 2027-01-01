@@ -900,6 +900,9 @@
       if (sidebar) sidebar.classList.remove('open');
       if (pushHash) history.replaceState(null, '', '#' + paneName);
       sessionStorage.setItem('digipost_active_pane', paneName);
+      if (paneName === 'brand' && typeof window._triggerLivePreview === 'function') {
+        setTimeout(window._triggerLivePreview, 80);
+      }
     };
 
     document.querySelectorAll('.nav-item-btn, .bottom-nav button').forEach((btn) => {
@@ -1098,11 +1101,9 @@
     if (btnPreview) {
       btnPreview.addEventListener('click', renderLivePreview);
     }
-    const brandTabBtn = document.querySelector('[data-pane="brand"]');
-    if (brandTabBtn) {
-      brandTabBtn.addEventListener('click', () => {
-        setTimeout(renderLivePreview, 120);
-      });
+    window._triggerLivePreview = renderLivePreview;
+    if ((window.location.hash || '').replace('#', '') === 'brand' || sessionStorage.getItem('digipost_active_pane') === 'brand') {
+      setTimeout(renderLivePreview, 150);
     }
 
     // Eye preview toggle for all API keys
