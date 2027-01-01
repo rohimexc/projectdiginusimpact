@@ -32,6 +32,14 @@ class AppConfig(models.Model):
         default='',
         help_text='Daftar nomor WA admin yang diizinkan (pisahkan dengan koma, contoh: 6281234567890,6289876543210).',
     )
+    digihub_device_id = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        help_text='Otomatis terisi saat webhook DigiHub WA masuk, atau bisa diubah manual.',
+    )
+    target_region = models.CharField(max_length=100, blank=True, default='Indonesia')
+    niche_default = models.CharField(max_length=255, blank=True, default='UMKM, bisnis, teknologi, viral')
     daily_research_hour = models.TimeField(default='07:00')
     rss_feeds = models.TextField(
         blank=True,

@@ -430,6 +430,11 @@
             </div>
 
             <div class="form-group">
+              <label for="{{ form.niche_default.id_for_label }}">Niche / Topik Default Berita</label>
+              {{ form.niche_default }}
+            </div>
+
+            <div class="form-group">
               <label for="{{ form.design_notes.id_for_label }}">Catatan Khusus Desain</label>
               {{ form.design_notes }}
             </div>
@@ -477,6 +482,17 @@
             <div class="form-group">
               <label for="{{ form.openai_api_key.id_for_label }}">OpenAI API Key</label>
               {{ form.openai_api_key }}
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.digihub_device_id.id_for_label }}">Device ID DigiHub WA (Otomatis)</label>
+              {{ form.digihub_device_id }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.target_region.id_for_label }}">Wilayah Target Berita</label>
+              {{ form.target_region }}
             </div>
           </div>
 
@@ -713,20 +729,29 @@
     if (configForm) configForm.addEventListener('submit', syncKitJson);
     syncKitJson();
 
-    // Live Preview
+    // Live Preview (auto-render when opening Brand Kit or changing any field)
     const btnPreview = document.getElementById('btn-live-preview');
+    const renderLivePreview = async () => {
+      const box = document.getElementById('brand-preview-box');
+      if (!box) return;
+      if (btnPreview) btnPreview.disabled = true;
+      const res = await fetch('{% url "settings_app:preview_flyer_api" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken }
+      });
+      const data = await res.json();
+      if (data.media_url) {
+        box.innerHTML = `<img src="${data.media_url}" alt="Live Preview">`;
+      }
+      if (btnPreview) btnPreview.disabled = false;
+    };
     if (btnPreview) {
-      btnPreview.addEventListener('click', async () => {
-        btnPreview.disabled = true;
-        const res = await fetch('{% url "settings_app:preview_flyer_api" %}', {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrfToken }
-        });
-        const data = await res.json();
-        if (data.media_url) {
-          document.getElementById('brand-preview-box').innerHTML = `<img src="${data.media_url}" alt="Live Preview">`;
-        }
-        btnPreview.disabled = false;
+      btnPreview.addEventListener('click', renderLivePreview);
+    }
+    const brandTabBtn = document.querySelector('[data-pane="brand"]');
+    if (brandTabBtn) {
+      brandTabBtn.addEventListener('click', () => {
+        setTimeout(renderLivePreview, 120);
       });
     }
 

@@ -35,6 +35,15 @@ def digihub_webhook(request):
     if event != 'message.received':
         return Response({'status': 'ignored', 'reason': 'unsupported_event'}, status=status.HTTP_200_OK)
 
+    # Auto-sync device_id dari DigiHub WA agar user tidak perlu edit .env manual
+    incoming_device_id = (request.data.get('device_id') or '').strip()
+    if incoming_device_id:
+        from apps.settings_app.models import AppConfig
+        cfg = AppConfig.get_solo()
+        if cfg.digihub_device_id != incoming_device_id:
+            cfg.digihub_device_id = incoming_device_id
+            cfg.save(update_fields=['digihub_device_id'])
+
     sender = request.data.get('from', '')
     text = request.data.get('text', '')
     if not sender or not text:

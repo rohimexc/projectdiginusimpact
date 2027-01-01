@@ -10,8 +10,13 @@ def send_wa_message(to: str, message: str, media_url: str | None = None) -> tupl
     base_url = settings.DIGIHUB_API_BASE_URL.rstrip('/')
     endpoint = f'{base_url}/api/v1/messages/send'
 
+    from apps.settings_app.models import AppConfig
+
+    config = AppConfig.get_solo()
+    device_id = (config.digihub_device_id or settings.DIGIHUB_DEVICE_ID).strip()
+
     payload = {
-        'device_id': settings.DIGIHUB_DEVICE_ID,
+        'device_id': device_id,
         'to': to,
         'type': 'image' if media_url else 'text',
         'message': message,
