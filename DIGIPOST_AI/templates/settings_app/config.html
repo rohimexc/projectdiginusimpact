@@ -958,6 +958,7 @@
         if (val) parts.push(val);
       });
       footerHiddenInput.value = parts.join('  •  ') || '@diginus.id';
+      if (typeof syncKitJson === 'function') syncKitJson();
     };
 
     const addSocialRow = (platform = 'Instagram', handle = '') => {
@@ -1070,6 +1071,15 @@
       Object.entries(kitFields).forEach(([k, el]) => {
         if (el) out[k] = el.value;
       });
+      const socials = [];
+      if (socialList) {
+        socialList.querySelectorAll('.social-row').forEach((row) => {
+          const handle = row.querySelector('.social-handle').value.trim();
+          const platform = row.querySelector('.social-platform').value;
+          if (handle) socials.push({ platform, handle });
+        });
+      }
+      out.socials = socials;
       kitInput.value = JSON.stringify(out);
     };
     Object.values(kitFields).forEach((el) => {

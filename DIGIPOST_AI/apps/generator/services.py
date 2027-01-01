@@ -384,11 +384,45 @@ def render_flyer_from_spec(spec: dict, filename: str | None = None) -> str:
     cta_fg = spec.get('cta_text_color') or cta_text_color
     draw.text(((width - ctw) / 2, cta_y + 22), cta_text, fill=cta_fg, font=font_cta)
 
-    # Footer bar
+    # Footer bar dengan ikon sosial media
     draw.rectangle([0, height - 76, width, height], fill=footer_bg_color)
-    footer_label = (config.footer_text or '@diginus.id  •  Insight & Teknologi').strip()
-    fw = draw.textlength(footer_label, font=font_footer)
-    draw.text(((width - fw) / 2, height - 50), footer_label[:60], fill=footer_text_color, font=font_footer)
+    socials = kit.get('socials') or []
+    badge_colors = {
+        'Instagram': ('#E1306C', 'IG'),
+        'TikTok': ('#111827', 'TT'),
+        'YouTube': ('#DC2626', 'YT'),
+        'Facebook': ('#1877F2', 'f'),
+        'WhatsApp': ('#16A34A', 'WA'),
+        'Website': ('#0A829E', 'W'),
+        'X / Twitter': ('#0F172A', 'X'),
+        'LinkedIn': ('#0A66C2', 'in'),
+    }
+    if socials:
+        font_badge_ico = _load_font(15, bold=True)
+        items = [s for s in socials if str(s.get('handle', '')).strip()]
+        item_gap = 28
+        total_w = 0
+        widths = []
+        for s in items:
+            h_txt = str(s.get('handle', '')).strip()
+            tw = draw.textlength(h_txt, font=font_footer)
+            iw = 32 + 8 + tw
+            widths.append((s.get('platform', 'Website'), h_txt, iw))
+            total_w += iw
+        total_w += item_gap * max(0, len(widths) - 1)
+        fx = max(24, (width - total_w) / 2)
+        for plat, h_txt, iw in widths:
+            bg_c, short_lbl = badge_colors.get(plat, ('#0A829E', '•'))
+            by = height - 52
+            draw.rounded_rectangle([fx, by - 2, fx + 28, by + 26], radius=7, fill=bg_c)
+            lw = draw.textlength(short_lbl, font=font_badge_ico)
+            draw.text((fx + 14 - lw / 2, by + 4), short_lbl, fill='#FFFFFF', font=font_badge_ico)
+            draw.text((fx + 36, by), h_txt[:28], fill=footer_text_color, font=font_footer)
+            fx += iw + item_gap
+    else:
+        footer_label = (config.footer_text or '@diginus.id  •  Insight & Teknologi').strip()
+        fw = draw.textlength(footer_label, font=font_footer)
+        draw.text(((width - fw) / 2, height - 50), footer_label[:60], fill=footer_text_color, font=font_footer)
 
     img.save(out_path, format='PNG')
     return f'drafts/{fname}'
