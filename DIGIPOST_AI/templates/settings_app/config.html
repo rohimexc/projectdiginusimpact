@@ -958,7 +958,7 @@
         if (val) parts.push(val);
       });
       footerHiddenInput.value = parts.join('  •  ') || '@diginus.id';
-      if (typeof syncKitJson === 'function') syncKitJson();
+      if (window._syncKitJson) window._syncKitJson();
     };
 
     const addSocialRow = (platform = 'Instagram', handle = '') => {
@@ -1082,6 +1082,7 @@
       out.socials = socials;
       kitInput.value = JSON.stringify(out);
     };
+    window._syncKitJson = syncKitJson;
     Object.values(kitFields).forEach((el) => {
       if (el) {
         el.addEventListener('change', syncKitJson);
