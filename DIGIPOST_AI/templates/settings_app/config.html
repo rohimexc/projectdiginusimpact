@@ -150,6 +150,18 @@
   @media (max-width: 640px) {
     .color-grid { grid-template-columns: 1fr 1fr; }
   }
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 1024px) {
+    .ideas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .ideas-grid { grid-template-columns: 1fr; }
+  }
   .table-wrap { overflow-x: auto; }
   table.diginus-table {
     width: 100%;
@@ -390,9 +402,9 @@
       <div class="card">
         <h2 class="card-title">Daftar Rekomendasi Ide Konten</h2>
         <p class="card-subtitle">Klik <strong>Pakai di Studio Flyer</strong> untuk langsung mengirim ide ke editor flyer.</p>
-        <div id="ideas-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-top:1rem;">
+        <div id="ideas-list" class="ideas-grid">
           {% for idea in recent_ideas %}
-          <div style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
+          <div class="idea-card" style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
             <span class="badge badge-success" style="width:fit-content;">{{ idea.format_type }}</span>
             <strong style="color:var(--ink); font-size:0.96rem;">{{ idea.title }}</strong>
             <span style="color:var(--muted); font-size:0.85rem;">{{ idea.angle }}</span>
@@ -405,6 +417,13 @@
             Belum ada ide tersimpan. Klik <strong>Cari Ide Sekarang</strong> untuk riset otomatis.
           </p>
           {% endfor %}
+        </div>
+        <div id="ideas-pagination" style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; font-size:0.85rem; color:var(--muted);">
+          <span id="ideas-page-info">Hal 1/1</span>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" id="ideas-prev" class="btn btn-secondary" style="min-height:34px; padding:0.3rem 0.75rem;">&lt; Prev</button>
+            <button type="button" id="ideas-next" class="btn btn-secondary" style="min-height:34px; padding:0.3rem 0.75rem;">Next &gt;</button>
+          </div>
         </div>
       </div>
     </section>
@@ -984,6 +1003,32 @@
       });
     }
 
+    // Responsive pagination for Ideas (3 desktop, 2 tablet, 1 mobile)
+    let ideasPage = 1;
+    const getIdeasPerPage = () => (window.innerWidth <= 640 ? 1 : window.innerWidth <= 1024 ? 2 : 3);
+    const renderIdeasPagination = () => {
+      const cards = Array.from(document.querySelectorAll('#ideas-list .idea-card'));
+      const perPage = getIdeasPerPage();
+      const totalPages = Math.max(1, Math.ceil(cards.length / perPage));
+      ideasPage = Math.min(Math.max(1, ideasPage), totalPages);
+      const start = (ideasPage - 1) * perPage;
+      cards.forEach((c, idx) => {
+        c.style.display = (idx >= start && idx < start + perPage) ? 'flex' : 'none';
+      });
+      const info = document.getElementById('ideas-page-info');
+      const prev = document.getElementById('ideas-prev');
+      const next = document.getElementById('ideas-next');
+      if (info) info.textContent = `Hal ${ideasPage} / ${totalPages} (${cards.length} ide)`;
+      if (prev) prev.disabled = ideasPage <= 1;
+      if (next) next.disabled = ideasPage >= totalPages;
+    };
+    const ideasPrev = document.getElementById('ideas-prev');
+    const ideasNext = document.getElementById('ideas-next');
+    if (ideasPrev) ideasPrev.addEventListener('click', () => { ideasPage--; renderIdeasPagination(); });
+    if (ideasNext) ideasNext.addEventListener('click', () => { ideasPage++; renderIdeasPagination(); });
+    window.addEventListener('resize', renderIdeasPagination);
+    renderIdeasPagination();
+
     // Riset Ide Konten
     const bindUseIdea = () => {
       document.querySelectorAll('.use-idea-btn').forEach((b) => {
@@ -1008,7 +1053,7 @@
         if (data.ideas && data.ideas.length) {
           const box = document.getElementById('ideas-list');
           box.innerHTML = data.ideas.map((i) => `
-            <div style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
+            <div class="idea-card" style="border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem; background:var(--paper); display:flex; flex-direction:column; gap:0.5rem;">
               <span class="badge badge-success" style="width:fit-content;">${i.format_type}</span>
               <strong style="color:var(--ink); font-size:0.96rem;">${i.title}</strong>
               <span style="color:var(--muted); font-size:0.85rem;">${i.angle}</span>
@@ -1018,6 +1063,8 @@
             </div>
           `).join('');
           bindUseIdea();
+          ideasPage = 1;
+          renderIdeasPagination();
         }
         btnRiset.disabled = false;
         btnRiset.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Cari Ide Sekarang';
