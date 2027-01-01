@@ -222,7 +222,10 @@
       <i class="fa-solid fa-wand-magic-sparkles"></i> Studio Flyer
     </button>
     <button type="button" class="nav-item-btn" data-pane="ide">
-      <i class="fa-solid fa-lightbulb"></i> Rekomendasi Ide
+      <i class="fa-solid fa-lightbulb"></i> Rekomendasi Konten
+    </button>
+    <button type="button" class="nav-item-btn" data-pane="kalender">
+      <i class="fa-solid fa-calendar-days"></i> Kalender Konten
     </button>
     <div class="sidebar-title" style="margin-top:0.75rem;">Konfigurasi</div>
     <button type="button" class="nav-item-btn" data-pane="brand">
@@ -259,6 +262,11 @@
             <label for="flyer-topic">Konsep / Topik Flyer</label>
             <textarea id="flyer-topic" rows="6" placeholder="Contoh: Otomasi WhatsApp untuk UMKM: Respon Cepat, Jejak Tercatat, Biaya Bersahabat"></textarea>
           </div>
+          <div class="form-group">
+            <label style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:500;">
+              <input type="checkbox" id="flyer-news-mode"> Mode Flyer Berita (wajib sumber &amp; tanggal berita)
+            </label>
+          </div>
           <button type="button" id="btn-generate-flyer" class="btn btn-primary" style="width:100%;">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer &amp; Caption
           </button>
@@ -270,6 +278,9 @@
           <div class="preview-frame" id="flyer-result-box">
             <p style="color:var(--muted); font-size:0.9rem;">Belum ada preview. Isi topik di sebelah kiri lalu klik Generate.</p>
           </div>
+          <a id="btn-download-flyer" href="#" download class="btn btn-secondary" style="display:none; width:100%; margin-top:0.75rem; background:var(--teal-soft); color:var(--teal);">
+            <i class="fa-solid fa-download"></i> Unduh Flyer PNG
+          </a>
           <pre id="flyer-caption-box" style="display:none; white-space:pre-wrap; margin-top:1rem; padding:0.85rem; background:var(--code-bg); border-radius:var(--radius-sm); font-size:0.85rem;"></pre>
           <div id="flyer-revise-box" style="display:none; margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
             <label for="flyer-revise-input">Revisi Hasil Render (bisa berkali-kali seperti ChatGPT/Gemini)</label>
@@ -432,6 +443,16 @@
             <div class="form-group">
               <label for="{{ form.niche_default.id_for_label }}">Niche / Topik Default Berita</label>
               {{ form.niche_default }}
+            </div>
+
+            <div class="form-group">
+              <label>Kontrol Bot Flyer AI di WhatsApp</label>
+              <div style="display:flex; flex-wrap:wrap; gap:1rem; padding-top:0.25rem;">
+                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-active" checked> Aktifkan Bot Flyer AI</label>
+                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-dm" checked> Izinkan Chat Pribadi</label>
+                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-group" checked> Izinkan Grup WA</label>
+                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:500;"><input type="checkbox" id="kit-bot-approve" checked> Wajib Persetujuan (SETUJU / REVISI)</label>
+              </div>
             </div>
 
             <div class="form-group">
@@ -776,6 +797,21 @@
       });
       wrap.appendChild(btn);
     });
+
+    // Update download button when flyer is generated
+    const dlBtn = document.getElementById('btn-download-flyer');
+    if (btnGen) {
+      const origClick = btnGen.onclick;
+      btnGen.addEventListener('click', () => {
+        setTimeout(() => {
+          const img = document.querySelector('#flyer-result-box img');
+          if (img && dlBtn) {
+            dlBtn.href = img.src;
+            dlBtn.style.display = 'inline-flex';
+          }
+        }, 1200);
+      });
+    }
 
     // Generate Flyer
     let currentFlyerId = null;
