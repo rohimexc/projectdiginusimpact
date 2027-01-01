@@ -1160,20 +1160,7 @@
       wrap.appendChild(btn);
     });
 
-    // Update download button when flyer is generated
     const dlBtn = document.getElementById('btn-download-flyer');
-    if (btnGen) {
-      const origClick = btnGen.onclick;
-      btnGen.addEventListener('click', () => {
-        setTimeout(() => {
-          const img = document.querySelector('#flyer-result-box img');
-          if (img && dlBtn) {
-            dlBtn.href = img.src;
-            dlBtn.style.display = 'inline-flex';
-          }
-        }, 1200);
-      });
-    }
 
     // Generate Flyer
     let currentFlyerId = null;
@@ -1186,22 +1173,29 @@
         if (!topic) return alert('Isi konsep/topik flyer terlebih dahulu.');
         btnGen.disabled = true;
         btnGen.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
-        const res = await fetch('{% url "settings_app:buat_flyer_api" %}', {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic })
-        });
-        const data = await res.json();
-        if (data.media_url) {
-          currentFlyerId = data.id;
-          document.getElementById('flyer-result-box').innerHTML = `<img src="${data.media_url}" alt="Preview Flyer">`;
-          const capBox = document.getElementById('flyer-caption-box');
-          capBox.style.display = 'block';
-          capBox.textContent = data.caption || '';
-          if (reviseBox) reviseBox.style.display = 'block';
+        try {
+          const res = await fetch('{% url "settings_app:buat_flyer_api" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic })
+          });
+          const data = await res.json();
+          if (data.media_url) {
+            currentFlyerId = data.id;
+            document.getElementById('flyer-result-box').innerHTML = `<img src="${data.media_url}" alt="Preview Flyer">`;
+            const capBox = document.getElementById('flyer-caption-box');
+            capBox.style.display = 'block';
+            capBox.textContent = data.caption || '';
+            if (dlBtn) {
+              dlBtn.href = data.media_url;
+              dlBtn.style.display = 'inline-flex';
+            }
+          }
+        } catch (err) {
+          alert('Gagal membuat flyer: ' + err);
         }
         btnGen.disabled = false;
-        btnGen.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Flyer & Caption';
+        btnGen.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Susun &amp; Cetak Flyer Otomatis';
       });
     }
     if (btnRevise) {
