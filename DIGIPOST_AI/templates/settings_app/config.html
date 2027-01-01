@@ -499,17 +499,15 @@
 
             <!-- Footer Sosial Media -->
             <div class="form-group">
-              <label>Footer Sosial Media</label>
-              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface);">
-                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
-                  <i class="fa-solid fa-grip-vertical" style="color:var(--muted);"></i>
-                  <span class="badge badge-success"><i class="fa-brands fa-instagram"></i> Instagram</span>
-                  <div style="flex:1; min-width:180px;">{{ form.footer_text }}</div>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
-                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Background <input type="color" id="kit-footer-bg" value="#0a162c" style="width:42px; height:34px;"></span>
-                  <span style="display:inline-flex; align-items:center; gap:0.35rem;">Teks <input type="color" id="kit-footer-text-color" value="#ffffff" style="width:42px; height:34px;"></span>
-                </div>
+              <label>Footer Sosial Media <span style="font-weight:400; color:var(--muted);">(Maks. 6 akun)</span></label>
+              <div id="social-rows-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.5rem;"></div>
+              <button type="button" id="btn-add-social" class="btn btn-secondary" style="width:100%; border:1px dashed var(--line); background:var(--surface); color:var(--ink); margin-bottom:0.75rem;">
+                <i class="fa-solid fa-plus"></i> Tambah Sosial Media
+              </button>
+              <div style="display:none;">{{ form.footer_text }}</div>
+              <div style="border:1px solid var(--line); border-radius:var(--radius); padding:0.9rem; background:var(--surface); display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; font-size:0.85rem;">
+                <span style="display:inline-flex; align-items:center; gap:0.35rem;">Background <input type="color" id="kit-footer-bg" value="#0a162c" style="width:42px; height:34px;"></span>
+                <span style="display:inline-flex; align-items:center; gap:0.35rem;">Teks <input type="color" id="kit-footer-text-color" value="#ffffff" style="width:42px; height:34px;"></span>
               </div>
             </div>
 
@@ -843,6 +841,84 @@
         sidebar.classList.remove('open');
       });
     });
+
+    // Dynamic Footer Social Media builder (max 6 accounts)
+    const SOCIAL_PLATFORMS = [
+      { id: 'Instagram', icon: 'fa-brands fa-instagram' },
+      { id: 'TikTok', icon: 'fa-brands fa-tiktok' },
+      { id: 'YouTube', icon: 'fa-brands fa-youtube' },
+      { id: 'Facebook', icon: 'fa-brands fa-facebook' },
+      { id: 'WhatsApp', icon: 'fa-brands fa-whatsapp' },
+      { id: 'Website', icon: 'fa-solid fa-globe' },
+      { id: 'X / Twitter', icon: 'fa-brands fa-x-twitter' },
+      { id: 'LinkedIn', icon: 'fa-brands fa-linkedin' },
+    ];
+    const socialList = document.getElementById('social-rows-list');
+    const btnAddSocial = document.getElementById('btn-add-social');
+    const footerHiddenInput = document.getElementById('id_footer_text');
+
+    const getSocialIcon = (name) => {
+      const found = SOCIAL_PLATFORMS.find((p) => p.id === name);
+      return found ? found.icon : 'fa-solid fa-globe';
+    };
+
+    const syncFooterText = () => {
+      if (!socialList || !footerHiddenInput) return;
+      const parts = [];
+      socialList.querySelectorAll('.social-row').forEach((row) => {
+        const val = row.querySelector('.social-handle').value.trim();
+        if (val) parts.push(val);
+      });
+      footerHiddenInput.value = parts.join('  •  ') || '@diginus.id';
+    };
+
+    const addSocialRow = (platform = 'Instagram', handle = '') => {
+      if (!socialList || socialList.querySelectorAll('.social-row').length >= 6) return;
+      const row = document.createElement('div');
+      row.className = 'social-row';
+      row.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; border:1px solid var(--line); border-radius:var(--radius-sm); padding:0.55rem; background:var(--surface);';
+      row.innerHTML = `
+        <i class="fa-solid fa-grip-vertical" style="color:var(--muted);"></i>
+        <span class="social-icon-box" style="width:36px; height:36px; border-radius:8px; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; color:var(--teal); background:var(--paper); flex-shrink:0;">
+          <i class="${getSocialIcon(platform)}"></i>
+        </span>
+        <select class="social-platform" style="width:auto; min-width:130px;">
+          ${SOCIAL_PLATFORMS.map((p) => `<option value="${p.id}" ${p.id === platform ? 'selected' : ''}>${p.id}</option>`).join('')}
+        </select>
+        <input type="text" class="social-handle" value="${handle.replace(/"/g, '&quot;')}" placeholder="@username atau domain" style="flex:1; min-width:150px;">
+        <button type="button" class="social-del" title="Hapus" style="width:36px; height:36px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:#dc2626; cursor:pointer; flex-shrink:0;">
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+      `;
+      const sel = row.querySelector('.social-platform');
+      const inp = row.querySelector('.social-handle');
+      const ico = row.querySelector('.social-icon-box i');
+      sel.addEventListener('change', () => {
+        ico.className = getSocialIcon(sel.value);
+        syncFooterText();
+      });
+      inp.addEventListener('input', syncFooterText);
+      row.querySelector('.social-del').addEventListener('click', () => {
+        row.remove();
+        syncFooterText();
+      });
+      socialList.appendChild(row);
+      syncFooterText();
+    };
+
+    if (socialList) {
+      const existing = (footerHiddenInput && footerHiddenInput.value ? footerHiddenInput.value.split('•') : ['@diginus.id'])
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (existing.length) {
+        existing.slice(0, 6).forEach((h, i) => addSocialRow(i === 0 ? 'Instagram' : 'Website', h));
+      } else {
+        addSocialRow('Instagram', '@diginus.id');
+      }
+    }
+    if (btnAddSocial) {
+      btnAddSocial.addEventListener('click', () => addSocialRow('Instagram', ''));
+    }
 
     // Sync Brand Kit JSON
     const kitInput = document.getElementById('id_brand_kit_json');
