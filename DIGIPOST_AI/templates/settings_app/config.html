@@ -287,10 +287,14 @@
             <i class="fa-solid fa-wand-magic-sparkles"></i> Susun &amp; Cetak Flyer Otomatis
           </button>
 
-          <div id="flyer-revise-box" style="display:none; margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
-            <label for="flyer-revise-input">Chat Revisi Flyer AI <span style="font-weight:400; color:var(--muted);">(Ingat konteks · Enter kirim)</span></label>
-            <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
-              <input type="text" id="flyer-revise-input" placeholder="Ngobrol revisi: ubah rata tengah, tanpa card, ganti CTA..." style="flex:1;">
+          <div id="flyer-revise-box" style="margin-top:1rem; border-top:1px dashed var(--line); padding-top:1rem;">
+            <label for="flyer-revise-input">Chat Revisi Flyer AI <span style="font-weight:400; color:var(--muted);">(Ingat konteks · Ctrl+V / upload referensi · Enter kirim)</span></label>
+            <div style="display:flex; gap:0.5rem; margin-top:0.4rem; align-items:center;">
+              <label for="flyer-ref-upload" title="Upload referensi gambar" style="width:42px; height:42px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--paper); color:var(--teal); cursor:pointer; margin:0;">
+                <i class="fa-solid fa-image"></i>
+              </label>
+              <input type="file" id="flyer-ref-upload" accept="image/*" style="display:none;">
+              <input type="text" id="flyer-revise-input" placeholder="Ngobrol revisi: ubah rata tengah, perbesar judul, tanpa card..." style="flex:1; min-width:0;">
               <button type="button" id="btn-revise-flyer" class="btn btn-primary">
                 <i class="fa-solid fa-paper-plane"></i> Kirim
               </button>
