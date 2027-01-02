@@ -43,10 +43,8 @@ def device_list_view(request):
                 candidate = f"{base_slug[:34]}-{secrets.token_hex(2)}"
             device.device_id = candidate
             device.save()
-            messages.success(
-                request,
-                f"Perangkat '{device.label}' berhasil ditambahkan. Silakan hubungkan WhatsApp.",
-            )
+            # Langsung mulai sesi QR supaya pengguna tidak perlu klik tombol tambahan
+            start_device_session(device, method="qr")
             return redirect("devices:connect", pk=device.pk)
 
     outbound_count = 0
@@ -95,6 +93,15 @@ def device_connect_view(request, pk: int):
         return redirect(f"{request.path}?tab={active_tab}")
     else:
         session_data = get_device_status(device)
+        if (
+            active_tab == "qr"
+            and device.status != WhatsAppDevice.Status.CONNECTED
+            and not session_data.get("qr_data_url")
+            and not session_data.get("error")
+        ):
+            started = start_device_session(device, method="qr")
+            if started.get("qr_data_url") or started.get("error"):
+                session_data = started
 
     return render(
         request,
