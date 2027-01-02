@@ -38,8 +38,8 @@
   </div>
 </div>
 
-<!-- 4 Pill Tabs -->
-<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+<!-- 4 Pill Tabs (1 Baris Scroll) -->
+<div class="tabs-scroll mb-2">
   <button type="button" class="btn btn-sm btn-primary flyer-tab-btn" data-tab="brand">
     <i class="fa-solid fa-palette"></i> Brand Kit
   </button>
@@ -54,7 +54,7 @@
   </button>
 </div>
 
-<div class="grid grid-aside" style="grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr); align-items: start;">
+<div class="flyer-layout">
   <!-- Kolom Kiri: Panel Tab -->
   <div>
     <!-- Tab 1: Brand Kit -->
@@ -89,17 +89,17 @@
 
       <div class="grid grid-2">
         <div class="form-group">
-          <label class="form-label" for="bkColor1">Warna 1 (Gradient)</label>
+          <label class="form-label" for="bkColor1">Warna 1 (Gradasi)</label>
           <div class="flex gap-1 items-center">
-            <input type="color" id="bkColor1" value="#142b50" style="width: 44px; height: 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
-            <input type="text" id="bkColor1Hex" class="form-control mono" value="#142b50">
+            <input type="color" id="bkColor1" value="#142b50" style="width: 44px; min-width: 44px; height: 38px; flex-shrink: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
+            <input type="text" id="bkColor1Hex" class="form-control mono" value="#142b50" style="min-width: 0;">
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="bkColor2">Warna 2 (Gradient)</label>
+          <label class="form-label" for="bkColor2">Warna 2 (Gradasi)</label>
           <div class="flex gap-1 items-center">
-            <input type="color" id="bkColor2" value="#0a829e" style="width: 44px; height: 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
-            <input type="text" id="bkColor2Hex" class="form-control mono" value="#0a829e">
+            <input type="color" id="bkColor2" value="#0a829e" style="width: 44px; min-width: 44px; height: 38px; flex-shrink: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent;">
+            <input type="text" id="bkColor2Hex" class="form-control mono" value="#0a829e" style="min-width: 0;">
           </div>
         </div>
       </div>

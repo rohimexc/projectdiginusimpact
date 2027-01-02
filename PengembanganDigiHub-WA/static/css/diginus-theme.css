@@ -2881,6 +2881,21 @@ body.landing-body {
   white-space: nowrap;
 }
 
+/* Flyer AI responsive layout (fixes squished mobile form) */
+.flyer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .flyer-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
 /* Mobile & Tablet Bottom Navigation Bar */
 .mobile-bottom-nav {
   display: none;
