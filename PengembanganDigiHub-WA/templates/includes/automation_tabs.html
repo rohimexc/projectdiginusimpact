@@ -1,15 +1,15 @@
-<div class="tabs-scroll mb-2" role="tablist" aria-label="Menu Otomatisasi">
+<div class="tabs-scroll mb-2" role="tablist" aria-label="Menu Balasan Otomatis">
   <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm {% if active_auto_tab == 'autoreply' %}btn-primary{% else %}btn-outline{% endif %}">
-    <i class="fa-solid fa-robot"></i> Autoreply
+    <i class="fa-solid fa-robot"></i> Balas Otomatis
   </a>
   <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm {% if active_auto_tab == 'templates' %}btn-primary{% else %}btn-outline{% endif %}">
-    <i class="fa-solid fa-bolt"></i> Balas Cepat (/)
+    <i class="fa-solid fa-bolt"></i> Balas Cepat
   </a>
   <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm {% if active_auto_tab == 'contacts' %}btn-primary{% else %}btn-outline{% endif %}">
     <i class="fa-solid fa-address-book"></i> Kontak
   </a>
   <a href="{% url 'contacts:index' %}?tab=labels" class="btn btn-sm {% if active_auto_tab == 'labels' %}btn-primary{% else %}btn-outline{% endif %}">
-    <i class="fa-solid fa-tags"></i> Label / Segmen
+    <i class="fa-solid fa-tags"></i> Label Pelanggan
   </a>
   <a href="{% url 'hub:followup' %}" class="btn btn-sm {% if active_auto_tab == 'followup' %}btn-primary{% else %}btn-outline{% endif %}">
     <i class="fa-solid fa-clock"></i> Ingatkan Pelanggan
