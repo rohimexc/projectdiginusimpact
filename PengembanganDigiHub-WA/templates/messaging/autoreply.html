@@ -38,36 +38,8 @@
   </div>
 </div>
 
-<!-- Pill Tabs -->
-<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
-  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-primary">
-    <i class="fa-solid fa-robot"></i> Autoreply
-  </a>
-  <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-bolt"></i> Balas Cepat (/)
-  </a>
-  <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-address-book"></i> Kontak
-  </a>
-  <a href="{% url 'contacts:index' %}?tab=labels" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-tags"></i> Label / Segmen
-  </a>
-  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-clock"></i> Ingatkan Pelanggan
-  </a>
-  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-box"></i> Katalog Produk
-  </a>
-  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-list-alt"></i> Formulir WA
-  </a>
-  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-brain"></i> Buku Info AI
-  </a>
-  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-diagram-project"></i> Alur Otomatis
-  </a>
-</div>
+<!-- Tab Navigasi Terpadu -->
+{% include "includes/automation_tabs.html" with active_auto_tab="autoreply" %}
 
 <!-- Tambah Aturan Autoreply -->
 <section class="card mb-2">

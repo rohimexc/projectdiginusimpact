@@ -609,7 +609,7 @@ body.landing-body {
 
 @media (max-width: 767px) {
   .landing-footer {
-    padding-bottom: 5.5rem;
+    display: none !important;
   }
 }
 
@@ -2844,6 +2844,26 @@ body.landing-body {
   .auth-card {
     padding: 1.25rem;
   }
+}
+
+/* Single-row horizontally scrollable pill tabs */
+.tabs-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.35rem;
+  scrollbar-width: none;
+}
+
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-scroll > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* Mobile & Tablet Bottom Navigation Bar */
