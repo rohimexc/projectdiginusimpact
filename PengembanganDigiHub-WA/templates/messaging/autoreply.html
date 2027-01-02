@@ -44,10 +44,13 @@
     <i class="fa-solid fa-robot"></i> Autoreply
   </a>
   <a href="{% url 'contacts:index' %}?tab=templates" class="btn btn-sm btn-outline">
-    <i class="fa-solid fa-file-lines"></i> Template Pesan
+    <i class="fa-solid fa-bolt"></i> Balas Cepat (/)
   </a>
   <a href="{% url 'contacts:index' %}?tab=contacts" class="btn btn-sm btn-outline">
     <i class="fa-solid fa-address-book"></i> Kontak
+  </a>
+  <a href="{% url 'contacts:index' %}?tab=labels" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-tags"></i> Label / Segmen
   </a>
   <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline">
     <i class="fa-solid fa-clock"></i> Ingatkan Pelanggan

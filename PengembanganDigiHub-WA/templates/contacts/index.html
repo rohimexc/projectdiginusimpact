@@ -43,16 +43,34 @@
   </div>
 </div>
 
-<!-- 3 Tab Navigasi -->
+<!-- Tab Navigasi Terpadu (Otomatisasi & Kontak) -->
 <div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
+  <a href="{% url 'messaging:autoreply' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-robot"></i> Autoreply
+  </a>
+  <a href="?tab=templates" class="btn btn-sm {% if active_tab == 'templates' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-bolt"></i> Balas Cepat (/)
+  </a>
   <a href="?tab=contacts" class="btn btn-sm {% if active_tab == 'contacts' %}btn-primary{% else %}btn-outline{% endif %}">
-    <i class="fa-solid fa-address-book"></i> Daftar Kontak
+    <i class="fa-solid fa-address-book"></i> Kontak
   </a>
   <a href="?tab=labels" class="btn btn-sm {% if active_tab == 'labels' %}btn-primary{% else %}btn-outline{% endif %}">
     <i class="fa-solid fa-tags"></i> Label / Segmen
   </a>
-  <a href="?tab=templates" class="btn btn-sm {% if active_tab == 'templates' %}btn-primary{% else %}btn-outline{% endif %}">
-    <i class="fa-solid fa-file-lines"></i> Template Pesan
+  <a href="{% url 'hub:followup' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-clock"></i> Ingatkan Pelanggan
+  </a>
+  <a href="{% url 'hub:catalog' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-box"></i> Katalog Produk
+  </a>
+  <a href="{% url 'hub:autoform' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-list-alt"></i> Formulir WA
+  </a>
+  <a href="{% url 'hub:kb' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-brain"></i> Buku Info AI
+  </a>
+  <a href="{% url 'hub:workflows' %}" class="btn btn-sm btn-outline">
+    <i class="fa-solid fa-diagram-project"></i> Alur Otomatis
   </a>
 </div>
 
