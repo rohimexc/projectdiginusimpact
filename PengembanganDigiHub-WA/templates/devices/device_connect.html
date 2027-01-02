@@ -63,6 +63,17 @@
           <i class="fa-solid fa-circle-check" style="font-size: 3rem; color: var(--success); margin-bottom: 0.6rem;"></i>
           <div style="font-weight: 700; color: #142b50; font-size: 1.05rem;">WhatsApp Sudah Terhubung</div>
           <div class="mono text-sm" style="color: #556d91; margin-top: 0.25rem;">{{ device.phone_number }}</div>
+        {% elif session_data.error %}
+          <i class="fa-solid fa-plug-circle-xmark" style="font-size: 2.3rem; color: var(--warning); margin-bottom: 0.6rem;"></i>
+          <div style="font-size: 0.92rem; font-weight: 600; color: #142b50;">QR Belum Dapat Dimuat</div>
+          <div style="font-size: 0.8rem; color: #556d91; margin-top: 0.25rem;">Pastikan mesin WhatsApp (Node.js) sudah berjalan, lalu klik Muat Ulang.</div>
+          <form method="post" style="margin-top: 0.85rem;">
+            {% csrf_token %}
+            <input type="hidden" name="method" value="qr">
+            <button type="submit" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-rotate"></i> Muat Ulang QR
+            </button>
+          </form>
         {% else %}
           <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--teal); margin-bottom: 0.6rem;"></i>
           <div style="font-size: 0.9rem; font-weight: 600; color: #142b50;">Menyiapkan QR Code...</div>
