@@ -9,14 +9,7 @@
   </div>
 </section>
 
-<div class="flex gap-1 mb-2" style="flex-wrap: wrap;">
-  <a href="{% url 'messaging:broadcast_list' %}?tab=send" class="btn btn-sm btn-outline"><i class="fa-solid fa-bullhorn"></i> Kirim Broadcast</a>
-  <a href="{% url 'messaging:broadcast_list' %}?tab=history" class="btn btn-sm btn-outline"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Campaign</a>
-  <a href="{% url 'messaging:broadcast_list' %}?tab=queue" class="btn btn-sm btn-outline"><i class="fa-solid fa-list-check"></i> Antrian Pesan</a>
-  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm btn-outline"><i class="fa-regular fa-calendar"></i> Kalender</a>
-  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)</a>
-  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-ban"></i> Daftar Berhenti</a>
-</div>
+{% include "includes/broadcast_tabs.html" with active_bc_tab="school" %}
 
 <section class="card mb-2">
   <div class="card-header"><h3 class="card-title">Buat Batch Pengumuman / Tagihan Siswa</h3></div>

@@ -1,0 +1,20 @@
+<div class="tabs-scroll mb-2" role="tablist" aria-label="Menu Kirim Massal">
+  <a href="{% url 'messaging:broadcast_list' %}?tab=send" class="btn btn-sm {% if active_bc_tab == 'send' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-bullhorn"></i> Kirim Massal
+  </a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=history" class="btn btn-sm {% if active_bc_tab == 'history' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-clock-rotate-left"></i> Riwayat
+  </a>
+  <a href="{% url 'messaging:broadcast_list' %}?tab=queue" class="btn btn-sm {% if active_bc_tab == 'queue' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-list-check"></i> Antrian Pesan
+  </a>
+  <a href="{% url 'hub:broadcast_calendar' %}" class="btn btn-sm {% if active_bc_tab == 'calendar' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-regular fa-calendar"></i> Kalender
+  </a>
+  <a href="{% url 'hub:broadcast_school' %}" class="btn btn-sm {% if active_bc_tab == 'school' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-graduation-cap"></i> Sekolah (Ortu)
+  </a>
+  <a href="{% url 'hub:broadcast_optout' %}" class="btn btn-sm {% if active_bc_tab == 'optout' %}btn-primary{% else %}btn-outline{% endif %}">
+    <i class="fa-solid fa-ban"></i> Daftar Berhenti
+  </a>
+</div>
